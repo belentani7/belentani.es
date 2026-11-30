@@ -11,7 +11,6 @@ export const metadata: Metadata = {
     locale: 'es_ES',
     siteName: 'Belentani: The Experience',
     url: "/musica",
-    images: [{ url: '/media/artist/pedro-2024-portrait.jpg', alt: 'Retrato artístico de BELENTANI' }],
   },
 };
 
@@ -40,12 +39,6 @@ const PLATAFORMAS = [
   { nombre: 'YouTube', url: 'https://www.youtube.com/@belentani' },
 ];
 
-const HERRAMIENTAS = [
-  { nombre: 'Galaxia', ruta: '/galaxia', texto: 'Viaja por el universo de Belentani, planeta a planeta.' },
-  { nombre: 'Judas', ruta: '/judas', texto: 'El mito audiovisual completo, capítulo a capítulo.' },
-  { nombre: 'Neon', ruta: '/neon', texto: 'La escena neón de la obra.' },
-  { nombre: 'Máquina', ruta: '/maquina', texto: 'Un sistema interactivo de la obra.' },
-];
 
 export default function MusicaPage() {
   return (
@@ -124,25 +117,7 @@ export default function MusicaPage() {
         </Link>
       </section>
 
-      <section aria-labelledby="mundos-interactivos" className="mt-20 border-t border-[#76333c]/50 pt-12">
-        <h2 id="mundos-interactivos" className="font-serif text-4xl font-normal tracking-[-.04em] text-[#fff5f0] sm:text-5xl">Mundos interactivos</h2>
-        <p className="mt-3 max-w-2xl text-lg leading-7 text-mute">
-          La obra también vive en la web: escenas y sistemas que puedes recorrer.
-        </p>
-        <ul className="mt-8 grid gap-4 md:grid-cols-2">
-          {HERRAMIENTAS.map((h) => (
-            <li key={h.ruta}>
-              <Link
-                href={h.ruta}
-                className="block rounded-2xl border border-gold/25 bg-white/[.025] p-5 transition hover:border-gold"
-              >
-                <p className="font-mono text-[10px] tracking-[.26em] text-gold">{h.nombre.toUpperCase()} ↗</p>
-                <p className="mt-2 leading-7 text-mute">{h.texto}</p>
-              </Link>
-            </li>
-          ))}
-        </ul>
-      </section>
+
     </main>
   );
 }
