@@ -50,13 +50,11 @@ export default function PrensaPage() {
         </div>
         <div className="max-w-3xl space-y-6 text-lg leading-9 text-[#d7cfc5]">
           <p>
-            Belentani es un artista y compositor nacido en São Paulo y basado en Barcelona.
-            Su música atraviesa el pop alternativo, el R&amp;B y la electrónica experimental.
+            Pedro Marcos Santos Belentani (BELENTANI) es artista, compositor e ingeniero de sistemas creativos nacido en São Paulo y basado en Barcelona.
+            Su obra une pop alternativo, R&amp;B íntimo, electrónica experimental (2938680 Records DK) e ingeniería interactiva 3D WebGL.
           </p>
           <p>
-            Su trabajo conecta composición, voz y narrativa visual. JUDAS EXPERIENCE
-            desarrolla ese lenguaje como un universo artístico en el que las canciones,
-            las imágenes y los espacios interactivos forman partes de una misma historia.
+            Con más de ocho años en análisis de patrones complejos, seis años en operaciones críticas de Trust &amp; Safety a escala global y dirección independiente de ingeniería de producto en 2026 (NOIACORE), JUDAS EXPERIENCE articula canciones, voz en close-mic y mundos tridimensionais navegables como partes de una misma arquitectura narrativa.
           </p>
           <p className="border-l-2 border-[#c6a789] pl-6 font-serif text-2xl leading-[1.4] text-[#f2eee8]">
             La tecnología amplía el escenario; la música permanece en el centro.
@@ -71,11 +69,11 @@ export default function PrensaPage() {
         </div>
         <div>
           <p className="max-w-2xl text-lg leading-9 text-[#d7cfc5]">
-            Entre sus canciones figuran <cite className="not-italic text-[#f2eee8]">Mon Amour</cite>,
-            <cite className="not-italic text-[#f2eee8]"> Apaga a Luz</cite> y
-            <cite className="not-italic text-[#f2eee8]"> Heart Breaking</cite>.
-            JUDAS ERA explora el deseo, la traición, la deuda y la redención
-            mediante una narrativa audiovisual.
+            Entre sus obras publicadas y de catálogo figuran <cite className="not-italic text-[#f2eee8]">Mon Amour</cite>,
+            <cite className="not-italic text-[#f2eee8]"> Apaga a Luz</cite>,
+            <cite className="not-italic text-[#f2eee8]"> Heart Breaking</cite> y el ciclo
+            <cite className="not-italic text-[#f2eee8]"> Judas</cite> (incluyendo las variantes <cite className="not-italic text-[#f2eee8]">Faria Mil Vezes</cite> y <cite className="not-italic text-[#f2eee8]">Zion Orchestral Experience</cite> bajo 2938680 Records DK).
+            JUDAS ERA explora el deseo, la traición, la deuda y la redención mediante una narrativa audiovisual y espacial.
           </p>
           <div className="mt-9 flex flex-wrap gap-8">
             <Link href="/musica" className="text-sm font-semibold uppercase tracking-[.12em] text-[#e8c7aa] underline decoration-[#88715b] underline-offset-8 hover:text-white">Explorar la música ↗</Link>

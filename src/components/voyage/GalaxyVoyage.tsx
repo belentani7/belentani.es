@@ -1,14 +1,20 @@
 'use client';
 
 import dynamic from 'next/dynamic';
+import Image from 'next/image';
 import Link from 'next/link';
 import { useEffect, useRef, useState } from 'react';
 import { VOYAGE_PLACES } from '@/lib/voyage-places';
 import { PLATFORM_NAVIGATION, PLATFORM_NAV_UTILITY } from '@/lib/platform-navigation';
 import { useReducedMotion } from '@/hooks/useReducedMotion';
+import { detectarPerfilGpuIntegrada } from '@/lib/webgl-uhd620-governor';
 import styles from './GalaxyVoyage.module.css';
 
 const VoyageMap = dynamic(() => import('./VoyageMap').then((module) => module.VoyageMap), { ssr: false });
+const FEATURED_IDS = ['origen', 'sonic-archive', 'judas-web', 'school'] as const;
+const featuredPlaces = FEATURED_IDS.flatMap((id) => VOYAGE_PLACES.filter((place) => place.id === id));
+const otherPlaces = VOYAGE_PLACES.filter((place) => !FEATURED_IDS.some((id) => id === place.id));
+const HEADER_LINKS = PLATFORM_NAVIGATION.filter((item) => ['/artista', '/musica', '/judas'].includes(item.href));
 
 function supportsWebGL() {
   try {
@@ -28,7 +34,7 @@ export default function GalaxyVoyage() {
   // for ~17s in Lighthouse, even though the scene is decorative until selected.
   const [webgl, setWebgl] = useState(false);
   const [webglError, setWebglError] = useState('');
-  const [selectedId, setSelectedId] = useState(VOYAGE_PLACES[0].id);
+  const [selectedId, setSelectedId] = useState('origen');
   const [focusId, setFocusId] = useState<string | null>(null);
   const [resetToken, setResetToken] = useState(0);
   const selected = VOYAGE_PLACES.find((place) => place.id === selectedId) ?? VOYAGE_PLACES[0];
@@ -86,7 +92,7 @@ export default function GalaxyVoyage() {
         <Link href="/artista" className={styles.brand} aria-label="B7. · Página del artista">B<span>7</span>.</Link>
         <span className={styles.headerName}>BELENTANI / ATLAS VIVO</span>
         <nav className={styles.headerLinks} aria-label="Accesos principales">
-          {PLATFORM_NAVIGATION.map((item) => (
+          {HEADER_LINKS.map((item) => (
             <Link key={item.href} href={item.href}>
               {item.label.toUpperCase()}
             </Link>
@@ -116,9 +122,9 @@ export default function GalaxyVoyage() {
         </details>
       </header>
       <section className={styles.intro} aria-labelledby="voyage-title">
-        <p className={styles.kicker}>01 / UNIVERSO NAVEGABLE · {String(VOYAGE_PLACES.length).padStart(2, '0')} SISTEMAS</p>
-        <h1 id="voyage-title">ATRAVIESA<br /><em>LA GALAXIA.</em></h1>
-        <p>Belentani: artista y compositor de São Paulo, establecido en Barcelona. Pop oscuro, R&amp;B, electrónica y JUDAS EXPERIENCE. Un universo de música, imagen y mundos creativos que puedes recorrer.</p>
+        <p className={styles.kicker}>BELENTANI / MÚSICA · IMAGEN · UNIVERSO</p>
+        <h1 id="voyage-title">UNA VOZ.<br /><em>MUCHOS MUNDOS.</em></h1>
+        <p>De São Paulo a Barcelona. Entra por la música de Belentani y recorre los mundos que nacen de ella: JUDAS, la galaxia y sus proyectos creativos.</p>
         <div className={styles.actions}>
           <button type="button" onClick={toggleMap} aria-controls="galaxy-cosmos-map" aria-pressed={webgl}>
             {webgl ? 'VOLVER A MODO LIGERO' : 'EXPLORAR EN 3D'} <span aria-hidden="true">{webgl ? '◌' : '✦'}</span>
@@ -128,35 +134,42 @@ export default function GalaxyVoyage() {
         </div>
         {webglError && <p className={styles.mapStatus} role="status">{webglError}</p>}
         <div className={styles.portalActions}>
-          <Link href="/studio-creativo">✦ ESTUDIO GENERATIVO <span aria-hidden="true">↗</span></Link>
-          <Link href="/lore">ENTRAR EN JUDAS / LORE <span aria-hidden="true">↗</span></Link>
-          <Link href="/musica">ESCUCHAR LA OBRA <span aria-hidden="true">↗</span></Link>
+          <Link href="/musica">ESCUCHAR LA MÚSICA <span aria-hidden="true">↗</span></Link>
           <Link href="/artista">CONOCER AL ARTISTA <span aria-hidden="true">↗</span></Link>
-          <Link href="/maquina">ANTIGRAVITY · ALIVE MACHINE <span aria-hidden="true">↗</span></Link>
-          <Link href="/ai-lab">AI LAB · HERRAMIENTAS CREATIVAS <span aria-hidden="true">↗</span></Link>
-          <Link href="/noiacore">NOIACORE · SATÉLITE TÉCNICO <span aria-hidden="true">↗</span></Link>
+          <Link href="/judas">EXPLORAR JUDAS <span aria-hidden="true">↗</span></Link>
         </div>
       </section>
       <aside className={styles.active} aria-live="polite" style={{ ['--system-color' as string]: selected.accent }}>
+        <Image className={styles.artistPortrait} src="/media/artist/pedro-2024-portrait.jpg" alt="" width={64} height={64} sizes="64px" />
         <span className={styles.activeLabel}>TRANSMISIÓN / {String(VOYAGE_PLACES.indexOf(selected) + 1).padStart(2, '0')}</span>
         <strong>{selected.title}</strong>
         <p>{selected.tagline}</p>
-        {selected.sourceRepo && <small>{selected.sourceRepo}</small>}
         <Link href={selected.url ?? "/"}>ENTRAR EN ESTE MUNDO <span aria-hidden="true">↗</span></Link>
       </aside>
       <nav id="destinos" className={styles.destinations} aria-label="Sistemas de la galaxia">
-        <span className={styles.destinationsHeading}>DESTINOS / SELECCIONA UN PLANETA</span>
+        <span className={styles.destinationsHeading}>EMPIEZA AQUÍ / SELECCIONA UN MUNDO</span>
         <div className={styles.destinationList}>
-          {VOYAGE_PLACES.map((place, index) => (
+          {featuredPlaces.map((place) => (
             <button key={place.id} type="button" aria-pressed={selectedId === place.id}
               onClick={() => select(place.id)} style={{ ['--system-color' as string]: place.accent }}>
-              <span>{String(index + 1).padStart(2, '0')}</span><i aria-hidden="true" />{place.title}
+              <i aria-hidden="true" />{place.title}
             </button>
           ))}
         </div>
+        <details className={styles.moreDestinations}>
+          <summary>EXPLORAR LOS OTROS {otherPlaces.length} MUNDOS <span aria-hidden="true">＋</span></summary>
+          <div className={styles.destinationList}>
+            {otherPlaces.map((place) => (
+              <button key={place.id} type="button" aria-pressed={selectedId === place.id}
+                onClick={() => select(place.id)} style={{ ['--system-color' as string]: place.accent }}>
+                <i aria-hidden="true" />{place.title}
+              </button>
+            ))}
+          </div>
+        </details>
       </nav>
-      <div className={styles.coordinates} aria-hidden="true">B7 // SÃO PAULO ↔ BARCELONA <span>✦</span> EL LORE MANDA</div>
-      <div className={styles.reactiveStatus} role="status" aria-live="polite"><span aria-hidden="true">◉</span> SISTEMA REACTIVO · {focusId ? "TRAYECTORIA FIJADA" : "ÓRBITA LIBRE"} · {selected.title}</div>
+      <div className={styles.coordinates} aria-hidden="true">B7 // SÃO PAULO ↔ BARCELONA <span>✦</span> LA VOZ ES EL ORIGEN</div>
+      <div className={styles.reactiveStatus} role="status" aria-live="polite"><span aria-hidden="true">◉</span> {focusId ? "MUNDO SELECCIONADO" : "EXPLORA EL UNIVERSO"} · {selected.title}</div>
     </main>
   );
 }
@@ -191,8 +204,12 @@ function ShipTrailCanvas() {
     const ctx = canvas.getContext('2d');
     if (!ctx) return;
 
+    const perfilGpu = detectarPerfilGpuIntegrada();
+    const limiteTrilhas = perfilGpu.gpuIntegrada ? 16 : 28;
+    const dprMaximoCanvas = perfilGpu.gpuIntegrada ? 1.15 : 1.5;
+
     const resize = () => {
-      const pixelRatio = Math.min(window.devicePixelRatio || 1, 1.5);
+      const pixelRatio = Math.min(window.devicePixelRatio || 1, dprMaximoCanvas);
       canvas.width = Math.floor(window.innerWidth * pixelRatio);
       canvas.height = Math.floor(window.innerHeight * pixelRatio);
       canvas.style.width = '100%';
@@ -208,8 +225,7 @@ function ShipTrailCanvas() {
       return seed / 4294967296;
     };
 
-    // 25 fps is sufficient for subtle light trails; avoid a perpetual
-    // 60 fps full-viewport translucent repaint on the main thread.
+    // 25 fps is sufficient for subtle light trails; avoid CPU shadowBlur on Intel UHD 620.
     let previousFrame = -Infinity;
     const draw = (now: number) => {
       if (document.hidden || now - previousFrame < 40) {
@@ -220,7 +236,7 @@ function ShipTrailCanvas() {
       ctx.fillStyle = 'rgba(3, 2, 8, 0.035)';
       ctx.fillRect(0, 0, window.innerWidth, window.innerHeight);
 
-      if (random() < 0.045 && trails.length < 28) {
+      if (random() < 0.045 && trails.length < limiteTrilhas) {
         const angle = -0.35 + random() * 0.95;
         const speed = random() * 2.6 + 1.4;
         trails.push({
@@ -249,13 +265,17 @@ function ShipTrailCanvas() {
         ctx.strokeStyle = gradient;
         ctx.lineWidth = 1.4 + alpha * 1.7;
         ctx.lineCap = 'round';
-        ctx.shadowBlur = 22;
-        ctx.shadowColor = trail.color;
+        if (perfilGpu.permitirSombraCanvas2d) {
+          ctx.shadowBlur = 18;
+          ctx.shadowColor = trail.color;
+        }
         ctx.beginPath();
         ctx.moveTo(trail.x, trail.y);
         ctx.lineTo(trail.x - trail.vx * 42, trail.y - trail.vy * 42);
         ctx.stroke();
-        ctx.shadowBlur = 0;
+        if (perfilGpu.permitirSombraCanvas2d) {
+          ctx.shadowBlur = 0;
+        }
 
         trail.x += trail.vx;
         trail.y += trail.vy;

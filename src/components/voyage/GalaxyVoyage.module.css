@@ -61,3 +61,19 @@
 .mobileMenu nav a:hover,.mobileMenu nav a:focus-visible{background:#ff17472b;color:#ff8ba8}
 @media(max-width:850px){.mobileMenu{display:block}}
 @media(min-width:851px){.mobileMenu{display:none}}
+
+/* The atlas shares the artist page's editorial type and warm accent. */
+.intro h1{font-family:Georgia,serif;font-weight:400;font-size:clamp(3rem,5.5vw,6rem);letter-spacing:-.055em}
+.intro h1 em{display:block;color:#e8b3a5;-webkit-text-stroke:0;font-size:.8em;font-style:italic}
+.active strong{font-family:Georgia,serif;font-weight:400;font-size:clamp(1.45rem,2vw,2rem)}
+.artistPortrait{float:right;width:58px;height:58px;margin:0 0 .7rem .8rem;object-fit:cover;border-radius:50%;border:1px solid #dec5a6}
+.portalActions a:first-child{border-color:#dec5a6;background:linear-gradient(120deg,#dec5a630,#180711c5)}
+.moreDestinations{margin-top:.8rem;padding-top:.7rem;border-top:1px solid #ffffff29}
+.moreDestinations summary{display:flex;align-items:center;justify-content:space-between;gap:1rem;width:fit-content;min-height:40px;color:#dec5a6;font-size:.67rem;cursor:pointer;list-style:none}
+.moreDestinations summary::-webkit-details-marker{display:none}
+.moreDestinations summary span{font-size:1rem}
+.moreDestinations[open] summary{margin-bottom:.75rem}
+.moreDestinations[open] summary span{transform:rotate(45deg)}
+.reactiveStatus{position:relative;left:auto;bottom:auto;padding:0 clamp(1.2rem,3.5vw,4.5rem) 1rem;background:#040308}
+@media(min-width:601px){.active{top:clamp(29rem,54vh,35rem);bottom:auto}}
+@media(max-width:600px){.intro{margin-bottom:5rem}.destinationList{max-height:none;overflow:visible}.intro h1{font-size:clamp(2.5rem,10.5vw,4.2rem)}}

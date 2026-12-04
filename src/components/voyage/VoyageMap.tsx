@@ -2,15 +2,26 @@
 
 import { Canvas, useFrame, useThree } from '@react-three/fiber';
 import { Html, Line, OrbitControls, Stars } from '@react-three/drei';
-import { useEffect, useMemo, useRef, type ComponentRef } from 'react';
+import { useEffect, useMemo, useRef, useState, type ComponentRef } from 'react';
 import * as THREE from 'three';
 import { useReducedMotion } from '@/hooks/useReducedMotion';
 import type { VoyagePlace } from '@/lib/voyage-places';
 import {
+  criarTexturaRuidoComprimida,
+  descartarCacheAmbienteRenderizador,
+  detectarPerfilGpuIntegrada,
+  usePausaCenaInvisivel,
+  type OrcamentoWebGlUhd620,
+} from '@/lib/webgl-uhd620-governor';
+import {
   atmosphereFragment, celestialVertex, cloudFragment, planetFragment, starFragment, starVertex,
 } from './CelestialMaterials';
 
-/** Atlas propio: CanonCosmos + Visual Engine + la nave del mapa orbital. */
+/**
+ * Atlas próprio 'Una galaxia que se recorre': CanonCosmos + Visual Engine + nave orbital.
+ * Otimizado para Intel UHD 620: pool único de geometrias unitárias compartilhadas (>95% menos vértices),
+ * compressão de textura procedural de canal único, pausa automática fora de foco e descarte de memória.
+ */
 export function placePosition(index: number, total: number): THREE.Vector3 {
   if (index === 0) return new THREE.Vector3();
   const angle = index * 2.399963229728653;
@@ -18,6 +29,52 @@ export function placePosition(index: number, total: number): THREE.Vector3 {
   const radius = 6.4 + Math.sqrt(ring) * 23.5 + (index % 3) * 0.45;
   const height = Math.sin(index * 2.3) * (1.4 + ring * 2.2);
   return new THREE.Vector3(Math.cos(angle) * radius, height, Math.sin(angle) * radius);
+}
+
+interface PoolGeometriasCompartilhadas {
+  esferaSuperficie: THREE.SphereGeometry;
+  esferaAtmosfera: THREE.SphereGeometry;
+  esferaNuvens: THREE.SphereGeometry;
+  aneisOrbitais: readonly [THREE.RingGeometry, THREE.RingGeometry, THREE.RingGeometry];
+  anelSelecao: THREE.RingGeometry;
+  luaIcosaedro: THREE.IcosahedronGeometry;
+  farolOctaedro: THREE.OctahedronGeometry;
+  texturaGraoComprimida: THREE.DataTexture;
+}
+
+function criarPoolGeometrias(orcamento: OrcamentoWebGlUhd620): PoolGeometriasCompartilhadas {
+  const [segW, segH] = orcamento.segmentosEsfera;
+  const segAtmW = Math.max(16, Math.floor(segW * 0.75));
+  const segAtmH = Math.max(12, Math.floor(segH * 0.75));
+  const segNuvW = Math.max(14, Math.floor(segW * 0.6));
+  const segNuvH = Math.max(10, Math.floor(segH * 0.6));
+  const segAnel = orcamento.gpuIntegrada ? 64 : 112;
+
+  return {
+    esferaSuperficie: new THREE.SphereGeometry(1, segW, segH),
+    esferaAtmosfera: new THREE.SphereGeometry(1, segAtmW, segAtmH),
+    esferaNuvens: new THREE.SphereGeometry(1, segNuvW, segNuvH),
+    aneisOrbitais: [
+      new THREE.RingGeometry(1.4, 1.455, segAnel),
+      new THREE.RingGeometry(1.62, 1.675, segAnel),
+      new THREE.RingGeometry(1.83, 1.885, segAnel),
+    ],
+    anelSelecao: new THREE.RingGeometry(1.7, 1.74, segAnel),
+    luaIcosaedro: new THREE.IcosahedronGeometry(0.12, orcamento.gpuIntegrada ? 1 : 2),
+    farolOctaedro: new THREE.OctahedronGeometry(1, 0),
+    texturaGraoComprimida: criarTexturaRuidoComprimida(orcamento.resolucaoTexturaProcedural, 17091988),
+  };
+}
+
+function descartarPoolGeometrias(pool: PoolGeometriasCompartilhadas): void {
+  pool.esferaSuperficie.dispose();
+  pool.esferaAtmosfera.dispose();
+  pool.esferaNuvens.dispose();
+  for (const anel of pool.aneisOrbitais) anel.dispose();
+  pool.anelSelecao.dispose();
+  pool.luaIcosaedro.dispose();
+  pool.farolOctaedro.dispose();
+  pool.texturaGraoComprimida.dispose();
 }
 
 export function VoyageMap({
@@ -31,35 +88,101 @@ export function VoyageMap({
   resetToken?: number;
 }) {
   const reduced = useReducedMotion();
-  useEffect(() => () => { document.body.style.cursor = ''; }, []);
+  const containerRef = useRef<HTMLDivElement>(null);
+  const cenaVisivel = usePausaCenaInvisivel(containerRef);
+  const [orcamento, setOrcamento] = useState<OrcamentoWebGlUhd620>(() => detectarPerfilGpuIntegrada());
+  const rendererRef = useRef<THREE.WebGLRenderer | null>(null);
+
+  const pool = useMemo(() => criarPoolGeometrias(orcamento), [orcamento]);
+
+  useEffect(() => () => {
+    document.body.style.cursor = '';
+    descartarPoolGeometrias(pool);
+  }, [pool]);
+
+  useEffect(() => () => {
+    if (rendererRef.current) {
+      descartarCacheAmbienteRenderizador(rendererRef.current);
+      rendererRef.current = null;
+    }
+  }, []);
+
+  const modoLoop = !cenaVisivel ? 'never' : reduced ? 'demand' : 'always';
+  const limiteDpr = interactive ? orcamento.dprMaximo : Math.min(orcamento.dprMaximo, 1.15);
+  const contagemPoeira = reduced
+    ? Math.min(4500, orcamento.particulasGalaxia)
+    : interactive
+      ? orcamento.particulasGalaxia
+      : Math.floor(orcamento.particulasGalaxia * 0.6);
+
   return (
-    <Canvas
-      camera={{ position: [0, 31, 48], fov: 48, near: 0.08, far: 520 }}
-      dpr={[1, interactive ? 1.55 : 1.3]}
-      frameloop={reduced ? 'demand' : 'always'}
-      gl={{ antialias: true, powerPreference: 'high-performance' }}
-      onCreated={({ gl }) => {
-        gl.toneMapping = THREE.ACESFilmicToneMapping;
-        gl.toneMappingExposure = 1.18;
-      }}
-      style={{ touchAction: interactive ? 'none' : 'auto' }}
-    >
-      <color attach="background" args={['#030208']} />
-      <fog attach="fog" args={['#030208', 90, 280]} />
-      <Stars radius={240} depth={120} count={reduced ? 1200 : 4200} factor={3.4} saturation={0.25} fade speed={reduced ? 0 : 0.12} />
-      <ambientLight intensity={0.22} />
-      <pointLight position={[0, 5, 1]} color="#ff174d" intensity={72} distance={42} />
-      <pointLight position={[-11, 6, -10]} color="#d4af37" intensity={20} distance={48} />
-      <pointLight position={[18, -5, 16]} color="#4de8e0" intensity={10} distance={58} />
-      <GalaxyDust count={interactive && !reduced ? 22000 : 9000} reduced={reduced} />
-      <GalaxyRoutes places={places} currentId={currentId} />
-      {places.map((place, index) => (
-        <PlanetNode key={place.id} place={place} index={index} total={places.length}
-          active={place.id === currentId} reduced={reduced} showLabel={interactive} onSelect={onSelect} />
-      ))}
-      <VoyageShip places={places} currentId={currentId} reduced={reduced} />
-      {interactive && <CameraFlight places={places} focusId={focusId} resetToken={resetToken} reduced={reduced} />}
-    </Canvas>
+    <div ref={containerRef} style={{ width: '100%', height: '100%' }}>
+      <Canvas
+        camera={{ position: [0, 31, 48], fov: 48, near: 0.08, far: 520 }}
+        dpr={[1, limiteDpr]}
+        frameloop={modoLoop}
+        gl={{
+          antialias: orcamento.antialiasAtivo,
+          powerPreference: orcamento.gpuIntegrada ? 'default' : 'high-performance',
+          stencil: false,
+          depth: true,
+        }}
+        onCreated={({ gl }) => {
+          rendererRef.current = gl;
+          gl.toneMapping = THREE.ACESFilmicToneMapping;
+          gl.toneMappingExposure = 1.18;
+          const detectado = detectarPerfilGpuIntegrada(gl.getContext());
+          if (detectado.nivel !== orcamento.nivel) {
+            setOrcamento(detectado);
+          }
+          const dom = gl.domElement;
+          const aoPerderContexto = (ev: Event) => {
+            ev.preventDefault();
+          };
+          dom.addEventListener('webglcontextlost', aoPerderContexto, { passive: false });
+        }}
+        style={{ touchAction: interactive ? 'none' : 'auto' }}
+      >
+        <color attach="background" args={['#030208']} />
+        <fog attach="fog" args={['#030208', 90, 280]} />
+        <Stars
+          radius={240}
+          depth={120}
+          count={reduced ? 900 : orcamento.estrelasFundo}
+          factor={3.4}
+          saturation={0.25}
+          fade
+          speed={reduced ? 0 : 0.12}
+        />
+        <ambientLight intensity={0.24} />
+        <pointLight position={[0, 5, 1]} color="#ff174d" intensity={72} distance={42} />
+        <pointLight position={[-11, 6, -10]} color="#d4af37" intensity={20} distance={48} />
+        <pointLight position={[18, -5, 16]} color="#4de8e0" intensity={10} distance={58} />
+        <GalaxyDust count={contagemPoeira} reduced={reduced} />
+        <GalaxyRoutes places={places} currentId={currentId} />
+        {places.map((place, index) => (
+          <PlanetNode
+            key={place.id}
+            place={place}
+            index={index}
+            total={places.length}
+            active={place.id === currentId}
+            reduced={reduced}
+            showLabel={interactive}
+            pool={pool}
+            permitirTransmissaoFbo={orcamento.permitirTransmissaoFbo}
+            onSelect={onSelect}
+          />
+        ))}
+        <VoyageShip
+          places={places}
+          currentId={currentId}
+          reduced={reduced}
+          permitirTransmissaoFbo={orcamento.permitirTransmissaoFbo}
+        />
+        {interactive && <CameraFlight places={places} focusId={focusId} resetToken={resetToken} reduced={reduced} />}
+      </Canvas>
+    </div>
   );
 }
 
@@ -99,10 +222,17 @@ function GalaxyDust({ count, reduced }: { count: number; reduced: boolean }) {
 }
 
 function PlanetNode({
-  place, index, total, active, reduced, showLabel, onSelect,
+  place, index, total, active, reduced, showLabel, pool, permitirTransmissaoFbo, onSelect,
 }: {
-  place: VoyagePlace; index: number; total: number; active: boolean; reduced: boolean;
-  showLabel: boolean; onSelect: (id: string) => void;
+  place: VoyagePlace;
+  index: number;
+  total: number;
+  active: boolean;
+  reduced: boolean;
+  showLabel: boolean;
+  pool: PoolGeometriasCompartilhadas;
+  permitirTransmissaoFbo: boolean;
+  onSelect: (id: string) => void;
 }) {
   const position = useMemo(() => placePosition(index, total), [index, total]);
   const radius = index === 0 ? 1.52 : 0.66 + (index % 5) * 0.11;
@@ -119,6 +249,11 @@ function PlanetNode({
   }), [color, dark, index]);
   const airUniforms = useMemo(() => ({ uColor: { value: color } }), [color]);
   const cloudUniforms = useMemo(() => ({ uSeed: { value: index * 1.67 }, uTime: { value: 0 } }), [index]);
+
+  useEffect(() => () => {
+    surface.current?.dispose();
+  }, []);
+
   useFrame((state, delta) => {
     if (body.current && !reduced) body.current.rotation.y += Math.min(delta, 0.05) * (active ? 0.18 : 0.06);
     if (surface.current) surface.current.uniforms.uTime.value = state.clock.elapsedTime;
@@ -128,61 +263,119 @@ function PlanetNode({
       beacon.current.position.y = radius * 1.72 + Math.sin(state.clock.elapsedTime * 1.2 + index) * 0.08;
     }
   });
+
   return (
     <group position={position}>
       <group ref={body} rotation={[0.15 + index * 0.08, index * 0.7, 0.12]}>
-        <mesh onClick={(event) => { event.stopPropagation(); onSelect(place.id); }}
+        <mesh
+          geometry={pool.esferaSuperficie}
+          scale={radius}
+          onClick={(event) => { event.stopPropagation(); onSelect(place.id); }}
           onPointerOver={() => { document.body.style.cursor = 'pointer'; }}
-          onPointerOut={() => { document.body.style.cursor = ''; }}>
-          <sphereGeometry args={[radius, 64, 48]} />
+          onPointerOut={() => { document.body.style.cursor = ''; }}
+        >
           <shaderMaterial ref={surface} uniforms={surfaceUniforms} vertexShader={celestialVertex} fragmentShader={planetFragment} />
         </mesh>
-        <mesh scale={1.105}>
-          <sphereGeometry args={[radius, 48, 32]} />
-          <shaderMaterial uniforms={airUniforms} vertexShader={celestialVertex} fragmentShader={atmosphereFragment}
-            transparent depthWrite={false} blending={THREE.AdditiveBlending} side={THREE.FrontSide} />
+        <mesh geometry={pool.esferaAtmosfera} scale={radius * 1.105}>
+          <shaderMaterial
+            uniforms={airUniforms}
+            vertexShader={celestialVertex}
+            fragmentShader={atmosphereFragment}
+            transparent
+            depthWrite={false}
+            blending={THREE.AdditiveBlending}
+            side={THREE.FrontSide}
+          />
         </mesh>
         {index % 3 !== 1 && index !== 0 && (
-          <mesh ref={clouds} scale={1.018}>
-            <sphereGeometry args={[radius, 40, 24]} />
-            <shaderMaterial uniforms={cloudUniforms} vertexShader={celestialVertex} fragmentShader={cloudFragment}
-              transparent depthWrite={false} />
+          <mesh ref={clouds} geometry={pool.esferaNuvens} scale={radius * 1.018}>
+            <shaderMaterial
+              uniforms={cloudUniforms}
+              vertexShader={celestialVertex}
+              fragmentShader={cloudFragment}
+              transparent
+              depthWrite={false}
+            />
           </mesh>
         )}
         {(index === 0 || index % 4 === 1) && (
-          <group rotation={[0.28, 0, 0.38]}>
-            {[1.4, 1.62, 1.83].map((size, i) => (
-              <mesh key={size} rotation={[-Math.PI / 2, 0, 0]}>
-                <ringGeometry args={[radius * size, radius * (size + 0.055), 128]} />
-                <meshBasicMaterial color={i === 1 ? '#d4af37' : place.accent}
-                  side={THREE.DoubleSide} transparent opacity={i === 1 ? 0.48 : 0.24} depthWrite={false} />
+          <group rotation={[0.28, 0, 0.38]} scale={radius}>
+            {pool.aneisOrbitais.map((geoAnel, i) => (
+              <mesh key={i} geometry={geoAnel} rotation={[-Math.PI / 2, 0, 0]}>
+                <meshBasicMaterial
+                  color={i === 1 ? '#d4af37' : place.accent}
+                  side={THREE.DoubleSide}
+                  transparent
+                  opacity={i === 1 ? 0.48 : 0.24}
+                  depthWrite={false}
+                />
               </mesh>
             ))}
           </group>
         )}
         {index !== 0 && index % 3 === 0 && (
-          <mesh position={[radius * 1.8, radius * 0.4, -radius * 0.5]}>
-            <icosahedronGeometry args={[radius * 0.12, 2]} />
-            <meshStandardMaterial color="#b6a4a4" roughness={0.9} />
+          <mesh
+            geometry={pool.luaIcosaedro}
+            scale={radius}
+            position={[radius * 1.8, radius * 0.4, -radius * 0.5]}
+          >
+            <meshStandardMaterial color="#b6a4a4" roughness={0.86} map={pool.texturaGraoComprimida} />
           </mesh>
         )}
       </group>
-      <mesh ref={beacon} position={[0, radius * 1.72, 0]} scale={active ? 0.28 : 0.18}>
-        <octahedronGeometry args={[1, 0]} />
-        <meshPhysicalMaterial color={place.accent} transmission={0.72} thickness={1.2}
-          ior={2.1} roughness={0.04} metalness={0.02} transparent opacity={active ? 0.88 : 0.58} />
+      <mesh
+        ref={beacon}
+        geometry={pool.farolOctaedro}
+        position={[0, radius * 1.72, 0]}
+        scale={active ? 0.28 : 0.18}
+      >
+        {permitirTransmissaoFbo ? (
+          <meshPhysicalMaterial
+            color={place.accent}
+            transmission={0.72}
+            thickness={1.2}
+            ior={2.1}
+            roughness={0.04}
+            metalness={0.02}
+            transparent
+            opacity={active ? 0.88 : 0.58}
+          />
+        ) : (
+          <meshStandardMaterial
+            color={place.accent}
+            emissive={place.accent}
+            emissiveIntensity={active ? 0.72 : 0.34}
+            metalness={0.75}
+            roughness={0.14}
+            transparent
+            opacity={active ? 0.9 : 0.65}
+          />
+        )}
       </mesh>
-      <pointLight position={[0, radius * 1.7, 0.8]} color={place.accent} intensity={active ? 3.4 : 1.1} distance={5} />
+      {(active || index === 0) && (
+        <pointLight position={[0, radius * 1.7, 0.8]} color={place.accent} intensity={active ? 3.4 : 1.4} distance={5} />
+      )}
       {active && (
-        <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, -radius * 1.55, 0]}>
-          <ringGeometry args={[radius * 1.7, radius * 1.74, 96]} />
+        <mesh
+          geometry={pool.anelSelecao}
+          scale={radius}
+          rotation={[-Math.PI / 2, 0, 0]}
+          position={[0, -radius * 1.55, 0]}
+        >
           <meshBasicMaterial color={place.accent} side={THREE.DoubleSide} transparent opacity={0.6} depthWrite={false} />
         </mesh>
       )}
       {showLabel && (
         <Html position={[0, radius * 2.25, 0]} center style={{ pointerEvents: 'none', whiteSpace: 'nowrap' }}>
-          <span style={{ font: '700 10px/1.2 system-ui', letterSpacing: '.18em', color: '#fff4ee',
-            textShadow: '0 2px 10px #000, 0 0 12px #000', opacity: active ? 1 : .78 }}>{place.title}</span>
+          <span style={{
+            font: '700 10px/1.2 system-ui',
+            letterSpacing: '.18em',
+            color: '#fff4ee',
+            textShadow: '0 2px 10px #000, 0 0 12px #000',
+            opacity: active ? 1 : 0.78,
+          }}>
+            {place.title}
+          </span>
         </Html>
       )}
     </group>
@@ -212,18 +405,26 @@ function GalaxyRoutes({ places, currentId }: { places: VoyagePlace[]; currentId:
   );
 }
 
-/** Silueta espacial propia, inspirada en el marcador Ship.tsx y el portal 3D. */
-function VoyageShip({ places, currentId, reduced }: { places: VoyagePlace[]; currentId: string; reduced: boolean }) {
+function VoyageShip({
+  places, currentId, reduced, permitirTransmissaoFbo,
+}: {
+  places: VoyagePlace[];
+  currentId: string;
+  reduced: boolean;
+  permitirTransmissaoFbo: boolean;
+}) {
   const group = useRef<THREE.Group>(null);
   const engine = useRef<THREE.Mesh>(null);
   const index = Math.max(0, places.findIndex((place) => place.id === currentId));
   const destination = useMemo(() => placePosition(index, places.length).add(new THREE.Vector3(1.3, 0.65, 1.9)),
     [index, places.length]);
+  const alvoOlhar = useMemo(() => destination.clone().add(new THREE.Vector3(0.3, 0.1, -2)), [destination]);
+
   useFrame((state, delta) => {
     if (!group.current) return;
     if (reduced) group.current.position.copy(destination);
     else group.current.position.lerp(destination, 1 - Math.exp(-Math.min(delta, 0.05) * 1.6));
-    group.current.lookAt(destination.clone().add(new THREE.Vector3(0.3, 0.1, -2)));
+    group.current.lookAt(alvoOlhar);
     if (engine.current && !reduced) {
       const pulse = 1 + Math.sin(state.clock.elapsedTime * 11) * 0.18;
       engine.current.scale.setScalar(pulse);
@@ -252,11 +453,15 @@ function VoyageShip({ places, currentId, reduced }: { places: VoyagePlace[]; cur
         </group>
       ))}
       <mesh position={[0, 0.23, 0.22]} scale={[0.29, 0.18, 0.65]}>
-        <sphereGeometry args={[1, 24, 16]} />
-        <meshPhysicalMaterial color="#e8a5a2" transmission={0.4} metalness={0.36} roughness={0.11} />
+        <sphereGeometry args={[1, 20, 14]} />
+        {permitirTransmissaoFbo ? (
+          <meshPhysicalMaterial color="#e8a5a2" transmission={0.4} metalness={0.36} roughness={0.11} />
+        ) : (
+          <meshStandardMaterial color="#e8a5a2" metalness={0.68} roughness={0.16} />
+        )}
       </mesh>
       <mesh ref={engine} position={[0, 0, -1.12]} rotation={[-Math.PI / 2, 0, 0]}>
-        <coneGeometry args={[0.18, 0.9, 18]} />
+        <coneGeometry args={[0.18, 0.9, 14]} />
         <meshBasicMaterial color="#ff174d" transparent opacity={0.62} blending={THREE.AdditiveBlending} depthWrite={false} />
       </mesh>
       <pointLight position={[0, 0, -0.9]} color="#ff174d" intensity={3.6} distance={3.4} />

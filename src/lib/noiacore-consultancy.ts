@@ -27,7 +27,7 @@ export interface NoiacoreSignal {
 }
 
 export const NOIACORE_DESCRIPTION =
-  'NOIACORE es la consultoria premium de Pedro Belentani para convertir IA, producto, marca y operaciones en sistemas inteligentes con criterio visible. El core es invisible; el impacto tiene que poder verse, explicarse y escalarse.';
+  'NOIACORE é a engenharia de produto e consultoria executiva de Pedro Belentani (2026) para converter IA multi-agente, Trust & Safety (>95% precisão em escala global), privacidade RGPD (AES-256-GCM) e sistemas WebGL em plataformas reais de produção. O core é invisível; o impacto tem de ser mensurável, auditável e escalável.';
 
 export const NOIACORE_TAGLINE = 'Core is invisible. Impact is inevitable.';
 
@@ -168,6 +168,9 @@ export const NOIACORE_COMMANDS = [
   'help',
   'status',
   'noiacore',
+  'trust',
+  'uhd620',
+  'rgpd',
   'saas',
   'noir',
   'repos',

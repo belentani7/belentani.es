@@ -39,7 +39,7 @@ export default function MarketingLayout({ children }: { children: React.ReactNod
             <Link href="/" className="font-serif text-xl font-semibold tracking-[-.04em] text-[#f2eee8]">
               BELENTANI<span className="ml-2 align-middle font-mono text-[.55em] font-medium tracking-[.13em] text-[#c6a789]">THE EXPERIENCE</span>
             </Link>
-            <nav aria-label="Navegación principal" className="hidden md:flex items-center gap-4 xl:gap-6">
+            <nav aria-label="Navegación principal" className="hidden xl:flex items-center gap-4 xl:gap-6">
               {PLATFORM_NAVIGATION.map((item) => (
                 <Link
                   key={item.href}
@@ -56,7 +56,7 @@ export default function MarketingLayout({ children }: { children: React.ReactNod
             <button
               ref={mobileMenuButton}
               type="button"
-              className="inline-flex items-center gap-2 rounded-md border border-border px-3 py-2 font-mono text-xs uppercase tracking-widest text-white hover:border-red focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-red md:hidden"
+              className="inline-flex items-center gap-2 rounded-md border border-border px-3 py-2 font-mono text-xs uppercase tracking-widest text-white hover:border-red focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-red xl:hidden"
               aria-label={mobileMenuOpen ? 'Cerrar menú' : 'Abrir menú'}
               aria-expanded={mobileMenuOpen}
               aria-controls="belentani-mobile-nav"
@@ -66,7 +66,7 @@ export default function MarketingLayout({ children }: { children: React.ReactNod
               Menú
             </button>
           </div>
-          <nav aria-label="Satélites del universo" className="hidden lg:flex items-center justify-end gap-5 border-t border-border/60 py-2">
+          <nav aria-label="Satélites del universo" className="hidden xl:flex items-center justify-end gap-5 border-t border-border/60 py-2">
             {PLATFORM_NAV_UTILITY.map((item) => (
               <Link
                 key={item.href}
@@ -81,7 +81,7 @@ export default function MarketingLayout({ children }: { children: React.ReactNod
             id="belentani-mobile-nav"
             aria-label="Navegación móvil"
             hidden={!mobileMenuOpen}
-            className={`${mobileMenuOpen ? 'flex' : 'hidden'} flex-col gap-1 border-t border-border pb-4 pt-3 md:hidden`}
+            className={`${mobileMenuOpen ? 'flex' : 'hidden'} flex-col gap-1 border-t border-border pb-4 pt-3 xl:hidden`}
           >
             {PLATFORM_NAVIGATION.map((item) => (
               <Link

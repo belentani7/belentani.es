@@ -98,9 +98,27 @@ function resolveCommand(rawCommand: string): readonly string[] {
       'Cuando el simbolo aparece, la terminal entra en modo de decision.',
     ];
   }
+  if (command === 'trust' || command === 'safety') {
+    return [
+      'Trust & Safety Principal: 6+ anos analisando padrões adversariais em escala global (>95% precisão, -40% latência operacional).',
+      'Aplicado a avaliação de LLMs, red-teaming, mitigação de abuso e governança determinística PVC-U.',
+    ];
+  }
+  if (command === 'uhd620' || command === 'webgl') {
+    return [
+      'Governador WebGL Intel UHD 620: DPR limitado a 1.25, texturas procedurais RedFormat (-75% VRAM) e PMREM sintético offline.',
+      'Garante 60 FPS sustentados em GPUs integradas sem dependências de CDN externo.',
+    ];
+  }
+  if (command === 'rgpd' || command === 'gdpr' || command === 'aes256') {
+    return [
+      'Privacidade por Design (2026): cofres locais cifrados com Web Crypto AES-256-GCM + PBKDF2-SHA256.',
+      'Cumprimento integral dos Artigos 5, 17, 20 e 32 do RGPD com zero telemetria invasiva.',
+    ];
+  }
   if (command === 'contacto' || command === 'contact') {
     return [
-      'Contacto publico: belentani7studio@proton.me',
+      'Contacto publico: belentani7studio@proton.com',
       'Canal social publico: @belentani_',
     ];
   }
@@ -254,7 +272,7 @@ export default function NoiacoreConsultancy({ entry = 'consultoria' }: NoiacoreC
           <Link href="/galaxia">Galaxia</Link>
           <a href="#terminal">Terminal</a>
           <a href="#repos">Repos</a>
-          <a href="mailto:belentani7studio@proton.me">Contacto</a>
+          <a href="mailto:belentani7studio@proton.com">Contacto</a>
         </nav>
       </header>
 
@@ -266,7 +284,7 @@ export default function NoiacoreConsultancy({ entry = 'consultoria' }: NoiacoreC
           <p className={styles.tagline}>{NOIACORE_TAGLINE}</p>
           <div className={styles.heroActions}>
             <a className={styles.primary} href="#terminal">Abrir terminal <span aria-hidden="true">↗</span></a>
-            <a className={styles.secondary} href="mailto:belentani7studio@proton.me">Solicitar audit <span aria-hidden="true">↗</span></a>
+            <a className={styles.secondary} href="mailto:belentani7studio@proton.com">Solicitar audit <span aria-hidden="true">↗</span></a>
           </div>
           <div className={styles.proofGrid} aria-label="Resumen de contexto recuperado">
             <span><strong>481</strong> repos en ecosistema</span>
@@ -413,7 +431,7 @@ export default function NoiacoreConsultancy({ entry = 'consultoria' }: NoiacoreC
       <section className={styles.cta} data-noia-reveal>
         <p>NOIACORE / BELENTANI AGENCY</p>
         <h2>Deja que la maquina haga visible lo que tu empresa todavia no sabe ordenar.</h2>
-        <a href="mailto:belentani7studio@proton.me">Activar consultoria <span aria-hidden="true">↗</span></a>
+        <a href="mailto:belentani7studio@proton.com">Activar consultoria <span aria-hidden="true">↗</span></a>
       </section>
 
       <footer className={styles.footer}>

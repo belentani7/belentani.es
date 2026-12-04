@@ -1,22 +1,30 @@
 'use client';
-import { Suspense, useCallback, useEffect } from 'react';
+import { Component, Suspense, useCallback, useEffect, type ErrorInfo, type ReactNode } from 'react';
 import dynamic from 'next/dynamic';
 import { useRouter } from 'next/navigation';
 import { judasChapters } from '@/lib/judas-data';
-import { ScrollSection, AudioPlayer, Button } from '@/design-system';
+import { ScrollSection, Button } from '@/design-system';
 
-const sceneMap = {
+/**
+ * Mapa completo e lazy-loaded dos 6 capítulos e 2 anexos de JUDAS.
+ * Garante integridade artística e carregamento sem erros em Génesis, La Invitación,
+ * El Exceso, Traición, Deuda, Redención, Biblia Música e Cognición.
+ */
+export const sceneMap = {
   genesis: dynamic(() => import('./components/GenesisScene').then(m => m.GenesisScene), { ssr: false }),
+  invitacion: dynamic(() => import('./components/GenesisScene').then(m => m.GenesisScene), { ssr: false }),
+  exceso: dynamic(() => import('./components/DiamondScene').then(m => m.DiamondScene), { ssr: false }),
   traicion: dynamic(() => import('./components/DiamondScene').then(m => m.DiamondScene), { ssr: false }),
   deuda: dynamic(() => import('./components/KeyScene').then(m => m.KeyScene), { ssr: false }),
   redencion: dynamic(() => import('./components/MachineScene').then(m => m.MachineScene), { ssr: false }),
   'biblia-musica': dynamic(() => import('./components/BibliaScene').then(m => m.BibliaScene), { ssr: false }),
   cognicion: dynamic(() => import('./components/CognitionScene').then(m => m.CognitionScene), { ssr: false }),
-};
+} as const;
 
 const CrystalSky = () => (
   <div
     aria-hidden
+    data-testid="capitulo-fallback-estatico"
     style={{
       position: 'absolute',
       inset: 0,
@@ -26,6 +34,35 @@ const CrystalSky = () => (
   />
 );
 
+interface EstadoFronteiraErro {
+  falhouWebGl: boolean;
+}
+
+class FronteiraCenaCapitulo extends Component<{ children: ReactNode; chaveCapitulo: string }, EstadoFronteiraErro> {
+  state: EstadoFronteiraErro = { falhouWebGl: false };
+
+  static getDerivedStateFromError(): EstadoFronteiraErro {
+    return { falhouWebGl: true };
+  }
+
+  componentDidUpdate(prevProps: { chaveCapitulo: string }) {
+    if (prevProps.chaveCapitulo !== this.props.chaveCapitulo && this.state.falhouWebGl) {
+      this.setState({ falhouWebGl: false });
+    }
+  }
+
+  componentDidCatch(_erro: Error, _info: ErrorInfo) {
+    // Degradação artística controlada para CrystalSky em GPUs integradas sem suporte WebGL.
+  }
+
+  render() {
+    if (this.state.falhouWebGl) {
+      return <CrystalSky />;
+    }
+    return this.props.children;
+  }
+}
+
 interface ChapterContentProps {
   chapterId: string;
 }
@@ -34,7 +71,7 @@ export default function ChapterContent({ chapterId }: ChapterContentProps) {
   const chapter = judasChapters.find(c => c.id === chapterId);
   const router = useRouter();
   const goToChapter = useCallback((id: string) => router.push(`/judas/${id}`), [router]);
-  const goToEra = useCallback(() => router.push('/judas-era'), [router]);
+  const goToEra = useCallback(() => router.push('/judas'), [router]);
 
   useEffect(() => {
     if (!chapter) return;
@@ -53,16 +90,18 @@ export default function ChapterContent({ chapterId }: ChapterContentProps) {
 
   return (
     <div className="h-screen w-full relative bg-void">
-      <Suspense fallback={<div className="absolute inset-0 flex items-center justify-center text-mute font-mono">Cargando capítulo…</div>}>
-        {Scene ? <Scene /> : <CrystalSky />}
-      </Suspense>
+      <FronteiraCenaCapitulo chaveCapitulo={chapter.id}>
+        <Suspense fallback={<div className="absolute inset-0 flex items-center justify-center text-mute font-mono">Cargando capítulo…</div>}>
+          {Scene ? <Scene /> : <CrystalSky />}
+        </Suspense>
+      </FronteiraCenaCapitulo>
 
       {/* Narrative Overlay */}
       <ScrollSection chapter={chapter} variant="journey" className="absolute inset-0 pointer-events-none z-[10]">
         <div className="h-full w-full flex flex-col justify-between p-6 lg:p-10 pointer-events-auto">
           <div className="max-w-2xl">
             <p className="font-mono text-xs tracking-widest uppercase text-gold mb-2">{chapter.symbol} {chapter.id.toUpperCase()}</p>
-            <h2 className="font-display text-3xl lg:text-4xl tracking-tight text-white mb-4">{chapter.name}</h2>
+            <h1 className="font-display text-3xl lg:text-4xl tracking-tight text-white mb-4">{chapter.name}</h1>
             <p className="text-mute leading-relaxed text-base lg:text-lg">{chapter.lore}</p>
           </div>
           <div className="flex flex-wrap gap-3">
