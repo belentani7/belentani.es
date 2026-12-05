@@ -23,3 +23,10 @@ test('el manifiesto lleva de la galaxia al lore, la música y el artista', () =>
   expect(screen.getByText('Llave')).toBeTruthy();
   expect(screen.getByText('Diamante')).toBeTruthy();
 });
+
+test('professional and evaluation links use public canonical hosts', () => {
+  render(<HomeClient />);
+  expect(screen.getByRole('link', {name: /portfolio de pedro belentani/i}).getAttribute('href')).toBe('https://belentani-portfolio.vercel.app/');
+  expect(screen.getByRole('link', {name: /perfil profesional y cv/i}).getAttribute('href')).toBe('https://www.belentani.es/professional/');
+  expect(screen.getByRole('link', {name: /laboratorio de evaluación/i}).getAttribute('href')).toBe('https://belentani-portfolio.vercel.app/evaluation');
+});
