@@ -8,7 +8,7 @@
 
 ```mermaid
 flowchart LR
-  subgraph Cliente["Next.js 14 App Router · React 18 · TypeScript Strict"]
+  subgraph Cliente["Next.js 15 App Router · React 19 · TypeScript Strict"]
     Home["/ · Hub Editorial & Navegação"]
     Galaxia["/galaxia · Uma Galáxia Que Se Recorre"]
     Judas["/judas/[capitulo] · 6 Capítulos + 2 Apêndices"]
@@ -35,17 +35,17 @@ flowchart LR
 | `/galaxia` | WebGL / Canvas 2D | Viagem orbital pelos planetas do cânone com *geometry pooling* (>95% menos vértices) e pausa automática fora de ecrã |
 | `/judas` · `/judas/[capitulo]` | Narrativa 3D | *Génesis*, *La invitación*, *El exceso*, *La traición*, *La deuda*, *Redención* + apêndices técnicos com `ErrorBoundary` dedicado |
 | `/artista` · `/musica` · `/prensa` | Catálogo & Imprensa | Biografia verificada (São Paulo ↔ Barcelona), obras (*Mon Amour*, *Apaga a Luz*, *Heart Breaking*, *Judas*, *Faria Mil Vezes*, *Zion Orchestral Experience*) |
-| `/consultoria` · `/ai-lab` | NOIACORE Λ | Consola interativa de AgentOps, Trust & Safety (>95% precisão), SaaS Plasma e sistemas *cinematic noir glass* |
+| `/consultoria` · `/ai-lab` | NOIACORE Λ | Consola interativa de AgentOps, Trust & Safety (educational examples), SaaS Plasma e sistemas *cinematic noir glass* |
 
 ## Stack Tecnológico Real
 
 | Camada | Tecnologia | Versão / Detalhe |
 |---|---|---|
-| Framework | Next.js (App Router) | 14.x (First Load JS ~104 kB) |
+| Framework | Next.js (App Router) | 15.5 (see package.json) |
 | Linguagem | TypeScript (`strict: true`) | 5.x |
 | Motor 3D | Three.js + React Three Fiber + Drei | Pool geométrico + `PMREMGenerator` procedural offline |
 | Estado & Animação | Zustand + GSAP ScrollTrigger | Histórico reversível Canon 0 + `prefers-reduced-motion` |
-| Qualidade & Acessibilidade | Vitest + Testing Library + `jest-axe` | 69 testes unitários e WCAG 2.2 AA automatizados |
+| Qualidade & Acessibilidade | Vitest + Testing Library + `jest-axe` | Testes unitários e verificações de acessibilidade (sem alegação de certificação) |
 
 ## Instalação e Verificação (3 Comandos)
 
@@ -69,3 +69,12 @@ npm run build
 ## Licença
 
 Todos os direitos artísticos, fonográficos (`2938680 Records DK`) e de arquitetura reservados © Pedro Marcos Santos Belentani (`BELENTANI`).
+
+## Public entry points
+
+- https://www.belentani.es/ — public portal (GitHub Pages, separate repository).
+- https://belentanies.vercel.app/ — interactive artistic universe (this Next.js application).
+- https://www.belentani.es/professional/ — professional biography and printable CV.
+- https://belentani-portfolio.vercel.app/evaluation — independent React and Java evaluation demonstration.
+
+The artistic narrative is fiction, not a record of personal conduct. Professional experience is separated from independent technical projects.

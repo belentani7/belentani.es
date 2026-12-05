@@ -38,7 +38,9 @@ export default function HomeClient() {
             <p className={styles.detail}>BELENTANI es la identidad artística. Sus proyectos de tecnología y educación tienen un propósito propio, y los personajes de JUDAS pertenecen al universo de ficción. Interpretar un personaje no significa confesar sus actos ni declarar una creencia personal.</p>
             <nav className={styles.routes} aria-label="Proyectos del ecosistema Belentani">
               <a href="https://judas-experience.vercel.app/"><span>01 / EXPERIENCIA ARTÍSTICA</span><strong>THE JUDAS EXPERIENCE</strong><b aria-hidden="true">↗</b></a>
-              <a href="https://belentani-portfolio-belentani7pedro-6758s-projects.vercel.app/"><span>02 / PERFIL PROFESIONAL</span><strong>Portfolio de Pedro Belentani</strong><b aria-hidden="true">↗</b></a>
+              <a href="https://belentani-portfolio.vercel.app/"><span>02 / PERFIL PROFESIONAL</span><strong>Portfolio de Pedro Belentani</strong><b aria-hidden="true">↗</b></a>
+              <a href="https://www.belentani.es/professional/"><span>04 / TRAYECTORIA</span><strong>Perfil profesional y CV</strong><b aria-hidden="true">↗</b></a>
+              <a href="https://belentani-portfolio.vercel.app/evaluation"><span>05 / INGENIERÍA DE IA</span><strong>Laboratorio de evaluación</strong><b aria-hidden="true">↗</b></a>
               <a href="https://lingua-aberta.vercel.app/"><span>03 / EDUCACIÓN</span><strong>Lingua Aberta</strong><b aria-hidden="true">↗</b></a>
             </nav>
           </div>
