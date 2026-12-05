@@ -11,7 +11,7 @@ nav a:hover { color: var(--red-neon); }
 .glass-card:hover { border-color: var(--red-neon); transform: translateY(-3px); }
 h2 { color: var(--red-neon); margin-top: 0; text-shadow: 0 0 10px rgba(255,7,58,0.4); }
 .button-grid { display: flex; gap: 1rem; margin-top: 1.5rem; flex-wrap: wrap; }
-.btn-action { padding: 0.8rem 1.6rem; background: linear-gradient(135deg, rgba(139,0,0,0.6) 0%, rgba(40,0,0,0.8) 100%); border: 1px solid var(--red-neon); color: var(--text-primary); text-decoration: none; border-radius: 6px; font-weight: 600; cursor: pointer; transition: all 0.3s ease; box-shadow: 0 0 15px rgba(255,7,58,0.2); }
+.btn-action { padding: 0.8rem 1.6rem; background: linear-gradient(135deg, rgba(139,0,0,0.6) 0%, rgba(40,0,0,0.8) 100%); border: 1px solid var(--red-neon); color: var(--text-primary); text-decoration: none; border-radius: 6px; font-weight: 600; cursor: pointer; transition: background-color 0.3s ease, color 0.3s ease, border-color 0.3s ease, box-shadow 0.3s ease; box-shadow: 0 0 15px rgba(255,7,58,0.2); }
 .btn-action:hover { background: var(--red-neon); box-shadow: 0 0 25px rgba(255,7,58,0.6); color: #fff; }
 .terminal-box { background: rgba(0,0,0,0.8); border: 1px solid rgba(255,7,58,0.4); border-radius: 8px; padding: 1.2rem; height: 180px; overflow-y: auto; font-family: 'Courier New', monospace; font-size: 0.85rem; color: #00ffcc; margin-bottom: 1rem; box-shadow: inset 0 0 15px rgba(0,0,0,0.9); }
 .log-line { margin-bottom: 0.5rem; line-height: 1.4; }

@@ -23,13 +23,35 @@
   .easter button { margin-top:22px; background:linear-gradient(135deg, var(--accent), #4f6cff); color:#03040a; font-weight:800; border:0; border-radius:10px; padding:12px 26px; font-size:15px; cursor:pointer; }
   .vignette { position:fixed; inset:0; pointer-events:none; z-index:4; background:radial-gradient(ellipse at center, transparent 55%, rgba(0,0,0,.55) 100%); }
 </style>
+<style>
+.skip-link {
+  position: absolute;
+  left: -9999px;
+  top: 0;
+  z-index: 1000;
+  padding: 0.75rem 1rem;
+  background: #000;
+  color: #fff;
+  text-decoration: none;
+}
+
+.skip-link:focus {
+  left: 0;
+  outline: 2px solid currentColor;
+  outline-offset: 2px;
+}
+</style>
 </head>
 <body>
+<a class="skip-link" href="#main">Saltar al contenido</a>
+<main id="main">
 <canvas id="gl"></canvas>
 <div class="vignette"></div>
 <div class="topbar"><h1>BEL<span>ENTANI</span> · GALAXIA INMERSIVA 3D</h1><div class="hint">mueve el raton: paralaje · scroll: zoom · easter egg: escribe "belentani"</div></div>
 <div class="lore"><h2>Universo Belentani · Lore</h2><p>La galaxia de Belentani nacio como un susurro cosmico entre el Bosque de Cristal y la Catedral del Archivo Vivo. Los OMEGA son los susurros activados por la conciencia colectiva. Cada estrella apagada guarda una memoria; cada brazo es una era.</p></div>
-<div class="easter" id="easter"><div><h2>✦ CONSECUENCIA ACTIVADA</h2><p>Estas dentro del nucleo. La flota se ha enterado.</p><button id="easterBtn">Volver a la galaxia</button></div></div>
+<div class="easter" id="easter"><div><h2>✦ CONSECUENCIA ACTIVADA</h2><p>Estas dentro del nucleo. La flota se ha enterado.</p><button id="easterBtn" type="button">Volver a la galaxia</button></div></div>
+<nav aria-label="Navegación"><a href="/">Volver al inicio</a></nav>
+</main>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script>
 (function(){
