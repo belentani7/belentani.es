@@ -62,9 +62,31 @@ npm run build
 
 ## Governança de Hardware (Intel UHD 620) & Privacidade
 
-- **Offline-First Real (Zero CDN Externo):** Ambientes HDR remotos foram substituídos por iluminação procedural `PMREMGenerator` local, garantindo renderização determinística sob CSP restritiva e sem rede.
+- **Offline-First Real (Zero CDN Externo) na aplicação Next.js:** Ambientes HDR remotos foram substituídos por iluminação procedural `PMREMGenerator` local, garantindo renderização determinística sob CSP restritiva e sem rede.
+- **Experiências estáticas autocontidas (`/public`):** `omega-living.html` (biosfera viva OMEGA), `galaxia.html` e `galaxia/index.html` carregam Three.js a partir de CDNs fixados (`cdn.jsdelivr.net`, `cdnjs.cloudflare.com`), explicitamente permitidos na `script-src` da CSP em `vercel.json`. A ponte "viva" `public/artist-os/bridge.js` (`ruby-v1`) é local (`'self'`) e nunca bloqueia a cena 3D.
 - **Gestão Estrita de Memória GPU:** Descarte recursivo de geometrias, materiais e texturas (`descartarObjeto3D`) ao trocar de capítulo, evitando fugas de VRAM em GPUs integradas.
 - **Contacto Canónico:** [belentani7studio@proton.com](mailto:belentani7studio@proton.com) · GitHub [@belentani7](https://github.com/belentani7)
+
+## Verificação e Auditoria (última execução)
+
+| Check | Comando | Resultado |
+|---|---|---|
+| TypeScript | `npm run typecheck` | PASS (0 erros) |
+| ESLint | `npm run lint` | PASS (0 erros, 2 avisos não bloqueantes) |
+| Testes | `npm test` | PASS (18 ficheiros, 71 testes) |
+| Fronteiras | `npm run check:boundaries` | PASS |
+| Renderer | `npm run check:renderer` | PASS (5 testes) |
+| Build | `npm run build` | PASS (23 rotas) |
+| Deploy | `vercel --prod` | READY (produção) |
+
+### Auditoria de botões e hiperligações (HTML estático)
+
+- `omega-living.html`: 20 botões, todos `type="button"` com `aria-label`/`title` e handler (`data-focus` ou `id`). `#ui` (skip-link) válido. `artist-os/bridge.js` criado (resolvia 404). `canonical`/`og:url` corrigidos para `https://belentani.es/omega-living.html`.
+- `galaxia.html` · `galaxia/index.html`: skip-link `#main` válido, navegação `/` válida, `easterBtn` com `type="button"` e handler. Three.js via CDN permitido na CSP.
+
+### Domínio
+
+`belentani.es` está registado no projeto Vercel, mas o DNS do registador ainda aponta para nginx (301). O corte de DNS é uma ação no registador (fora do Vercel) e fica pendente.
 
 ## Licença
 
