@@ -1,0 +1,22 @@
+{
+  "name": "belentani-universe-v2",
+  "private": true,
+  "version": "1.0.0",
+  "type": "module",
+  "description": "BELENTANI Universe v2: sitio de artista, universo WebGL2 y laboratorio. Sin CDN, sin claves, verificado en local.",
+  "scripts": {
+    "dev": "vite",
+    "build": "tsc --noEmit && vite build",
+    "preview": "vite preview --port 4180 --strictPort",
+    "verificar": "node scripts/verificar.mjs"
+  },
+  "dependencies": {
+    "three": "^0.187.0"
+  },
+  "devDependencies": {
+    "@types/three": "^0.187.0",
+    "playwright": "^1.65.2",
+    "typescript": "^7.0.2",
+    "vite": "^8.4.1"
+  }
+}
