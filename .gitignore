@@ -44,3 +44,13 @@ package-lock.json
 
 .vercel
 .env*
+node_modules/
+.next/
+dist/
+out/
+target/
+*.class
+.env.*
+!.env.example
+.vercel/
+.claude/
