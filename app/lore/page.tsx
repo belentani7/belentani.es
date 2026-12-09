@@ -59,7 +59,7 @@ export default function LorePage() {
       </section>
 
       <section id="capitulos" className={styles.chapters} aria-labelledby="chapters-title">
-        <div className={styles.sectionHeading}><p className={styles.eyebrow}>SECUENCIA / 01—03</p><h2 id="chapters-title">Tres símbolos.<br /><em>Infinitas lecturas.</em></h2></div>
+        <div className={styles.sectionHeading}><p className={styles.eyebrow}>SECUENCIA / 01—04</p><h2 id="chapters-title">Cuatro símbolos.<br /><em>Infinitas lecturas.</em></h2></div>
         <div className={styles.cards}>
           {chapters.map((chapter) => (
             <article className={styles.card} key={chapter.id} id={chapter.id}>

@@ -10,7 +10,7 @@ export const metadata: Metadata = {
     description: 'Canciones y Judas Era. Escucha en Spotify y YouTube.',
     type: 'website',
     locale: 'es_ES',
-    siteName: 'Belentani: The Experience',
+    siteName: 'BELENTANI — Artist Universe',
     url: '/discografia',
     images: [{ url: '/media/artist/pedro-2024-portrait.jpg', alt: 'Retrato artístico de BELENTANI' }],
   },

@@ -9,7 +9,7 @@ export const metadata: Metadata = {
     description: "Biografía, contexto musical, obra seleccionada y canales oficiales de Belentani para medios, colaboradores y oyentes.",
     type: 'website',
     locale: 'es_ES',
-    siteName: 'Belentani: The Experience',
+    siteName: 'BELENTANI — Artist Universe',
     url: "/prensa",
     images: [{ url: '/media/artist/pedro-2024-portrait.jpg', alt: 'Retrato artístico de BELENTANI' }],
   },

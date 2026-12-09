@@ -10,7 +10,7 @@ export const metadata: Metadata = {
     description: 'Fechas y conciertos. Sigue los canales oficiales para no perderte ningún show.',
     type: 'website',
     locale: 'es_ES',
-    siteName: 'Belentani: The Experience',
+    siteName: 'BELENTANI — Artist Universe',
     url: '/tour',
     images: [{ url: '/media/artist/pedro-2024-portrait.jpg', alt: 'Retrato artístico de BELENTANI' }],
   },
