@@ -100,7 +100,7 @@ function resolveCommand(rawCommand: string): readonly string[] {
   }
   if (command === 'trust' || command === 'safety') {
     return [
-      'Trust & Safety Principal: 6+ anos analisando padrões adversariais em escala global (>95% precisão, -40% latência operacional).',
+      'Trust & Safety Principal: 7 anos analisando padrões adversariais em escala global.',
       'Aplicado a avaliação de LLMs, red-teaming, mitigação de abuso e governança determinística PVC-U.',
     ];
   }

@@ -222,7 +222,7 @@ export function Jarvis() {
         qwen:
           'Perfil desde stems: narrador = Pedro (apóstol que ama, niega, besa). Español en herida ("la deuda, la deuda"). Arquetipos Rey/Guerrero/Mago/Amante unificados.',
         system:
-          'Sistema maestro activo: Belentani: The Experience como fuente de verdad, Judas Era como primera era, NoiaCore y educación como líneas separadas.',
+          'Sistema maestro activo: BELENTANI — Artist Universe como plataforma principal, Judas Era como primera era, NoiaCore y educación como líneas separadas.',
       };
       const fallback = fallbackResponses[context] || fallbackResponses.judas;
       addMessage({ role: 'assistant', content: '' });
