@@ -9,7 +9,7 @@ export const metadata: Metadata = {
     description: "Belentani, artista y compositor nacido en São Paulo y basado en Barcelona. Descubre su música, identidad artística y el universo narrativo JUDAS.",
     type: 'website',
     locale: 'es_ES',
-    siteName: 'Belentani: The Experience',
+    siteName: 'BELENTANI — Artist Universe',
     url: "/artista",
     images: [{ url: '/media/artist/pedro-2024-portrait.jpg', alt: 'Retrato artístico de BELENTANI' }],
   },

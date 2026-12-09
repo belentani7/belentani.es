@@ -9,7 +9,7 @@ export const metadata: Metadata = {
     description: "Escucha la música de Belentani: Mon Amour, Apaga a Luz y Heart Breaking. Explora Judas Era y sus mundos interactivos.",
     type: 'website',
     locale: 'es_ES',
-    siteName: 'Belentani: The Experience',
+    siteName: 'BELENTANI — Artist Universe',
     url: "/musica",
     images: [{ url: '/media/artist/pedro-2024-portrait.jpg', alt: 'Retrato artístico de BELENTANI' }],
   },

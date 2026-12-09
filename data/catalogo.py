@@ -2,7 +2,7 @@
 # Generado por repo_forge.py (create-only)
 
 REPO = "belentani.es"
-FAMILIA = "educación"
+FAMILIA = "arte"
 AJUSTES_APLICADOS = 50
 REGLAS_OFICIALES_OK = 40
 ESTADO = "estructurado"

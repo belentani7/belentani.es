@@ -6,16 +6,16 @@ import BelentaniI18nProvider from '@/components/I18nProvider';
 
 export const metadata: Metadata = {
   metadataBase: new URL('https://belentani.es'),
-  title: 'BELENTANI | Música, arte y universo JUDAS',
-  description: 'BELENTANI, artista y compositor de São Paulo afincado en Barcelona. Música, pop alternativo, R&B, electrónica experimental y el universo narrativo JUDAS.',
+  title: 'BELENTANI | Artist Universe — Música y arte',
+  description: 'BELENTANI, artista y compositor de São Paulo afincado en Barcelona. Música, pop alternativo, R&B, electrónica experimental y experiencias visuales interactivas.',
   authors: [{ name: 'Belentani' }],
   robots: { index: true, follow: true },
   openGraph: {
-    title: 'Belentani: The Experience',
-    description: 'Judas Era: musica, imagen y galaxias interactivas de Belentani.',
+    title: 'BELENTANI — Artist Universe',
+    description: 'Música, imagen y galaxias interactivas de BELENTANI.',
     type: 'website',
     locale: 'es_ES',
-    siteName: 'Belentani: The Experience',
+    siteName: 'BELENTANI — Artist Universe',
     images: [{ url: '/media/artist/pedro-2024-portrait.jpg', alt: 'Retrato artístico de BELENTANI' }],
   },
   twitter: {

@@ -8,7 +8,7 @@
 
 ```mermaid
 flowchart LR
-  subgraph Cliente["Next.js 14 App Router · React 18 · TypeScript Strict"]
+  subgraph Cliente["Next.js 15 App Router · React 19 · TypeScript Strict"]
     Home["/ · Hub Editorial & Navegação"]
     Galaxia["/galaxia · Uma Galáxia Que Se Recorre"]
     Judas["/judas/[capitulo] · 6 Capítulos + 2 Apêndices"]
@@ -35,17 +35,17 @@ flowchart LR
 | `/galaxia` | WebGL / Canvas 2D | Viagem orbital pelos planetas do cânone com *geometry pooling* (>95% menos vértices) e pausa automática fora de ecrã |
 | `/judas` · `/judas/[capitulo]` | Narrativa 3D | *Génesis*, *La invitación*, *El exceso*, *La traición*, *La deuda*, *Redención* + apêndices técnicos com `ErrorBoundary` dedicado |
 | `/artista` · `/musica` · `/prensa` | Catálogo & Imprensa | Biografia verificada (São Paulo ↔ Barcelona), obras (*Mon Amour*, *Apaga a Luz*, *Heart Breaking*, *Judas*, *Faria Mil Vezes*, *Zion Orchestral Experience*) |
-| `/consultoria` · `/ai-lab` | NOIACORE Λ | Consola interativa de AgentOps, Trust & Safety (>95% precisão), SaaS Plasma e sistemas *cinematic noir glass* |
+| `/consultoria` · `/ai-lab` | NOIACORE Λ | Consola interativa de AgentOps, Trust & Safety, SaaS Plasma e sistemas *cinematic noir glass* |
 
 ## Stack Tecnológico Real
 
 | Camada | Tecnologia | Versão / Detalhe |
 |---|---|---|
-| Framework | Next.js (App Router) | 14.x (First Load JS ~104 kB) |
+| Framework | Next.js (App Router) | 15.x (React 19) |
 | Linguagem | TypeScript (`strict: true`) | 5.x |
 | Motor 3D | Three.js + React Three Fiber + Drei | Pool geométrico + `PMREMGenerator` procedural offline |
 | Estado & Animação | Zustand + GSAP ScrollTrigger | Histórico reversível Canon 0 + `prefers-reduced-motion` |
-| Qualidade & Acessibilidade | Vitest + Testing Library + `jest-axe` | 69 testes unitários e WCAG 2.2 AA automatizados |
+| Qualidade & Acessibilidade | Vitest + Testing Library + `jest-axe` | Testes unitários e verificações automatizadas de acessibilidade |
 
 ## Instalação e Verificação (3 Comandos)
 
@@ -54,7 +54,7 @@ flowchart LR
 npm install
 
 # 2. Executar typecheck, lint e suite completa Vitest + jest-axe
-npm run typecheck; if ($?) { npm test -- --run }
+npm run typecheck; if ($?) { npm run lint; if ($?) { npm test -- --run } }
 
 # 3. Gerar build de produção otimizado
 npm run build

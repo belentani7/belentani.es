@@ -37,7 +37,7 @@ export default function MarketingLayout({ children }: { children: React.ReactNod
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="flex items-center justify-between h-16 gap-6">
             <Link href="/" className="font-serif text-xl font-semibold tracking-[-.04em] text-[#f2eee8]">
-              BELENTANI<span className="ml-2 align-middle font-mono text-[.55em] font-medium tracking-[.13em] text-[#c6a789]">THE EXPERIENCE</span>
+              BELENTANI<span className="ml-2 align-middle font-mono text-[.55em] font-medium tracking-[.13em] text-[#c6a789]">ARTIST UNIVERSE</span>
             </Link>
             <nav aria-label="Navegación principal" className="hidden xl:flex items-center gap-4 xl:gap-6">
               {PLATFORM_NAVIGATION.map((item) => (
