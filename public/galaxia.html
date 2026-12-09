@@ -4,6 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Belentani · Galaxia Inmersiva 3D</title>
+<meta name='description' content="galaxia — BELENTANI" />
 <style>
   :root { --bg:#03040a; --text:#e8ecff; --muted:#9aa5d8; --accent:#4de3ff; --line:rgba(120,140,255,.25); }
   * { box-sizing: border-box; }
@@ -22,7 +23,9 @@
   .easter p { color:var(--muted); }
   .easter button { margin-top:22px; background:linear-gradient(135deg, var(--accent), #4f6cff); color:#03040a; font-weight:800; border:0; border-radius:10px; padding:12px 26px; font-size:15px; cursor:pointer; }
   .vignette { position:fixed; inset:0; pointer-events:none; z-index:4; background:radial-gradient(ellipse at center, transparent 55%, rgba(0,0,0,.55) 100%); }
-</style>
+@media (prefers-reduced-motion: reduce){
+  *, *::before, *::after{animation-duration:.01ms!important;transition-duration:.01ms!important;scroll-behavior:auto!important}
+}</style>
 <style>
 .skip-link {
   position: absolute;
@@ -40,7 +43,9 @@
   outline: 2px solid currentColor;
   outline-offset: 2px;
 }
-</style>
+@media (prefers-reduced-motion: reduce){
+  *, *::before, *::after{animation-duration:.01ms!important;transition-duration:.01ms!important;scroll-behavior:auto!important}
+}</style>
 </head>
 <body>
 <a class="skip-link" href="#main">Saltar al contenido</a>
