@@ -29,7 +29,16 @@ regexes = [
   '''^belentani-cv-studio:cv:v[0-9]+$''',
   '''^manosabiertas\.ruta\.v1$''',
   '''^manosabiertas:ruta:v1$''',
-  '''^belentani:omega:v2$'''
+  '''^belentani:omega:v2$''',
+  '''^belentani_omega_cosmos_v2$'''
+]
+
+[[allowlists]]
+description = "Artefactos de build históricos .next/ e exemplos de documentação (falsos positivos)"
+regexTarget = "match"
+paths = [
+  '''^\.next/''',
+  '''^app-web-nextjs/vercel\.txt$'''
 ]
 
 [[allowlists]]
