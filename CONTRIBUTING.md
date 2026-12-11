@@ -11,3 +11,7 @@ Gracias por contribuir a este repositorio.
 5. Respeta las normas de conducta y las convenciones ya existentes del proyecto.
 
 Los cambios que afecten a seguridad deben comunicarse de forma privada según `SECURITY.md`.
+
+---
+
+**Canonical source:** `../../belentani-forge/templates/CONTRIBUTING.md.template` — this file is a reference. For project-specific contribution guidelines, extend this template.

@@ -1,9 +1,11 @@
-# AGENTS.md
+# AGENTS.md — belentani.es
+
+> **Template:** `../../belentani-forge/templates/AGENTS.md.template`
+> **Project overrides:** See below.
 
 ## ¿Qué es este repositorio
 
-`belentani.es` es el sitio web principal de Pedro Marcos Santos Belentani dentro del ecosistema BELENTANI / NOIACORE / PVC-U.
-Sitio personal con Next.js, rutas API y contenido en 4 idiomas.
+BELENTANI — Universo Artístico, Galáxia WebGL & Consultoria NOIACORE (`belentani.es`). Sitio personal con Next.js, rutas API y contenido en 4 idiomas.
 
 ## Stack
 
@@ -35,4 +37,5 @@ MIT (código del ecosistema © Pedro Marcos Santos Belentani).
 Português > Español > English + Català
 
 ---
-Generado automáticamente por NOIACORE forge. Revisar y completar antes de publicar.
+
+Generado desde plantilla NOIACORE forge. Revisar y completar antes de publicar.

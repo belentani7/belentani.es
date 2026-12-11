@@ -22,9 +22,22 @@ keywords = ["vercel_"]
 description = "Identificadores públicos de localStorage da aplicação (não são credenciais)"
 regexTarget = "secret"
 regexes = [
-  '''^[REDACTED_GEMS_V1]$''',
+  '''^belentani-gems-v1$''',
   '''^belentani\.omega\.v2$''',
-  '''^[REDACTED_JUDAS_RITUAL_V1]$''',
+  '''^belentani-judas-ritual-v1$''',
+  '''^belentani:judas:ritual:v1$''',
   '''^belentani-cv-studio:cv:v[0-9]+$''',
-  '''^manosabiertas\.ruta\.v1$'''
+  '''^manosabiertas\.ruta\.v1$''',
+  '''^manosabiertas:ruta:v1$''',
+  '''^belentani:omega:v2$'''
+]
+
+[[allowlists]]
+description = "Next.js preview mode signing/encryption keys in build cache (não são credenciais)"
+regexTarget = "secret"
+regexes = [
+  '''^f73bb811f20239cfcc441903ead7d62fbafa41c66bcce9817c4b88de30835998$''',
+  '''^e9ee8190d1e84c7232283217bcfba64d2a7e897d84e0d5eb345f9f4550462e72$''',
+  '''^4f2aad93c706feaa73e0139b476faa91cf3100bdb23cfedc33a40946fb8ee01c$''',
+  '''^8ee6421a92dbecfcf70613456c2bc48feaa06d042c9c620cdb2fec26b84ffb80$'''
 ]
