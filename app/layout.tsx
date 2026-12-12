@@ -6,16 +6,16 @@ import BelentaniI18nProvider from '@/components/I18nProvider';
 
 export const metadata: Metadata = {
   metadataBase: new URL('https://belentani.es'),
-  title: 'BELENTANI | Artist Universe — Música y arte',
-  description: 'BELENTANI, artista y compositor de São Paulo afincado en Barcelona. Música, pop alternativo, R&B, electrónica experimental y experiencias visuales interactivas.',
+  title: 'BELENTANI OS | Sistema operativo web WebGL',
+  description: 'BELENTANI OS: sistema operativo web WebGL para música, galaxias interactivas, educación y herramientas creativas.',
   authors: [{ name: 'Belentani' }],
   robots: { index: true, follow: true },
   openGraph: {
-    title: 'BELENTANI — Artist Universe',
-    description: 'Música, imagen y galaxias interactivas de BELENTANI.',
+    title: 'BELENTANI OS — Sistema operativo web WebGL',
+    description: 'Música, imagen, educación y galaxias interactivas de BELENTANI.',
     type: 'website',
     locale: 'es_ES',
-    siteName: 'BELENTANI — Artist Universe',
+    siteName: 'BELENTANI OS',
     images: [{ url: '/media/artist/pedro-2024-portrait.jpg', alt: 'Retrato artístico de BELENTANI' }],
   },
   twitter: {

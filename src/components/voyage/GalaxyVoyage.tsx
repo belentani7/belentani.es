@@ -89,8 +89,8 @@ export default function GalaxyVoyage() {
       <ShipTrailCanvas />
       <div className={styles.vignette} aria-hidden="true" />
       <header className={styles.header}>
-        <Link href="/artista" className={styles.brand} aria-label="B7. · Página del artista">B<span>7</span>.</Link>
-        <span className={styles.headerName}>BELENTANI / ATLAS VIVO</span>
+        <Link href="/artista" className={styles.brand} aria-label="BELENTANI OS · Página de inicio">B<span>7</span>.</Link>
+        <span className={styles.headerName}>BELENTANI OS / WEBGL ATLAS</span>
         <nav className={styles.headerLinks} aria-label="Accesos principales">
           {HEADER_LINKS.map((item) => (
             <Link key={item.href} href={item.href}>
@@ -122,7 +122,7 @@ export default function GalaxyVoyage() {
         </details>
       </header>
       <section className={styles.intro} aria-labelledby="voyage-title">
-        <p className={styles.kicker}>BELENTANI / MÚSICA · IMAGEN · UNIVERSO</p>
+        <p className={styles.kicker}>BELENTANI OS / WEBGL · MÚSICA · EDUCACIÓN</p>
         <h1 id="voyage-title">UNA VOZ.<br /><em>MUCHOS MUNDOS.</em></h1>
         <p>De São Paulo a Barcelona. Entra por la música de Belentani y recorre los mundos que nacen de ella: JUDAS, la galaxia y sus proyectos creativos.</p>
         <div className={styles.actions}>

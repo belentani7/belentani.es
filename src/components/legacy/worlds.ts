@@ -1,5 +1,5 @@
 export interface World {
-  readonly id: 'judas' | 'agency' | 'duck' | 'school';
+  readonly id: 'judas' | 'agency' | 'school';
   readonly title: string;
   readonly category: string;
   readonly subtitle: string;
@@ -20,11 +20,6 @@ export const WORLDS: readonly World[] = [
     subtitle: 'Consultoría de IA, terminales y sistemas con presencia.',
     href: '/consultoria',
     accent: '#e3b96a', coordinates: [-3.8, -0.85, -0.5],
-  },
-  {
-    id: 'duck', title: 'DUCK STUDIO', category: 'MÚSICA / PRODUCCIÓN',
-    subtitle: 'Producción, sonido y dirección creativa.', href: '/duck',
-    accent: '#e95637', coordinates: [3.8, -0.8, -0.4],
   },
   {
     id: 'school', title: 'OPEN SCHOOL', category: 'EDUCACIÓN ABIERTA',

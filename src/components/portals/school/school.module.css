@@ -158,3 +158,53 @@
 @media (prefers-reduced-motion: reduce) {
   .portal *, .portal *::before, .portal *::after { scroll-behavior: auto !important; animation-duration: .01ms !important; transition-duration: .01ms !important; }
 }
+
+/* Belentani OS shell: the school keeps its content and language controls,
+   while its public entrance inherits the red optical-glass system. */
+.portal {
+  --paper: #fff1f4;
+  --ink: #09050b;
+  --quiet: #b89da7;
+  --signal: #ff315b;
+  color: var(--paper);
+  background:
+    radial-gradient(ellipse 52% 38% at 73% 10%, rgba(255, 7, 58, .2), transparent 74%),
+    radial-gradient(ellipse 42% 42% at 4% 48%, rgba(138, 3, 3, .18), transparent 80%),
+    #050505;
+}
+.portal .ambient { opacity: .8; background: radial-gradient(ellipse 46% 35% at 61% 23%, rgba(255, 7, 58, .22), transparent 75%), radial-gradient(ellipse 35% 40% at 11% 45%, rgba(255, 255, 255, .06), transparent 80%); }
+.portal .topline,
+.portal .heroAside,
+.portal .localeSwitch,
+.portal .sectionLabel,
+.portal .card {
+  border-color: rgba(255, 49, 91, .42);
+  background: linear-gradient(145deg, rgba(255, 7, 58, .11), rgba(7, 3, 9, .78) 58%);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .14), 0 20px 52px -36px #000;
+  backdrop-filter: blur(18px) saturate(1.35);
+  -webkit-backdrop-filter: blur(18px) saturate(1.35);
+}
+.portal .topline { color: #ffb1c0; }
+.portal .wordmark,
+.portal .index,
+.portal .asideIndex,
+.portal .localeLabel,
+.portal .sectionLabel,
+.portal .cardTop { color: #ff8aa3; }
+.portal .signal { background: #ff315b; box-shadow: 0 0 20px rgba(255, 49, 91, .8); }
+.portal .heading em { color: #ff829b; }
+.portal .heroLink,
+.portal .cardLink { border-color: #ff315b; }
+.portal .heroLink:hover,
+.portal .cardLink:hover { color: #ffb1c0; border-color: #ffb1c0; }
+.portal .orbit::before,
+.portal .orbit::after,
+.portal .orbit span { border-color: rgba(255, 49, 91, .42); }
+.portal .orbit span:nth-child(1) { background: radial-gradient(circle at 30% 27%, #ffb1c0, #7d1d39 28%, #18070d 64%, #050505); box-shadow: 0 0 60px rgba(255, 49, 91, .28); }
+.portal .campusVisual { background: radial-gradient(circle at 58% 72%, rgba(255, 49, 91, .42), transparent 45%), linear-gradient(145deg, #18070d, #6e1730 55%, #1d070d); }
+.portal .languageVisual { background: radial-gradient(circle at center, #5d1730 0, #1a0710 50%, #080509 100%); }
+.portal .cvVisual { background: radial-gradient(circle at 25% 20%, rgba(255, 126, 151, .62), transparent 36%), linear-gradient(140deg, #360d1b, #9d2147 51%, #1c070e); }
+.portal .localeSwitch button[aria-pressed="true"] { color: #fff1f4; background: #b6173e; }
+.portal .routeControl select { border-color: rgba(255, 49, 91, .5); color: #fff1f4; background: #1b0710; }
+.portal .selectedRoute b { color: #ff829b; }
+.portal :focus-visible { outline-color: #ffd1d9; }
