@@ -1,6 +1,6 @@
 'use client';
 
-import { Canvas, useFrame } from '@react-three/fiber';
+import { Canvas, useFrame, type ThreeEvent } from '@react-three/fiber';
 import { Stars } from '@react-three/drei';
 import { useEffect, useMemo, useRef } from 'react';
 import * as THREE from 'three';
@@ -52,8 +52,8 @@ function Gem({ index, id, color, active, reduced, onSelect }: {
   return <group position={[(index - 2) * 2.18, 0, index === 2 ? .75 : -.15]} ref={group}>
     <mesh
       geometry={geometry} material={material} scale={active ? 1.06 : .76}
-      onClick={(event) => { event.stopPropagation(); onSelect(id); }}
-      onPointerOver={(event) => { event.stopPropagation(); document.body.style.cursor = 'pointer'; }}
+      onClick={(event: ThreeEvent<MouseEvent>) => { event.stopPropagation(); onSelect(id); }}
+      onPointerOver={(event: ThreeEvent<PointerEvent>) => { event.stopPropagation(); document.body.style.cursor = 'pointer'; }}
       onPointerOut={() => { document.body.style.cursor = ''; }}
     />
     <mesh scale={active ? .42 : .3}>

@@ -1,6 +1,6 @@
 'use client';
 
-import { Canvas, useFrame, useThree } from '@react-three/fiber';
+import { Canvas, useFrame, useThree, type ThreeEvent } from '@react-three/fiber';
 import { Html, Line, OrbitControls, Stars } from '@react-three/drei';
 import { useEffect, useMemo, useRef, useState, type ComponentRef } from 'react';
 import * as THREE from 'three';
@@ -270,7 +270,7 @@ function PlanetNode({
         <mesh
           geometry={pool.esferaSuperficie}
           scale={radius}
-          onClick={(event) => { event.stopPropagation(); onSelect(place.id); }}
+          onClick={(event: ThreeEvent<MouseEvent>) => { event.stopPropagation(); onSelect(place.id); }}
           onPointerOver={() => { document.body.style.cursor = 'pointer'; }}
           onPointerOut={() => { document.body.style.cursor = ''; }}
         >
