@@ -101,12 +101,14 @@ export default function GalaxyVoyage() {
         <details className={styles.mobileMenu} onKeyDown={(event) => {
           if (event.key === 'Escape') {
             event.currentTarget.open = false;
+            event.currentTarget.querySelector('summary')?.focus();
             event.preventDefault();
+            event.stopPropagation();
           }
         }}>
           <summary aria-label="Abrir menú">MENÚ <span aria-hidden="true">＋</span></summary>
           <nav aria-label="Navegación móvil" onClick={(event) => {
-            if (event.target instanceof HTMLAnchorElement) {
+            if (event.target instanceof Element && event.target.closest('a')) {
               const menu = event.currentTarget.closest('details');
               if (menu) menu.open = false;
             }
@@ -227,8 +229,11 @@ function ShipTrailCanvas() {
 
     // 25 fps is sufficient for subtle light trails; avoid CPU shadowBlur on Intel UHD 620.
     let previousFrame = -Infinity;
+    let inViewport = true;
     const draw = (now: number) => {
-      if (document.hidden || now - previousFrame < 40) {
+      animationRef.current = null;
+      if (document.hidden || !inViewport) return;
+      if (now - previousFrame < 40) {
         animationRef.current = requestAnimationFrame(draw);
         return;
       }
@@ -289,12 +294,33 @@ function ShipTrailCanvas() {
       animationRef.current = requestAnimationFrame(draw);
     };
 
+    const syncAnimation = () => {
+      const shouldRun = !document.hidden && inViewport;
+      if (!shouldRun && animationRef.current !== null) {
+        cancelAnimationFrame(animationRef.current);
+        animationRef.current = null;
+      } else if (shouldRun && animationRef.current === null) {
+        previousFrame = -Infinity;
+        animationRef.current = requestAnimationFrame(draw);
+      }
+    };
+    const observer = typeof IntersectionObserver !== 'undefined'
+      ? new IntersectionObserver(([entry]) => {
+          inViewport = entry.isIntersecting;
+          syncAnimation();
+        })
+      : null;
+    observer?.observe(canvas);
     window.addEventListener('resize', resize);
-    animationRef.current = requestAnimationFrame(draw);
+    document.addEventListener('visibilitychange', syncAnimation);
+    syncAnimation();
 
     return () => {
+      observer?.disconnect();
       if (animationRef.current !== null) cancelAnimationFrame(animationRef.current);
+      animationRef.current = null;
       window.removeEventListener('resize', resize);
+      document.removeEventListener('visibilitychange', syncAnimation);
     };
   }, [reduced]);
 
