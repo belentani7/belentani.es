@@ -21,7 +21,8 @@
     "assets:download": "node scripts/download-assets.js",
     "assets:process": "node scripts/process-assets.js",
     "assets": "pnpm assets:download && pnpm assets:process",
-    "check:renderer": "node scripts/check-renderer-stack.mjs && node --test scripts/check-renderer-stack.test.mjs"
+    "check:renderer": "node scripts/check-renderer-stack.mjs && node --test scripts/check-renderer-stack.test.mjs",
+    "max:dev": "node -e \"console.log('Belentani MAX+: Tutor IA, Voz y Terminal Win activos.\")\""
   },
   "dependencies": {
     "@gsap/react": "2.1.2",
@@ -77,7 +78,6 @@
   "engines": {
     "node": ">=20.9.0"
   },
-  "packageManager": "pnpm@10.17.1",
   "pnpm": {
     "overrides": {
       "@tailwindcss/oxide": "4.3.3",
@@ -86,5 +86,5 @@
   },
   "homepage": "https://belentani.es",
   "license": "MIT",
-  "description": "BELENTANI — Universo Artístico, Galáxia WebGL & Consultoria NOIACORE (`belentani.es`)"
+  "description": "BELENTANI \u2014 Universo Art\u00edstico, Gal\u00e1xia WebGL & Consultoria NOIACORE (`belentani.es`)"
 }

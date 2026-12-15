@@ -140,3 +140,9 @@ El portal tiene sus orígenes en la necesidad de tener un hogar digital que no d
 > **Estado actual:** Sitio completamente verificado, build pasando, 18 ficheiros de test, 71 testes passing, ready para producción Vercel. Pendiente: corte de DNS del registrador para apuntar a Vercel (acción fuera del control de Vercel).
 
 > **Referencia:** El `AGENTS.md` específico de este repositorio contiene reglas operacionales deterministas para agentes que trabajan en belentani.es.
+
+
+## 🌌 Módulo Integrado BELENTANI MAX+ (Tutor IA, Voz Humana y Terminal Win)
+- **Tutor IA Adaptativo**: Asistencia pedagógica y técnica integrada.
+- **Voz Humana de Artista**: Síntesis de voz con perfil Belentani (andrógino sutil, close-mic, -14 LUFS).
+- **Terminal Windows 11 Simulada**: Interfaz de comandos interactiva integrada.

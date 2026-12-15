@@ -74,3 +74,26 @@
     0 20px 52px -30px #000,
     0 0 38px -24px rgba(212, 175, 55, 0.5);
 }
+
+/* --- BELENTANI HYPERGL MAX ENHANCEMENTS BELENTANI.ES --- */
+.hypergl-glass-card {
+  background: rgba(9, 13, 22, 0.85);
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+  border: 1px solid rgba(0, 255, 157, 0.3);
+  box-shadow: 0 12px 40px 0 rgba(0, 0, 0, 0.5), inset 0 0 0 1px rgba(255, 0, 85, 0.15);
+  transition: all 0.35s cubic-bezier(0.16, 1, 0.3, 1);
+}
+.hypergl-glass-card:hover {
+  border-color: #00FF9D;
+  box-shadow: 0 16px 48px 0 rgba(0, 255, 157, 0.25), inset 0 0 20px rgba(0, 255, 157, 0.2);
+  transform: translateY(-3px);
+}
+.hypergl-neon-glow {
+  text-shadow: 0 0 16px rgba(0, 255, 157, 0.7), 0 0 32px rgba(255, 0, 85, 0.4);
+}
+.hypergl-gradient-text {
+  background: linear-gradient(135deg, #00FF9D 0%, #ff073a 50%, #d4af37 100%);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
