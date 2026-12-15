@@ -1,3 +1,4 @@
+<<<<<<< HEAD
 # hygiene.yml — Estándar Unificado de Higiene de Repositorio (BELENTANI/NOIACORE/PVC-U)
 # Copiar a la raíz de cada repositorio como hygiene.yml y personalizar
 
@@ -14,10 +15,23 @@ offline_first:
   opfs_storage: true
 
 # ── Protección de Ramas ────────────────────────────────────────────────────
+=======
+# hygiene.yml — Estándar de higiene de repositorio (NOIACORE / PVC-U)
+# Copiar a la raíz de cada repositorio como hygiene.yml
+
+version: 1
+standard: NOIACORE / PVC-U
+
+offline_first:
+  enabled: true
+  no_external_cdn_unless_strictly_necessary: true
+
+>>>>>>> origin/main
 branch_protection:
   branches:
     - main
     - production
+<<<<<<< HEAD
     - release/*
   require_passing_ci_cd: true
   require_reviews: 1
@@ -51,11 +65,21 @@ code_quality:
     module: ESNext
     jsx: react-jsx
   # General
+=======
+  require_passing_ci_cd: true
+  products:
+    - nexus-os
+    - heyduck
+    - fazluiz3d-ecosystem
+
+code_quality:
+>>>>>>> origin/main
   refactor_single_file_html_js: true
   modular_structure: true
   allowed_frameworks:
     - React
     - Next.js
+<<<<<<< HEAD
     - Vanilla ES Modules (Three.js, GSAP)
     - FastAPI / Starlette
   forbidden_patterns:
@@ -67,6 +91,10 @@ code_quality:
     - "print("  # en producción Python
 
 # ── Integración IA / MCP ───────────────────────────────────────────────────
+=======
+    - Vanilla ES6 modules
+
+>>>>>>> origin/main
 ai_integration:
   use_unified_env_vars: true
   approved_providers:
@@ -75,6 +103,7 @@ ai_integration:
     - Groq
     - DeepSeek
     - NVIDIA NIM
+<<<<<<< HEAD
     - Anthropic (Claude)
     - Google (Gemini)
     - Ollama (local)
@@ -117,12 +146,23 @@ security:
     frequency: weekly
 
 # ── Documentación ──────────────────────────────────────────────────────────
+=======
+
+security:
+  secrets_scan:
+    tool: gitleaks
+    frequency: per_commit
+  no_plaintext_secrets: true
+  rotate_exposed_keys: true
+
+>>>>>>> origin/main
 documentation:
   language_hierarchy:
     - Português
     - Español
     - English
     - Català
+<<<<<<< HEAD
   required_files:
     - AGENTS.md
     - hygiene.yml
@@ -181,3 +221,7 @@ accessibility:
   contrast_ratio_min: 4.5
   focus_visible: true
   reduced_motion: true
+=======
+
+cursor_rules_path: .cursor/rules/hygiene.mdc
+>>>>>>> origin/main

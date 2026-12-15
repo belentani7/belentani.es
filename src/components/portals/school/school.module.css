@@ -158,6 +158,7 @@
 @media (prefers-reduced-motion: reduce) {
   .portal *, .portal *::before, .portal *::after { scroll-behavior: auto !important; animation-duration: .01ms !important; transition-duration: .01ms !important; }
 }
+<<<<<<< HEAD
 
 /* Belentani OS shell: the school keeps its content and language controls,
    while its public entrance inherits the red optical-glass system. */
@@ -208,3 +209,5 @@
 .portal .routeControl select { border-color: rgba(255, 49, 91, .5); color: #fff1f4; background: #1b0710; }
 .portal .selectedRoute b { color: #ff829b; }
 .portal :focus-visible { outline-color: #ffd1d9; }
+=======
+>>>>>>> origin/main

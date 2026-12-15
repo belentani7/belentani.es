@@ -1,3 +1,4 @@
+<<<<<<< HEAD
 # .gitignore — Estándar BELENTANI/NOIACORE
 # Copiar a la raíz de cada repositorio
 
@@ -26,6 +27,13 @@ build/
 *.egg-info/
 pip-wheel-metadata/
 uv.lock  # NO ignorar - commitear
+=======
+# Generated OS metadata, Python bytecode, and HTML reports
+*.pyc
+*.pyo
+htmlcov/
+playwright-report/
+>>>>>>> origin/main
 
 # ── Node.js ─────────────────────────────────────────────────────────────
 node_modules/
@@ -52,6 +60,7 @@ npm-debug.log*
 *~
 .DS_Store
 Thumbs.db
+<<<<<<< HEAD
 *.suo
 *.ntvs*
 *.njsproj
@@ -134,3 +143,54 @@ public/vendor/
 *.temp
 *.orig
 *.rej
+=======
+desktop.ini
+__MACOSX/
+__pycache__/
+
+# Generated operating-system metadata
+Desktop.ini
+._*
+
+# Dependencies
+/node_modules
+/.pnp
+.pnp.js
+
+# Testing
+/coverage
+
+# Next.js build output
+/.next/
+/out/
+
+# Production
+/build
+/dist
+
+# Environment variables
+.env
+.env*.local
+
+# Vercel
+.vercel
+
+# TypeScript cache
+*.tsbuildinfo
+next-env.d.ts
+package-lock.json
+
+.vercel
+.env*
+node_modules/
+.next/
+dist/
+out/
+target/
+*.class
+.env.*
+!.env.example
+.vercel/
+.claude/
+.aider*
+>>>>>>> origin/main

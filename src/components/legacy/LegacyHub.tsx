@@ -151,6 +151,10 @@ export default function LegacyHub() {
           <Link href="/ai-lab">AI LAB</Link>
           <Link href="/consultoria">NOIACORE</Link>
           <Link href="/agency">AGENCY</Link>
+<<<<<<< HEAD
+=======
+          <Link href="/duck">DUCK</Link>
+>>>>>>> origin/main
           <Link href="/school">SCHOOL</Link>
         </nav>
         <details ref={mobileNavRef} className={styles.mobileNav} onKeyDown={(event) => {
@@ -174,6 +178,10 @@ export default function LegacyHub() {
           <Link href="/ai-lab">AI LAB</Link>
             <Link href="/consultoria">NOIACORE</Link>
             <Link href="/agency">AGENCY</Link>
+<<<<<<< HEAD
+=======
+            <Link href="/duck">DUCK</Link>
+>>>>>>> origin/main
             <Link href="/school">SCHOOL</Link>
           </nav>
         </details>

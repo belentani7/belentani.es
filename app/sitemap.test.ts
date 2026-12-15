@@ -11,7 +11,11 @@ describe('artist site indexability', () => {
     expect(policy.rules).toMatchObject({
       userAgent: '*',
       allow: '/',
+<<<<<<< HEAD
       disallow: ['/api/', '/mundos/', '/duck'],
+=======
+      disallow: ['/api/', '/mundos/'],
+>>>>>>> origin/main
     });
   });
 

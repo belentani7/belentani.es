@@ -25,11 +25,19 @@ export function Ship({ current, reduced }: { current: string; reduced: boolean }
       0
     );
 
+<<<<<<< HEAD
     const curve = new THREE.CatmullRomCurve3([
       start,
       new THREE.Vector3((start.x + end.x) / 2, (start.y + end.y) / 2 + 30, 20),
       end,
     ], false, 'centripetal');
+=======
+    const curve = new THREE.QuadraticBezierCurve3(
+      start,
+      new THREE.Vector3((start.x + end.x) / 2, (start.y + end.y) / 2 + 30, 20),
+      end
+    );
+>>>>>>> origin/main
 
     if (reduced) {
       meshRef.current.position.copy(end);
