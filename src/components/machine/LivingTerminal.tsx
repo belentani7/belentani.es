@@ -88,6 +88,8 @@ export function LivingTerminal({
         'sys',
         [
           'ANTIGRAVITY · COMANDOS VIVOS',
+          '  BIO / CV / PEDRO   — biografía oficial y 3 pilares del career accelerator',
+          '  JAVA / JVM / LAB   — estado y telemetría del motor Java 21 LTS de Belentani Lab',
           '  MYTH / MITO [id]   — estación del relato',
           '  ECHO / ECO         — mito completo de la galaxia guardada',
           '  STRINGS / CUERDAS  — la regla de resonancia',
@@ -208,6 +210,42 @@ export function LivingTerminal({
       const st = stationById(arg) || MYTH_STATIONS[3];
       onSpeak(st.speak[lang]);
       push('sys', `Narrando: ${st.title[lang]}`);
+      return;
+    }
+
+    if (head === 'bio' || head === 'cv' || head === 'pedro' || head === 'perfil' || head === 'about') {
+      push(
+        'blood',
+        [
+          '━━━ PEDRO MARCOS SANTOS BELENTANI // BIO OFICIAL ━━━',
+          'Rol: AI Systems Engineer · Trust & Safety Specialist · Creative Technologist',
+          'Trayectoria: 8+ años en TELUS Digital (Google partnership) descifrando patrones a escala industrial.',
+          'Educación: Master en Inteligencia Artificial para Industrias Creativas (LABASAD).',
+          '',
+          '[P1] AI Systems Engineer: Multi-agent architectures (Harness, CrewAI, AutoGen), RAG, Python 3.12 (uv), Java 21 LTS.',
+          '[P2] Trust & Safety Specialist: Gitleaks (0 leaks en repos públicos), OWASP Top 10, prompt defense, safe isolation.',
+          '[P3] Creative Technologist: HYPERGL WebGL/Three.js/WebGPU, RVC v2 voice cloning, audio-reactive 60fps on UHD 620.',
+          '',
+          'GitHub: https://github.com/belentani (y belentani7)',
+          'LinkedIn: https://linkedin.com/in/pedro-belentani',
+        ].join('\n')
+      );
+      return;
+    }
+
+    if (head === 'java' || head === 'jvm' || head === 'lab' || head === 'javalab' || head === 'loom') {
+      push(
+        'sys',
+        [
+          '╔══════════════════════════════════════════════╗',
+          '║  BELENTANI — Java Lab 2.0.0 (LTS Engine)     ║',
+          '╚══════════════════════════════════════════════╝',
+          'Runtime: Temurin-21.0.13.1+2-LTS (Project Loom Virtual Threads)',
+          'Records + Sealed Interfaces + Pattern Matching Exhaustivo',
+          'Benchmarks GkMedia: PCM 192,000 bytes · Texture 1,398,100 bytes (LOD Mipmaps)',
+          'Estado de Tests JUnit: 27/27 PASARON sin errores (Exit Code: 0)',
+        ].join('\n')
+      );
       return;
     }
 
