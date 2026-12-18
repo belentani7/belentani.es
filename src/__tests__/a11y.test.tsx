@@ -1,7 +1,8 @@
 import React from 'react';
-import { cleanup, render } from '@testing-library/react';
+import { cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { axe, toHaveNoViolations } from 'jest-axe';
 import { afterEach, test, expect, vi } from 'vitest';
+import { Modal } from '@/lib/a11y-components/components/Modal';
 import LandingPage from '../../app/page';
 import ArtistaPage from '../../app/(marketing)/artista/page';
 import PrensaPage from '../../app/(marketing)/prensa/page';
@@ -138,4 +139,27 @@ test('musica page has no a11y violations', async () => {
   const { container } = render(<MusicaPage />);
   const results = await axe(container);
   expect(results).toHaveNoViolations();
+});
+
+test('closed modals do not intercept Escape, open modals restore focus and preserve prior scrolling', () => {
+  const close = vi.fn();
+  const originalOverflow = document.body.style.overflow;
+  document.body.style.overflow = 'auto';
+  const view = (open: boolean) => <><button type="button">Abrir</button><Modal open={open} onClose={close} title="Opciones"><button type="button">Guardar</button></Modal></>;
+  const { rerender } = render(view(false));
+  const trigger = screen.getByRole('button', { name: 'Abrir' });
+  trigger.focus();
+  fireEvent.keyDown(document, { key: 'Escape' });
+  expect(close).not.toHaveBeenCalled();
+  rerender(view(true));
+  const dialog = screen.getByRole('dialog', { name: 'Opciones' });
+  expect(document.activeElement).toBe(dialog);
+  fireEvent.keyDown(dialog, { key: 'Tab', shiftKey: true });
+  expect(document.activeElement).toBe(screen.getByRole('button', { name: 'Guardar' }));
+  fireEvent.keyDown(document, { key: 'Escape' });
+  expect(close).toHaveBeenCalledTimes(1);
+  rerender(view(false));
+  expect(document.activeElement).toBe(trigger);
+  expect(document.body.style.overflow).toBe('auto');
+  document.body.style.overflow = originalOverflow;
 });
