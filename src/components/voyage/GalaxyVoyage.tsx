@@ -107,7 +107,7 @@ export default function GalaxyVoyage({ embedded = false }: { embedded?: boolean 
           </nav>
         </details>
       </header>
-      <section className={styles.intro} aria-labelledby="voyage-title">
+      <div className={styles.intro}>
         <p className={styles.kicker}>BELENTANI OS / WEBGL · MÚSICA · EDUCACIÓN</p>
         <h1 id="voyage-title">UNA VOZ.<br /><em>MUCHOS MUNDOS.</em></h1>
         <p>De São Paulo a Barcelona. Entra por la música de Belentani y recorre los mundos que nacen de ella: JUDAS, la galaxia y sus proyectos creativos.</p>
@@ -124,7 +124,7 @@ export default function GalaxyVoyage({ embedded = false }: { embedded?: boolean 
           <Link href="/artista">CONOCER AL ARTISTA <span aria-hidden="true">↗</span></Link>
           <Link href="/judas">EXPLORAR JUDAS <span aria-hidden="true">↗</span></Link>
         </div>
-      </section>
+      </div>
       <aside className={styles.active} aria-live="polite" style={{ ['--system-color' as string]: selected.accent }}>
         <Image className={styles.artistPortrait} src="/media/artist/pedro-2024-portrait.jpg" alt="" width={64} height={64} sizes="64px" />
         <span className={styles.activeLabel}>TRANSMISIÓN / {String(VOYAGE_PLACES.indexOf(selected) + 1).padStart(2, '0')}</span>
