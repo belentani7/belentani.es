@@ -8,8 +8,8 @@ import styles from './HumanBecoming.module.css';
 export default function HomeClient() {
   const { t } = useTranslation();
   return (
-    <>
-      <GalaxyVoyage />
+    <main id="main-content">
+      <GalaxyVoyage embedded />
       <section className={styles.scene} aria-labelledby="human-becoming-title">
         <div className={styles.light} aria-hidden="true" />
         <div className={styles.inner}>
@@ -47,6 +47,6 @@ export default function HomeClient() {
           <p className={styles.signature}>{t('home.hero.title')} <span aria-hidden="true">·</span> {t('home.hero.sub')}</p>
         </div>
       </section>
-    </>
+    </main>
   );
 }
