@@ -2,7 +2,7 @@
 
 import { Canvas, useFrame, useThree, type ThreeEvent } from '@react-three/fiber';
 import { Html, Line, OrbitControls, Stars } from '@react-three/drei';
-import { useEffect, useMemo, useRef, useState, type ComponentRef } from 'react';
+import { useEffect, useMemo, useRef, useState, type ComponentRef, type RefObject } from 'react';
 import * as THREE from 'three';
 import { useReducedMotion } from '@/hooks/useReducedMotion';
 import type { VoyagePlace } from '@/lib/voyage-places';
@@ -22,6 +22,21 @@ import {
  * Otimizado para Intel UHD 620: pool único de geometrias unitárias compartilhadas (>95% menos vértices),
  * compressão de textura procedural de canal único, pausa automática fora de foco e descarte de memória.
  */
+// Stable portal target outside the R3F canvas tree. Mounting drei's <Html> inside
+// the canvas parent makes React 19 try to remove an already-detached node on
+// teardown (NotFoundError: removeChild). Keeping the portal at body level avoids it.
+let labelPortalElement: HTMLDivElement | null = null;
+function getLabelPortal(): HTMLDivElement | null {
+  if (typeof document === 'undefined') return null;
+  if (!labelPortalElement || !labelPortalElement.isConnected) {
+    labelPortalElement = document.createElement('div');
+    labelPortalElement.id = 'voyage-label-portal';
+    labelPortalElement.style.cssText = 'position:fixed;inset:0;pointer-events:none;overflow:hidden;z-index:1';
+    document.body.appendChild(labelPortalElement);
+  }
+  return labelPortalElement;
+}
+
 export function placePosition(index: number, total: number): THREE.Vector3 {
   if (index === 0) return new THREE.Vector3();
   const angle = index * 2.399963229728653;
@@ -92,6 +107,8 @@ export function VoyageMap({
   const cenaVisivel = usePausaCenaInvisivel(containerRef);
   const [orcamento, setOrcamento] = useState<OrcamentoWebGlUhd620>(() => detectarPerfilGpuIntegrada());
   const rendererRef = useRef<THREE.WebGLRenderer | null>(null);
+  const labelPortalRef = useRef<HTMLElement | null>(null);
+  if (!labelPortalRef.current && typeof document !== 'undefined') labelPortalRef.current = getLabelPortal();
 
   const pool = useMemo(() => criarPoolGeometrias(orcamento), [orcamento]);
 
@@ -172,6 +189,7 @@ export function VoyageMap({
             pool={pool}
             permitirTransmissaoFbo={orcamento.permitirTransmissaoFbo}
             onSelect={onSelect}
+            labelPortal={labelPortalRef as RefObject<HTMLElement>}
           />
         ))}
         <VoyageShip
@@ -222,7 +240,7 @@ function GalaxyDust({ count, reduced }: { count: number; reduced: boolean }) {
 }
 
 function PlanetNode({
-  place, index, total, active, reduced, showLabel, pool, permitirTransmissaoFbo, onSelect,
+  place, index, total, active, reduced, showLabel, pool, permitirTransmissaoFbo, onSelect, labelPortal,
 }: {
   place: VoyagePlace;
   index: number;
@@ -233,6 +251,7 @@ function PlanetNode({
   pool: PoolGeometriasCompartilhadas;
   permitirTransmissaoFbo: boolean;
   onSelect: (id: string) => void;
+  labelPortal: RefObject<HTMLElement>;
 }) {
   const position = useMemo(() => placePosition(index, total), [index, total]);
   const radius = index === 0 ? 1.52 : 0.66 + (index % 5) * 0.11;
@@ -366,7 +385,7 @@ function PlanetNode({
         </mesh>
       )}
       {showLabel && (
-        <Html position={[0, radius * 2.25, 0]} center style={{ pointerEvents: 'none', whiteSpace: 'nowrap' }}>
+        <Html portal={labelPortal} position={[0, radius * 2.25, 0]} center style={{ pointerEvents: 'none', whiteSpace: 'nowrap' }}>
           <span style={{
             font: '700 10px/1.2 system-ui',
             letterSpacing: '.18em',
