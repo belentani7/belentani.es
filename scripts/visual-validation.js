@@ -174,7 +174,9 @@ async function run() {
     await zionPage.waitForFunction(() => document.querySelector('#status').textContent === 'Grabando mezcla');
     await zionPage.waitForTimeout(600);
     await zionPage.locator('#end').click();
-    await zionPage.waitForFunction(() => document.querySelector('#download').href.startsWith('blob:'));
+    await zionPage.waitForFunction(() => document.querySelector('#download').href.startsWith('blob:') && !document.querySelector('#record').disabled);
+    assert.equal(await zionPage.locator('#end').isDisabled(), true);
+    assert.ok(await zionPage.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth + 1), 'Studio must not overflow mobile viewport');
     await zionPage.locator('#stop').click();
     await zionPage.screenshot({path:path.join(output,'zion-studio.png'),fullPage:true});
     assert.deepEqual(zionErrors, []);
