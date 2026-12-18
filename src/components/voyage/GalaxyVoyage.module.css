@@ -77,3 +77,16 @@
 .reactiveStatus{position:relative;left:auto;bottom:auto;padding:0 clamp(1.2rem,3.5vw,4.5rem) 1rem;background:#040308}
 @media(min-width:601px){.active{top:clamp(29rem,54vh,35rem);bottom:auto}}
 @media(max-width:600px){.intro{margin-bottom:5rem}.destinationList{max-height:none;overflow:visible}.intro h1{font-size:clamp(2.5rem,10.5vw,4.2rem)}}
+
+/* Atlas composition: the editorial hero and destination HUD share a real grid.
+   No absolute card overlap at tablet widths, zoom or larger font settings. */
+.voyage{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);grid-template-rows:auto minmax(min-content,1fr) auto auto;align-content:stretch}
+.header,.destinations,.reactiveStatus{grid-column:1/-1}
+.header{min-width:0;gap:clamp(.65rem,2vw,1.7rem)}
+.intro{grid-column:1;width:auto;min-width:0;margin:clamp(4rem,9vh,8rem) 0 clamp(4rem,10vh,8rem) clamp(1.2rem,7vw,8.5rem);padding-right:clamp(1rem,3vw,3rem)}
+.active{grid-column:2;position:relative;inset:auto;align-self:end;justify-self:end;width:min(100%,350px);min-width:0;margin:0 clamp(1.2rem,5vw,6rem) clamp(3rem,8vh,6rem) 0;max-width:calc(100% - clamp(1.2rem,5vw,6rem));overflow-wrap:anywhere}
+.intro h1,.intro>p,.portalActions a,.destinationList button{overflow-wrap:anywhere}
+.destinationList button,.actions button,.mobileMenu summary,.moreDestinations summary{min-height:44px}
+.voyage :is(summary,nav[tabindex]):focus-visible{outline:2px solid #f0cb80;outline-offset:3px}
+@media(max-width:850px){.voyage{grid-template-columns:minmax(0,1fr);grid-template-rows:auto auto auto auto auto}.intro{margin:clamp(3rem,9vh,6rem) clamp(1.2rem,5vw,3rem) 2rem;padding:0}.active{grid-column:1;justify-self:start;align-self:start;margin:0 clamp(1.2rem,5vw,3rem) 2rem;max-width:calc(100% - 2 * clamp(1.2rem,5vw,3rem))}.headerLinks{display:none}.coordinates{display:none}}
+@media(max-width:360px){.intro h1{font-size:clamp(1.85rem,10vw,2.5rem)}.header{padding-inline:.85rem}.portalActions a{gap:.5rem}.active{padding:1rem}.destinations{padding-inline:1rem}.reactiveStatus{overflow-wrap:anywhere}}

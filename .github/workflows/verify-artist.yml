@@ -18,3 +18,18 @@ jobs:
       - run: pnpm typecheck
       - run: pnpm test
       - run: pnpm build
+      - name: Install Chromium for frontend checks
+        run: pnpm exec playwright install --with-deps chromium
+      - name: Verify responsive layouts, keyboard and renderer fallback
+        run: pnpm test:visual
+      - name: Preserve browser screenshots and report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: frontend-browser-verification
+          path: .local-archive/verification/frontend/
+          include-hidden-files: true
+          if-no-files-found: ignore
+      - name: Frontend lint
+        if: always()
+        run: pnpm lint

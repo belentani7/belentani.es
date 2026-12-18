@@ -12,10 +12,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
     '/',
     '/artista',
     '/galaxia',
-<<<<<<< HEAD
     '/school',
-=======
->>>>>>> origin/main
     '/galeria',
     '/ai-lab',
     '/studio-creativo',

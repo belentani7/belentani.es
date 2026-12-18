@@ -14,6 +14,7 @@ afterEach(cleanup);
 
 test('el manifiesto lleva de la galaxia al lore, la música y el artista', () => {
   render(<HomeClient />);
+  expect(screen.getByRole('main').contains(screen.getByRole('heading', { name: /human becoming/i }))).toBe(true);
   expect(screen.getByRole('heading', { name: /human becoming/i })).toBeTruthy();
   expect(screen.getByRole('link', { name: /entrar en el lore/i }).getAttribute('href')).toBe('/lore');
   expect(screen.getByRole('link', { name: /escuchar la obra/i }).getAttribute('href')).toBe('/musica');

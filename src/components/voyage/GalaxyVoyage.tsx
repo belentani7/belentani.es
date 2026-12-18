@@ -29,7 +29,8 @@ function supportsWebGL() {
 }
 
 /** Navegación libre y rutas publicables; cada planeta es un destino interno. */
-export default function GalaxyVoyage() {
+export default function GalaxyVoyage({ embedded = false }: { embedded?: boolean } = {}) {
+  const Landmark = embedded ? 'section' : 'main';
   // WebGL remains opt-in: mounting WebGL on first paint held the main thread
   // for ~17s in Lighthouse, even though the scene is decorative until selected.
   const [webgl, setWebgl] = useState(false);
@@ -50,23 +51,6 @@ export default function GalaxyVoyage() {
       setWebglError('Este navegador no ofrece WebGL. Puedes recorrer todos los destinos usando la lista.');
     }
   };
-  useEffect(() => {
-    const onKey = (event: KeyboardEvent) => {
-      if (event.altKey || event.ctrlKey || event.metaKey || (event.target instanceof HTMLElement && event.target.closest('input, textarea, select, button, a, [contenteditable="true"]'))) return;
-      if (event.key === 'Escape') {
-        setFocusId(null);
-        setResetToken((value) => value + 1);
-      }
-      if (event.key !== 'ArrowRight' && event.key !== 'ArrowLeft') return;
-      event.preventDefault();
-      const index = VOYAGE_PLACES.findIndex((place) => place.id === selectedId);
-      const next = (index + (event.key === 'ArrowRight' ? 1 : -1) + VOYAGE_PLACES.length) % VOYAGE_PLACES.length;
-      setSelectedId(VOYAGE_PLACES[next].id);
-      setFocusId(VOYAGE_PLACES[next].id);
-    };
-    window.addEventListener('keydown', onKey);
-    return () => window.removeEventListener('keydown', onKey);
-  }, [selectedId]);
 
   const select = (id: string) => {
     setSelectedId(id);
@@ -78,7 +62,7 @@ export default function GalaxyVoyage() {
   };
 
   return (
-    <main className={styles.voyage}>
+    <Landmark className={styles.voyage} aria-labelledby="voyage-title">
       <a className={styles.skip} href="#destinos">Saltar a la lista de destinos</a>
       <div id="galaxy-cosmos-map" data-testid="galaxy-3d-scene" className={styles.scene} aria-hidden="true">
         {webgl
@@ -89,13 +73,8 @@ export default function GalaxyVoyage() {
       <ShipTrailCanvas />
       <div className={styles.vignette} aria-hidden="true" />
       <header className={styles.header}>
-<<<<<<< HEAD
-        <Link href="/artista" className={styles.brand} aria-label="B7 · Página del artista · BELENTANI OS · Página de inicio">B<span>7</span>.</Link>
+        <Link href="/artista" className={styles.brand} aria-label="B7 · Página del artista">B<span>7</span>.</Link>
         <span className={styles.headerName}>BELENTANI OS / WEBGL ATLAS</span>
-=======
-        <Link href="/artista" className={styles.brand} aria-label="B7. · Página del artista">B<span>7</span>.</Link>
-        <span className={styles.headerName}>BELENTANI / ATLAS VIVO</span>
->>>>>>> origin/main
         <nav className={styles.headerLinks} aria-label="Accesos principales">
           {HEADER_LINKS.map((item) => (
             <Link key={item.href} href={item.href}>
@@ -106,22 +85,14 @@ export default function GalaxyVoyage() {
         <details className={styles.mobileMenu} onKeyDown={(event) => {
           if (event.key === 'Escape') {
             event.currentTarget.open = false;
-<<<<<<< HEAD
             event.currentTarget.querySelector('summary')?.focus();
             event.preventDefault();
             event.stopPropagation();
-=======
-            event.preventDefault();
->>>>>>> origin/main
           }
         }}>
           <summary aria-label="Abrir menú">MENÚ <span aria-hidden="true">＋</span></summary>
           <nav aria-label="Navegación móvil" onClick={(event) => {
-<<<<<<< HEAD
             if (event.target instanceof Element && event.target.closest('a')) {
-=======
-            if (event.target instanceof HTMLAnchorElement) {
->>>>>>> origin/main
               const menu = event.currentTarget.closest('details');
               if (menu) menu.open = false;
             }
@@ -136,12 +107,8 @@ export default function GalaxyVoyage() {
           </nav>
         </details>
       </header>
-      <section className={styles.intro} aria-labelledby="voyage-title">
-<<<<<<< HEAD
+      <div className={styles.intro}>
         <p className={styles.kicker}>BELENTANI OS / WEBGL · MÚSICA · EDUCACIÓN</p>
-=======
-        <p className={styles.kicker}>BELENTANI / MÚSICA · IMAGEN · UNIVERSO</p>
->>>>>>> origin/main
         <h1 id="voyage-title">UNA VOZ.<br /><em>MUCHOS MUNDOS.</em></h1>
         <p>De São Paulo a Barcelona. Entra por la música de Belentani y recorre los mundos que nacen de ella: JUDAS, la galaxia y sus proyectos creativos.</p>
         <div className={styles.actions}>
@@ -157,7 +124,7 @@ export default function GalaxyVoyage() {
           <Link href="/artista">CONOCER AL ARTISTA <span aria-hidden="true">↗</span></Link>
           <Link href="/judas">EXPLORAR JUDAS <span aria-hidden="true">↗</span></Link>
         </div>
-      </section>
+      </div>
       <aside className={styles.active} aria-live="polite" style={{ ['--system-color' as string]: selected.accent }}>
         <Image className={styles.artistPortrait} src="/media/artist/pedro-2024-portrait.jpg" alt="" width={64} height={64} sizes="64px" />
         <span className={styles.activeLabel}>TRANSMISIÓN / {String(VOYAGE_PLACES.indexOf(selected) + 1).padStart(2, '0')}</span>
@@ -165,7 +132,21 @@ export default function GalaxyVoyage() {
         <p>{selected.tagline}</p>
         <Link href={selected.url ?? "/"}>ENTRAR EN ESTE MUNDO <span aria-hidden="true">↗</span></Link>
       </aside>
-      <nav id="destinos" className={styles.destinations} aria-label="Sistemas de la galaxia">
+      <nav id="destinos" tabIndex={-1} className={styles.destinations} aria-label="Sistemas de la galaxia" onKeyDown={(event) => {
+        if (event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return;
+        if (event.key === 'Escape' && webgl) { overview(); return; }
+        if (!['ArrowLeft', 'ArrowRight', 'Home', 'End'].includes(event.key)) return;
+        if (!(event.target instanceof HTMLButtonElement)) return;
+        const buttons = Array.from(event.currentTarget.querySelectorAll<HTMLButtonElement>('button:not(:disabled)'))
+          .filter((button) => !button.closest('details:not([open])'));
+        const index = buttons.indexOf(event.target);
+        if (index < 0 || buttons.length === 0) return;
+        event.preventDefault();
+        const next = event.key === 'Home' ? 0 : event.key === 'End' ? buttons.length - 1
+          : (index + (event.key === 'ArrowRight' ? 1 : -1) + buttons.length) % buttons.length;
+        buttons[next].focus();
+        buttons[next].click();
+      }}>
         <span className={styles.destinationsHeading}>EMPIEZA AQUÍ / SELECCIONA UN MUNDO</span>
         <div className={styles.destinationList}>
           {featuredPlaces.map((place) => (
@@ -189,7 +170,7 @@ export default function GalaxyVoyage() {
       </nav>
       <div className={styles.coordinates} aria-hidden="true">B7 // SÃO PAULO ↔ BARCELONA <span>✦</span> LA VOZ ES EL ORIGEN</div>
       <div className={styles.reactiveStatus} role="status" aria-live="polite"><span aria-hidden="true">◉</span> {focusId ? "MUNDO SELECCIONADO" : "EXPLORA EL UNIVERSO"} · {selected.title}</div>
-    </main>
+    </Landmark>
   );
 }
 
@@ -246,16 +227,11 @@ function ShipTrailCanvas() {
 
     // 25 fps is sufficient for subtle light trails; avoid CPU shadowBlur on Intel UHD 620.
     let previousFrame = -Infinity;
-<<<<<<< HEAD
     let inViewport = true;
     const draw = (now: number) => {
       animationRef.current = null;
       if (document.hidden || !inViewport) return;
       if (now - previousFrame < 40) {
-=======
-    const draw = (now: number) => {
-      if (document.hidden || now - previousFrame < 40) {
->>>>>>> origin/main
         animationRef.current = requestAnimationFrame(draw);
         return;
       }
@@ -316,7 +292,6 @@ function ShipTrailCanvas() {
       animationRef.current = requestAnimationFrame(draw);
     };
 
-<<<<<<< HEAD
     const syncAnimation = () => {
       const shouldRun = !document.hidden && inViewport;
       if (!shouldRun && animationRef.current !== null) {
@@ -344,14 +319,6 @@ function ShipTrailCanvas() {
       animationRef.current = null;
       window.removeEventListener('resize', resize);
       document.removeEventListener('visibilitychange', syncAnimation);
-=======
-    window.addEventListener('resize', resize);
-    animationRef.current = requestAnimationFrame(draw);
-
-    return () => {
-      if (animationRef.current !== null) cancelAnimationFrame(animationRef.current);
-      window.removeEventListener('resize', resize);
->>>>>>> origin/main
     };
   }, [reduced]);
 

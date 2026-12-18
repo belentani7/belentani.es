@@ -189,7 +189,12 @@ async function checkWebGPUSupport(): Promise<boolean> {
     return false;
   }
   try {
-    const adapter = await (navigator as Navigator & { gpu: GPU }).gpu.requestAdapter({
+    const gpu = (navigator as Navigator & {
+      gpu: {
+        requestAdapter(options?: { powerPreference?: 'high-performance' | 'low-power' }): Promise<unknown | null>;
+      };
+    }).gpu;
+    const adapter = await gpu.requestAdapter({
       powerPreference: 'high-performance'
     });
     webgpuCache = !!adapter;

@@ -1,9 +1,5 @@
 export interface World {
-<<<<<<< HEAD
   readonly id: 'judas' | 'agency' | 'school';
-=======
-  readonly id: 'judas' | 'agency' | 'duck' | 'school';
->>>>>>> origin/main
   readonly title: string;
   readonly category: string;
   readonly subtitle: string;
@@ -26,14 +22,6 @@ export const WORLDS: readonly World[] = [
     accent: '#e3b96a', coordinates: [-3.8, -0.85, -0.5],
   },
   {
-<<<<<<< HEAD
-=======
-    id: 'duck', title: 'DUCK STUDIO', category: 'MÚSICA / PRODUCCIÓN',
-    subtitle: 'Producción, sonido y dirección creativa.', href: '/duck',
-    accent: '#e95637', coordinates: [3.8, -0.8, -0.4],
-  },
-  {
->>>>>>> origin/main
     id: 'school', title: 'OPEN SCHOOL', category: 'EDUCACIÓN ABIERTA',
     subtitle: 'Aprendizaje y herramientas multilingües.', href: '/school',
     accent: '#77c9d0', coordinates: [0, -2.65, -1.1],

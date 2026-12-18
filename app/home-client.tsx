@@ -2,17 +2,14 @@
 
 import { useTranslation } from '@/lib/i18n';
 import GalaxyVoyage from '@/components/voyage/GalaxyVoyage';
-<<<<<<< HEAD
 import EducationModuleDock from '@/components/education/EducationModuleDock';
-=======
->>>>>>> origin/main
 import styles from './HumanBecoming.module.css';
 
 export default function HomeClient() {
   const { t } = useTranslation();
   return (
-    <>
-      <GalaxyVoyage />
+    <main id="main-content">
+      <GalaxyVoyage embedded />
       <section className={styles.scene} aria-labelledby="human-becoming-title">
         <div className={styles.light} aria-hidden="true" />
         <div className={styles.inner}>
@@ -36,18 +33,11 @@ export default function HomeClient() {
             <a href="/galeria"><span>05 / IMAGEN</span><strong>Explorar los mundos</strong><b aria-hidden="true">↗</b></a>
             <a href="/ai-lab"><span>06 / EXPERIMENTACIÓN</span><strong>Entrar en el laboratorio</strong><b aria-hidden="true">↗</b></a>
           </nav>
-<<<<<<< HEAD
           <EducationModuleDock />
           <div className={styles.ecosystem}>
             <p className={styles.index}>04 / MÁS ALLÁ DE LA OBRA</p>
             <h2>BELENTANI OS: una capa común, distintas identidades.</h2>
             <p className={styles.detail}>BELENTANI es ahora la identidad y el sistema operativo web WebGL que conecta música, imagen, educación y herramientas. Cada proyecto conserva su propósito, su código y sus límites; los personajes de JUDAS pertenecen al universo de ficción.</p>
-=======
-          <div className={styles.ecosystem}>
-            <p className={styles.index}>03 / MÁS ALLÁ DE LA OBRA</p>
-            <h2>Un ecosistema, distintas identidades.</h2>
-            <p className={styles.detail}>BELENTANI es la identidad artística. Sus proyectos de tecnología y educación tienen un propósito propio, y los personajes de JUDAS pertenecen al universo de ficción. Interpretar un personaje no significa confesar sus actos ni declarar una creencia personal.</p>
->>>>>>> origin/main
             <nav className={styles.routes} aria-label="Proyectos del ecosistema Belentani">
               <a href="https://judas-experience.vercel.app/"><span>01 / EXPERIENCIA ARTÍSTICA</span><strong>THE JUDAS EXPERIENCE</strong><b aria-hidden="true">↗</b></a>
               <a href="https://belentani-portfolio-belentani7pedro-6758s-projects.vercel.app/"><span>02 / PERFIL PROFESIONAL</span><strong>Portfolio de Pedro Belentani</strong><b aria-hidden="true">↗</b></a>
@@ -57,6 +47,6 @@ export default function HomeClient() {
           <p className={styles.signature}>{t('home.hero.title')} <span aria-hidden="true">·</span> {t('home.hero.sub')}</p>
         </div>
       </section>
-    </>
+    </main>
   );
 }

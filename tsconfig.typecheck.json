@@ -1,6 +1,5 @@
 {
   "extends": "./tsconfig.json",
-<<<<<<< HEAD
   "compilerOptions": {
     "typeRoots": [
       "./node_modules/@types"
@@ -9,8 +8,6 @@
       "node"
     ]
   },
-=======
->>>>>>> origin/main
   "include": [
     "next-env.d.ts",
     "**/*.ts",

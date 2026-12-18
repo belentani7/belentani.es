@@ -1,0 +1,136 @@
+'use strict';
+const { chromium } = require('playwright');
+const assert = require('node:assert/strict');
+const fs = require('node:fs/promises');
+const { spawn } = require('node:child_process');
+const path = require('node:path');
+const output = path.join('.local-archive', 'verification', 'frontend');
+const origin = process.env.EXPERIENCE_URL || 'http://127.0.0.1:3017';
+const scenarios = [
+  { width: 320, height: 800, noWebGL: true },
+  { width: 390, height: 844 },
+  { width: 768, height: 1024 },
+  { width: 1440, height: 900, tryWebGL: true },
+];
+const report = [];
+let server, browser;
+async function waitForServer() {
+  const deadline = Date.now() + 60000;
+  while (Date.now() < deadline) {
+    try {
+      const response = await fetch(origin, { signal: AbortSignal.timeout(2000) });
+      if (response.ok) return;
+    } catch {}
+    if (server && server.exitCode !== null) throw new Error('Production server stopped before startup');
+    await new Promise(resolve => setTimeout(resolve, 500));
+  }
+  throw new Error('Production server did not start: ' + origin);
+}
+async function run() {
+  await fs.mkdir(output, { recursive: true });
+  if (!process.env.EXPERIENCE_URL) {
+    server = spawn(process.execPath, [require.resolve('next/dist/bin/next'), 'start', '--hostname', '127.0.0.1', '--port', '3017'], {
+      stdio: 'inherit',
+      env: { ...process.env, NEXT_TELEMETRY_DISABLED: '1' },
+    });
+  }
+  await waitForServer();
+  browser = await chromium.launch({ headless: true, args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader'] });
+  for (const scenario of scenarios) {
+    const page = await browser.newPage({ viewport: { width: scenario.width, height: scenario.height }, deviceScaleFactor: 1, reducedMotion: 'reduce', hasTouch: scenario.width < 600 });
+    const errors = [], failedLocal = [], checks = [];
+    page.on('pageerror', error => errors.push(error.message));
+    page.on('response', response => {
+      if (response.status() >= 400 && new URL(response.url()).origin === new URL(origin).origin) failedLocal.push(response.status() + ' ' + new URL(response.url()).pathname);
+    });
+    if (scenario.noWebGL) await page.addInitScript(() => {
+      const original = HTMLCanvasElement.prototype.getContext;
+      HTMLCanvasElement.prototype.getContext = function(type, ...args) {
+        if (type === 'webgl2' || type === 'webgl' || type === 'experimental-webgl') return null;
+        return original.call(this, type, ...args);
+      };
+    });
+    try {
+      const response = await page.goto(origin, { waitUntil: 'domcontentloaded', timeout: 60000 });
+      assert.equal(response.status(), 200);
+      await page.waitForLoadState('networkidle', { timeout: 15000 }).catch(() => {});
+      await page.locator('main').waitFor();
+      assert.equal(await page.locator('main').count(), 1);
+      assert.equal(await page.getByRole('heading', { level: 1 }).count(), 1);
+      checks.push('one main and one h1');
+      const atlas = page.getByRole('region', { name: /una voz/i });
+      const heading = atlas.getByRole('heading', { level: 1 });
+      const hud = atlas.getByRole('complementary');
+      const introBox = await heading.locator('..').boundingBox();
+      const hudBox = await hud.boundingBox();
+      assert.ok(introBox && hudBox, 'Atlas and HUD must be visible');
+      const overlap = Math.min(introBox.x + introBox.width, hudBox.x + hudBox.width) - Math.max(introBox.x, hudBox.x) > 1 &&
+        Math.min(introBox.y + introBox.height, hudBox.y + hudBox.height) - Math.max(introBox.y, hudBox.y) > 1;
+      assert.equal(overlap, false, 'Atlas introduction and HUD overlap');
+      const layout = await page.evaluate(() => ({
+        viewport: document.documentElement.clientWidth,
+        document: document.documentElement.scrollWidth,
+        clippedHeadings: [...document.querySelectorAll('h1,h2')].filter(el => el.clientWidth && el.scrollWidth > el.clientWidth + 2).map(el => el.textContent.trim()),
+      }));
+      assert.ok(layout.document <= layout.viewport + 1, JSON.stringify(layout));
+      assert.equal(layout.clippedHeadings.length, 0, JSON.stringify(layout));
+      checks.push('no document overflow, no heading clipping, no HUD overlap');
+      const nav = atlas.getByRole('navigation', { name: /sistemas de la galaxia/i });
+      const buttons = nav.getByRole('button');
+      await buttons.first().focus();
+      await page.keyboard.press('ArrowRight');
+      await page.waitForFunction(() => document.activeElement?.getAttribute('aria-pressed') === 'true');
+      assert.equal(await buttons.nth(1).getAttribute('aria-pressed'), 'true');
+      checks.push('keyboard destination selection');
+      if (scenario.width <= 850) {
+        const summary = atlas.locator('summary').filter({ hasText: /MENÚ/ }).first();
+        await summary.click();
+        assert.equal(await summary.locator('..').getAttribute('open'), '');
+        await page.keyboard.press('Escape');
+        assert.equal(await summary.locator('..').getAttribute('open'), null);
+        checks.push('mobile disclosure and Escape');
+      }
+      const toggle = atlas.getByRole('button', { name: /explorar en 3d/i });
+      assert.equal(await toggle.getAttribute('aria-pressed'), 'false');
+      assert.equal(await page.locator('#galaxy-cosmos-map canvas').count(), 0);
+      if (scenario.noWebGL) {
+        await toggle.click();
+        await page.getByText(/Este navegador no ofrece WebGL/).waitFor();
+        assert.equal(await page.locator('#galaxy-cosmos-map canvas').count(), 0);
+        checks.push('no-WebGL fallback');
+      } else if (scenario.tryWebGL) {
+        const available = await page.evaluate(() => {
+          try {
+            const gl = document.createElement('canvas').getContext('webgl2');
+            if (!gl) return false;
+            gl.getExtension('WEBGL_lose_context')?.loseContext();
+            return true;
+          } catch { return false; }
+        });
+        if (available) {
+          await toggle.click();
+          await page.locator('#galaxy-cosmos-map canvas').waitFor({ timeout: 30000 });
+          await page.getByRole('button', { name: /volver a modo ligero/i }).click();
+          await page.locator('#galaxy-cosmos-map canvas').waitFor({ state: 'detached' });
+          checks.push('WebGL opt-in and teardown (software renderer)');
+        } else {
+          checks.push('WebGL software renderer unavailable; hardware validation still required');
+        }
+      }
+      await page.screenshot({ path: path.join(output, 'atlas-' + scenario.width + '.png'), fullPage: true, animations: 'disabled', timeout: 30000 });
+      assert.equal(errors.length, 0, JSON.stringify(errors));
+      assert.equal(failedLocal.length, 0, JSON.stringify(failedLocal));
+      report.push({ ...scenario, layout, checks, errors, failedLocal, pass: true });
+    } catch (error) {
+      await page.screenshot({ path: path.join(output, 'failed-' + scenario.width + '.png'), fullPage: true, timeout: 10000 }).catch(() => {});
+      report.push({ ...scenario, checks, errors, failedLocal, pass: false, error: String(error) });
+    } finally { await page.close(); }
+  }
+  console.log(JSON.stringify(report, null, 2));
+  if (report.some(item => !item.pass)) process.exitCode = 1;
+}
+run().catch(error => { console.error(error); process.exitCode = 1; }).finally(async () => {
+  await fs.writeFile(path.join(output, 'report.json'), JSON.stringify(report, null, 2)).catch(console.error);
+  if (browser) await browser.close();
+  if (server) server.kill();
+});
