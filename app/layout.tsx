@@ -1,4 +1,3 @@
-import GenesisRuntime from './genesis/GenesisRuntime';
 import type { Metadata } from 'next';
 import './globals.css';
 import { Providers } from '@/components/Providers';
@@ -58,8 +57,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         <Providers>
           <BelentaniI18nProvider>{children}</BelentaniI18nProvider>
         </Providers>
-        <GenesisRuntime />
-      </body>
+</body>
     </html>
   );
 }
