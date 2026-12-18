@@ -47,11 +47,20 @@
       ]
     },
     {
-      "source": "/(.*)",
+      "source": "/((?!zion/studio\\.html$).*)",
       "headers": [
         {
           "key": "Permissions-Policy",
           "value": "geolocation=(), microphone=(), camera=()"
+        }
+      ]
+    },
+    {
+      "source": "/zion/studio.html",
+      "headers": [
+        {
+          "key": "Permissions-Policy",
+          "value": "geolocation=(), microphone=(self), camera=()"
         }
       ]
     }

@@ -24,3 +24,8 @@ test('el manifiesto lleva de la galaxia al lore, la música y el artista', () =>
   expect(screen.getByText('Llave')).toBeTruthy();
   expect(screen.getByText('Diamante')).toBeTruthy();
 });
+
+test('la tercera era se puede abrir desde la portada', () => {
+  render(<HomeClient />);
+  expect(screen.getByRole('link', { name: /entrar en zion/i }).getAttribute('href')).toBe('/zion/index.html');
+});

@@ -32,6 +32,7 @@ export default function HomeClient() {
             <a href="/omega-living.html"><span>04 / MUNDO RECUPERADO</span><strong>Entrar en OMEGA Living</strong><b aria-hidden="true">↗</b></a>
             <a href="/galeria"><span>05 / IMAGEN</span><strong>Explorar los mundos</strong><b aria-hidden="true">↗</b></a>
             <a href="/ai-lab"><span>06 / EXPERIMENTACIÓN</span><strong>Entrar en el laboratorio</strong><b aria-hidden="true">↗</b></a>
+            <a href="/zion/index.html"><span>07 / ERA III</span><strong>Entrar en ZION</strong><b aria-hidden="true">↗</b></a>
           </nav>
           <EducationModuleDock />
           <div className={styles.ecosystem}>

@@ -126,6 +126,64 @@ async function run() {
       report.push({ ...scenario, checks, errors, failedLocal, pass: false, error: String(error) });
     } finally { await page.close(); }
   }
+
+  // Validate the new static creative stations independently of the original atlas.
+  const zionPage = await browser.newPage({ viewport: { width: 390, height: 844 }, reducedMotion: 'reduce' });
+  const zionErrors = [];
+  zionPage.on('pageerror', error => zionErrors.push(error.message));
+  try {
+    let response = await zionPage.goto(origin + '/zion/index.html');
+    assert.equal(response.status(), 200);
+    await zionPage.getByRole('heading', { name: 'ZION.' }).waitFor();
+    assert.equal(await zionPage.locator('#projects [data-name]').count() > 0, true);
+    for (const img of await zionPage.locator('img').all()) {
+      await img.scrollIntoViewIfNeeded();
+      await zionPage.waitForFunction(el => el.complete && el.naturalWidth > 0, await img.elementHandle());
+    }
+    await zionPage.screenshot({path: path.join(output, 'zion-mobile.png'), fullPage:true});
+    const hyper = await zionPage.request.get(origin + '/zion/hypergl.html');
+    assert.equal(hyper.status(), 200);
+    assert.match(await hyper.text(), /HYPERGL/);
+    response = await zionPage.goto(origin + '/zion/lab.html');
+    assert.equal(response.status(), 200);
+    await zionPage.locator('#q').fill('status');
+    await zionPage.locator('#cmd button').click();
+    assert.match(await zionPage.locator('#log').innerText(), /No hay API/);
+    const before = await zionPage.locator('#save').getAttribute('href');
+    await zionPage.locator('#seed').fill('ZION-TEST');
+    await zionPage.locator('#gen').click();
+    const after = await zionPage.locator('#save').getAttribute('href');
+    assert.ok(after.startsWith('data:image/png') && after !== before);
+    response = await zionPage.goto(origin + '/zion/escape.html');
+    assert.equal(response.status(), 200);
+    for (const answer of ['espejo', 'omega', 'llave']) {
+      await zionPage.locator('#answer').fill(answer);
+      await zionPage.locator('#puzzle button').click();
+    }
+    assert.equal(await zionPage.locator('#room').innerText(), 'ZION / HOME');
+    response = await zionPage.goto(origin + '/zion/studio.html');
+    assert.equal(response.status(), 200);
+    await zionPage.waitForFunction(() => document.querySelectorAll('#seq button').length === 64);
+    const first = zionPage.locator('#seq button').first();
+    const old = await first.getAttribute('aria-pressed');
+    await first.click();
+    assert.notEqual(await first.getAttribute('aria-pressed'), old);
+    await zionPage.locator('#start').click();
+    await zionPage.waitForFunction(() => document.querySelector('#status').textContent === 'Secuenciador activo');
+    await zionPage.locator('#record').click();
+    await zionPage.waitForFunction(() => document.querySelector('#status').textContent === 'Grabando mezcla');
+    await zionPage.waitForTimeout(600);
+    await zionPage.locator('#end').click();
+    await zionPage.waitForFunction(() => document.querySelector('#download').href.startsWith('blob:') && !document.querySelector('#record').disabled);
+    assert.equal(await zionPage.locator('#end').isDisabled(), true);
+    assert.ok(await zionPage.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth + 1), 'Studio must not overflow mobile viewport');
+    await zionPage.locator('#stop').click();
+    await zionPage.screenshot({path:path.join(output,'zion-studio.png'),fullPage:true});
+    assert.deepEqual(zionErrors, []);
+    report.push({scenario:'ZION creative stations',pass:true});
+  } catch (error) {
+    report.push({scenario:'ZION creative stations',pass:false,error:String(error),errors:zionErrors});
+  } finally { await zionPage.close(); }
   console.log(JSON.stringify(report, null, 2));
   if (report.some(item => !item.pass)) process.exitCode = 1;
 }
