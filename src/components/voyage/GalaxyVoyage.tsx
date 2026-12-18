@@ -3,7 +3,7 @@
 import dynamic from 'next/dynamic';
 import Image from 'next/image';
 import Link from 'next/link';
-import { useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { VOYAGE_PLACES } from '@/lib/voyage-places';
 import { PLATFORM_NAVIGATION, PLATFORM_NAV_UTILITY } from '@/lib/platform-navigation';
 import { useReducedMotion } from '@/hooks/useReducedMotion';
@@ -52,10 +52,10 @@ export default function GalaxyVoyage({ embedded = false }: { embedded?: boolean 
     }
   };
 
-  const select = (id: string) => {
+  const select = useCallback((id: string) => {
     setSelectedId(id);
     setFocusId(id);
-  };
+  }, []);
   const overview = () => {
     setFocusId(null);
     setResetToken((value) => value + 1);
@@ -208,12 +208,19 @@ function ShipTrailCanvas() {
     const limiteTrilhas = perfilGpu.gpuIntegrada ? 16 : 28;
     const dprMaximoCanvas = perfilGpu.gpuIntegrada ? 1.15 : 1.5;
 
+    let viewportWidth = 0;
+    let viewportHeight = 0;
+    let previousPixelRatio = 0;
     const resize = () => {
+      viewportWidth = window.innerWidth;
+      viewportHeight = window.innerHeight;
       const pixelRatio = Math.min(window.devicePixelRatio || 1, dprMaximoCanvas);
-      canvas.width = Math.floor(window.innerWidth * pixelRatio);
-      canvas.height = Math.floor(window.innerHeight * pixelRatio);
-      canvas.style.width = '100%';
-      canvas.style.height = '100%';
+      const width = Math.floor(viewportWidth * pixelRatio);
+      const height = Math.floor(viewportHeight * pixelRatio);
+      if (canvas.width === width && canvas.height === height && previousPixelRatio === pixelRatio) return;
+      canvas.width = width;
+      canvas.height = height;
+      previousPixelRatio = pixelRatio;
       ctx.setTransform(pixelRatio, 0, 0, pixelRatio, 0, 0);
     };
     resize();
@@ -228,23 +235,24 @@ function ShipTrailCanvas() {
     // 25 fps is sufficient for subtle light trails; avoid CPU shadowBlur on Intel UHD 620.
     let previousFrame = -Infinity;
     let inViewport = true;
+    let disposed = false;
     const draw = (now: number) => {
       animationRef.current = null;
-      if (document.hidden || !inViewport) return;
+      if (disposed || document.hidden || !inViewport) return;
       if (now - previousFrame < 40) {
         animationRef.current = requestAnimationFrame(draw);
         return;
       }
       previousFrame = now;
       ctx.fillStyle = 'rgba(3, 2, 8, 0.035)';
-      ctx.fillRect(0, 0, window.innerWidth, window.innerHeight);
+      ctx.fillRect(0, 0, viewportWidth, viewportHeight);
 
       if (random() < 0.045 && trails.length < limiteTrilhas) {
         const angle = -0.35 + random() * 0.95;
         const speed = random() * 2.6 + 1.4;
         trails.push({
-          x: -60 + random() * window.innerWidth * 0.18,
-          y: random() * window.innerHeight,
+          x: -60 + random() * viewportWidth * 0.18,
+          y: random() * viewportHeight,
           vx: Math.cos(angle) * speed,
           vy: Math.sin(angle) * speed,
           life: 0,
@@ -284,7 +292,7 @@ function ShipTrailCanvas() {
         trail.y += trail.vy;
         trail.life += 1;
 
-        if (trail.life >= trail.maxLife || trail.x > window.innerWidth + 120 || trail.y < -120 || trail.y > window.innerHeight + 120) {
+        if (trail.life >= trail.maxLife || trail.x > viewportWidth + 120 || trail.y < -120 || trail.y > viewportHeight + 120) {
           trails.splice(i, 1);
         }
       }
@@ -293,7 +301,7 @@ function ShipTrailCanvas() {
     };
 
     const syncAnimation = () => {
-      const shouldRun = !document.hidden && inViewport;
+      const shouldRun = !disposed && !document.hidden && inViewport;
       if (!shouldRun && animationRef.current !== null) {
         cancelAnimationFrame(animationRef.current);
         animationRef.current = null;
@@ -314,6 +322,7 @@ function ShipTrailCanvas() {
     syncAnimation();
 
     return () => {
+      disposed = true;
       observer?.disconnect();
       if (animationRef.current !== null) cancelAnimationFrame(animationRef.current);
       animationRef.current = null;
