@@ -18,11 +18,7 @@ export function Route({ from, to, active }: RouteProps) {
     const start = new THREE.Vector3((from.x - 50) * 2, (50 - from.y) * 2, 0);
     const end = new THREE.Vector3((to.x - 50) * 2, (50 - to.y) * 2, 0);
     const mid = new THREE.Vector3((start.x + end.x) / 2, (start.y + end.y) / 2 + 15, 0);
-<<<<<<< HEAD
     const curve = new THREE.CatmullRomCurve3([start, mid, end], false, 'centripetal');
-=======
-    const curve = new THREE.QuadraticBezierCurve3(start, mid, end);
->>>>>>> origin/main
     const points = curve.getPoints(20);
     g.setPositions(points.flatMap(p => [p.x, p.y, p.z]));
     return g;

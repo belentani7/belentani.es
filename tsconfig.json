@@ -9,10 +9,7 @@
     "allowJs": true,
     "skipLibCheck": true,
     "strict": true,
-<<<<<<< HEAD
     "types": ["node", "react", "react-dom"],
-=======
->>>>>>> origin/main
     "noEmit": true,
     "allowImportingTsExtensions": true,
     "esModuleInterop": true,

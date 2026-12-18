@@ -4,10 +4,7 @@ import { Canvas, useFrame } from '@react-three/fiber';
 import { Stars } from '@react-three/drei';
 import { useEffect, useMemo, useRef, type MutableRefObject } from 'react';
 import * as THREE from 'three';
-<<<<<<< HEAD
 import type { ThreeEvent } from '@react-three/fiber';
-=======
->>>>>>> origin/main
 import { WORLDS, type World } from './worlds';
 
 const vertexShader = `
@@ -116,13 +113,8 @@ function Planet({ world, active, reduced, onSelect }: {
   });
   return (
     <group ref={ref} position={[...world.coordinates]}>
-<<<<<<< HEAD
       <mesh onClick={(event: ThreeEvent<MouseEvent>) => { event.stopPropagation(); onSelect(world.id); }}
         onPointerOver={(event: ThreeEvent<PointerEvent>) => { event.stopPropagation(); document.body.style.cursor = 'pointer'; }}
-=======
-      <mesh onClick={(event) => { event.stopPropagation(); onSelect(world.id); }}
-        onPointerOver={(event) => { event.stopPropagation(); document.body.style.cursor = 'pointer'; }}
->>>>>>> origin/main
         onPointerOut={() => { document.body.style.cursor = ''; }} scale={active ? 1.1 : 0.84}>
         <icosahedronGeometry args={[0.82, 4]} />
         <meshPhysicalMaterial color="#170d18" metalness={0.48} roughness={0.4}

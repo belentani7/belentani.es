@@ -89,13 +89,8 @@ export default function GalaxyVoyage() {
       <ShipTrailCanvas />
       <div className={styles.vignette} aria-hidden="true" />
       <header className={styles.header}>
-<<<<<<< HEAD
         <Link href="/artista" className={styles.brand} aria-label="B7 · Página del artista · BELENTANI OS · Página de inicio">B<span>7</span>.</Link>
         <span className={styles.headerName}>BELENTANI OS / WEBGL ATLAS</span>
-=======
-        <Link href="/artista" className={styles.brand} aria-label="B7. · Página del artista">B<span>7</span>.</Link>
-        <span className={styles.headerName}>BELENTANI / ATLAS VIVO</span>
->>>>>>> origin/main
         <nav className={styles.headerLinks} aria-label="Accesos principales">
           {HEADER_LINKS.map((item) => (
             <Link key={item.href} href={item.href}>
@@ -106,22 +101,14 @@ export default function GalaxyVoyage() {
         <details className={styles.mobileMenu} onKeyDown={(event) => {
           if (event.key === 'Escape') {
             event.currentTarget.open = false;
-<<<<<<< HEAD
             event.currentTarget.querySelector('summary')?.focus();
             event.preventDefault();
             event.stopPropagation();
-=======
-            event.preventDefault();
->>>>>>> origin/main
           }
         }}>
           <summary aria-label="Abrir menú">MENÚ <span aria-hidden="true">＋</span></summary>
           <nav aria-label="Navegación móvil" onClick={(event) => {
-<<<<<<< HEAD
             if (event.target instanceof Element && event.target.closest('a')) {
-=======
-            if (event.target instanceof HTMLAnchorElement) {
->>>>>>> origin/main
               const menu = event.currentTarget.closest('details');
               if (menu) menu.open = false;
             }
@@ -137,11 +124,7 @@ export default function GalaxyVoyage() {
         </details>
       </header>
       <section className={styles.intro} aria-labelledby="voyage-title">
-<<<<<<< HEAD
         <p className={styles.kicker}>BELENTANI OS / WEBGL · MÚSICA · EDUCACIÓN</p>
-=======
-        <p className={styles.kicker}>BELENTANI / MÚSICA · IMAGEN · UNIVERSO</p>
->>>>>>> origin/main
         <h1 id="voyage-title">UNA VOZ.<br /><em>MUCHOS MUNDOS.</em></h1>
         <p>De São Paulo a Barcelona. Entra por la música de Belentani y recorre los mundos que nacen de ella: JUDAS, la galaxia y sus proyectos creativos.</p>
         <div className={styles.actions}>
@@ -246,16 +229,11 @@ function ShipTrailCanvas() {
 
     // 25 fps is sufficient for subtle light trails; avoid CPU shadowBlur on Intel UHD 620.
     let previousFrame = -Infinity;
-<<<<<<< HEAD
     let inViewport = true;
     const draw = (now: number) => {
       animationRef.current = null;
       if (document.hidden || !inViewport) return;
       if (now - previousFrame < 40) {
-=======
-    const draw = (now: number) => {
-      if (document.hidden || now - previousFrame < 40) {
->>>>>>> origin/main
         animationRef.current = requestAnimationFrame(draw);
         return;
       }
@@ -316,7 +294,6 @@ function ShipTrailCanvas() {
       animationRef.current = requestAnimationFrame(draw);
     };
 
-<<<<<<< HEAD
     const syncAnimation = () => {
       const shouldRun = !document.hidden && inViewport;
       if (!shouldRun && animationRef.current !== null) {
@@ -344,14 +321,6 @@ function ShipTrailCanvas() {
       animationRef.current = null;
       window.removeEventListener('resize', resize);
       document.removeEventListener('visibilitychange', syncAnimation);
-=======
-    window.addEventListener('resize', resize);
-    animationRef.current = requestAnimationFrame(draw);
-
-    return () => {
-      if (animationRef.current !== null) cancelAnimationFrame(animationRef.current);
-      window.removeEventListener('resize', resize);
->>>>>>> origin/main
     };
   }, [reduced]);
 
