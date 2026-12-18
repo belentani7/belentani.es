@@ -221,7 +221,10 @@ function GalaxyDust({ count, reduced }: { count: number; reduced: boolean }) {
       positions[i * 3 + 2] = Math.sin(angle) * radius + Math.sin(angle + Math.PI / 2) * spread;
       const pick = random();
       const color = palette[pick > 0.985 ? 5 : pick > 0.96 ? 3 : pick > 0.82 ? 2 : pick > 0.32 ? 0 : pick > 0.08 ? 1 : 4];
-      colors.set([color.r, color.g, color.b], i * 3);
+      const offset = i * 3;
+      colors[offset] = color.r;
+      colors[offset + 1] = color.g;
+      colors[offset + 2] = color.b;
     }
     const result = new THREE.BufferGeometry();
     result.setAttribute('position', new THREE.BufferAttribute(positions, 3));
@@ -234,7 +237,8 @@ function GalaxyDust({ count, reduced }: { count: number; reduced: boolean }) {
     transparent: true, depthWrite: false, blending: THREE.AdditiveBlending,
   }), []);
   const points = useRef<THREE.Points>(null);
-  useEffect(() => () => { geometry.dispose(); material.dispose(); }, [geometry, material]);
+  useEffect(() => () => { geometry.dispose(); }, [geometry]);
+  useEffect(() => () => { material.dispose(); }, [material]);
   useFrame((_, delta) => { if (points.current && !reduced) points.current.rotation.y += Math.min(delta, 0.05) * 0.013; });
   return <points ref={points} geometry={geometry} material={material} frustumCulled={false} />;
 }
