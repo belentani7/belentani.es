@@ -29,7 +29,8 @@ function supportsWebGL() {
 }
 
 /** Navegación libre y rutas publicables; cada planeta es un destino interno. */
-export default function GalaxyVoyage() {
+export default function GalaxyVoyage({ embedded = false }: { embedded?: boolean } = {}) {
+  const Landmark = embedded ? 'section' : 'main';
   // WebGL remains opt-in: mounting WebGL on first paint held the main thread
   // for ~17s in Lighthouse, even though the scene is decorative until selected.
   const [webgl, setWebgl] = useState(false);
@@ -50,23 +51,6 @@ export default function GalaxyVoyage() {
       setWebglError('Este navegador no ofrece WebGL. Puedes recorrer todos los destinos usando la lista.');
     }
   };
-  useEffect(() => {
-    const onKey = (event: KeyboardEvent) => {
-      if (event.altKey || event.ctrlKey || event.metaKey || (event.target instanceof HTMLElement && event.target.closest('input, textarea, select, button, a, [contenteditable="true"]'))) return;
-      if (event.key === 'Escape') {
-        setFocusId(null);
-        setResetToken((value) => value + 1);
-      }
-      if (event.key !== 'ArrowRight' && event.key !== 'ArrowLeft') return;
-      event.preventDefault();
-      const index = VOYAGE_PLACES.findIndex((place) => place.id === selectedId);
-      const next = (index + (event.key === 'ArrowRight' ? 1 : -1) + VOYAGE_PLACES.length) % VOYAGE_PLACES.length;
-      setSelectedId(VOYAGE_PLACES[next].id);
-      setFocusId(VOYAGE_PLACES[next].id);
-    };
-    window.addEventListener('keydown', onKey);
-    return () => window.removeEventListener('keydown', onKey);
-  }, [selectedId]);
 
   const select = (id: string) => {
     setSelectedId(id);
@@ -78,7 +62,7 @@ export default function GalaxyVoyage() {
   };
 
   return (
-    <main className={styles.voyage}>
+    <Landmark className={styles.voyage} aria-labelledby="voyage-title">
       <a className={styles.skip} href="#destinos">Saltar a la lista de destinos</a>
       <div id="galaxy-cosmos-map" data-testid="galaxy-3d-scene" className={styles.scene} aria-hidden="true">
         {webgl
@@ -89,7 +73,7 @@ export default function GalaxyVoyage() {
       <ShipTrailCanvas />
       <div className={styles.vignette} aria-hidden="true" />
       <header className={styles.header}>
-        <Link href="/artista" className={styles.brand} aria-label="B7 · Página del artista · BELENTANI OS · Página de inicio">B<span>7</span>.</Link>
+        <Link href="/artista" className={styles.brand} aria-label="B7 · Página del artista">B<span>7</span>.</Link>
         <span className={styles.headerName}>BELENTANI OS / WEBGL ATLAS</span>
         <nav className={styles.headerLinks} aria-label="Accesos principales">
           {HEADER_LINKS.map((item) => (
@@ -148,7 +132,21 @@ export default function GalaxyVoyage() {
         <p>{selected.tagline}</p>
         <Link href={selected.url ?? "/"}>ENTRAR EN ESTE MUNDO <span aria-hidden="true">↗</span></Link>
       </aside>
-      <nav id="destinos" className={styles.destinations} aria-label="Sistemas de la galaxia">
+      <nav id="destinos" tabIndex={-1} className={styles.destinations} aria-label="Sistemas de la galaxia" onKeyDown={(event) => {
+        if (event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return;
+        if (event.key === 'Escape' && webgl) { overview(); return; }
+        if (!['ArrowLeft', 'ArrowRight', 'Home', 'End'].includes(event.key)) return;
+        if (!(event.target instanceof HTMLButtonElement)) return;
+        const buttons = Array.from(event.currentTarget.querySelectorAll<HTMLButtonElement>('button:not(:disabled)'))
+          .filter((button) => !button.closest('details:not([open])'));
+        const index = buttons.indexOf(event.target);
+        if (index < 0 || buttons.length === 0) return;
+        event.preventDefault();
+        const next = event.key === 'Home' ? 0 : event.key === 'End' ? buttons.length - 1
+          : (index + (event.key === 'ArrowRight' ? 1 : -1) + buttons.length) % buttons.length;
+        buttons[next].focus();
+        buttons[next].click();
+      }}>
         <span className={styles.destinationsHeading}>EMPIEZA AQUÍ / SELECCIONA UN MUNDO</span>
         <div className={styles.destinationList}>
           {featuredPlaces.map((place) => (
@@ -172,7 +170,7 @@ export default function GalaxyVoyage() {
       </nav>
       <div className={styles.coordinates} aria-hidden="true">B7 // SÃO PAULO ↔ BARCELONA <span>✦</span> LA VOZ ES EL ORIGEN</div>
       <div className={styles.reactiveStatus} role="status" aria-live="polite"><span aria-hidden="true">◉</span> {focusId ? "MUNDO SELECCIONADO" : "EXPLORA EL UNIVERSO"} · {selected.title}</div>
-    </main>
+    </Landmark>
   );
 }
 
