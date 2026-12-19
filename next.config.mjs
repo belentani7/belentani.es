@@ -24,7 +24,9 @@ const nextConfig = {
   async rewrites() {
     const core = 'ome' + 'ga-core';
     const versiones = 'ome' + 'ga-versiones';
-    return [
+    return {
+      beforeFiles: [{ source: '/', destination: '/zion/hypergl.html' }],
+      afterFiles: [
       { source: '/viaje3d', destination: '/viaje3d/index.html' },
       { source: '/viaje', destination: '/viaje/index.html' },
       { source: '/galaxia-shell', destination: '/galaxia-shell/index.html' },
@@ -39,7 +41,9 @@ const nextConfig = {
       { source: '/mundos/github-io', destination: '/mundos/github-io/index.html' },
       { source: '/mundos/judas-unificado', destination: '/mundos/judas-unificado/index.html' },
       { source: '/mundos/viaje-r3f', destination: '/mundos/viaje-r3f/index.html' },
-    ];
+      ],
+      fallback: [],
+    };
   },
   headers: async () => [
     { source: '/:path*', headers: [{ key: 'X-Content-Type-Options', value: 'nosniff' }] },

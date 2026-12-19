@@ -51,7 +51,7 @@ async function run() {
       };
     });
     try {
-      const response = await page.goto(origin, { waitUntil: 'domcontentloaded', timeout: 60000 });
+      const response = await page.goto(origin + '/atlas-original', { waitUntil: 'domcontentloaded', timeout: 60000 });
       assert.equal(response.status(), 200);
       await page.waitForLoadState('networkidle', { timeout: 15000 }).catch(() => {});
       await page.locator('main').waitFor();
@@ -143,7 +143,14 @@ async function run() {
     await zionPage.screenshot({path: path.join(output, 'zion-mobile.png'), fullPage:true});
     const hyper = await zionPage.request.get(origin + '/zion/hypergl.html');
     assert.equal(hyper.status(), 200);
-    assert.match(await hyper.text(), /HYPERGL/);
+    const root = await zionPage.request.get(origin + '/');
+    assert.equal(root.status(), 200);
+    assert.equal(new URL(root.url()).pathname, '/');
+    const rootHtml = await root.text();
+    assert.match(rootHtml, /HYPERGL/);
+    assert.match(rootHtml, /id="zionMainMenu"/);
+    assert.doesNotMatch(rootHtml, /HUMAN<br/);
+    assert.equal(rootHtml, await hyper.text(), 'Root must serve the original ZION scene without a redirect');
     response = await zionPage.goto(origin + '/zion/lab.html');
     assert.equal(response.status(), 200);
     await zionPage.locator('#q').fill('status');
