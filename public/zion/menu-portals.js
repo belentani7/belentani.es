@@ -48,7 +48,7 @@ class Portal {
       gl.bindBuffer(gl.ARRAY_BUFFER,this.quad);
       gl.bufferData(gl.ARRAY_BUFFER,new Float32Array([-1,-1,1,-1,-1,1,1,1]),gl.STATIC_DRAW);
       this.started=performance.now();this.last=-Infinity;
-      c.addEventListener('webglcontextlost',e=>{e.preventDefault();this.close();this.failed=true;},{once:true});
+      c.addEventListener('webglcontextlost',e=>{if(this.canvas!==c)return;e.preventDefault();this.close();this.failed=true;},{once:true});
       this.tick();
     }catch{this.close();this.failed=true;}
   }

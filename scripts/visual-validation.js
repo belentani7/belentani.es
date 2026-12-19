@@ -153,7 +153,8 @@ async function run() {
     assert.equal(rootHtml, await hyper.text(), 'Root must serve the original ZION scene without a redirect');
     // Validate the actual production root's WebGL menu interiors, not just the React atlas.
     await zionPage.goto(origin + '/', { waitUntil: 'domcontentloaded' });
-    await zionPage.locator('#silentVoyage').click({ timeout: 30000 });
+    // The restored original intentionally hides the secondary silent button.
+    await zionPage.locator('#enterVoyage').click({ timeout: 30000 });
     await zionPage.locator('#voyage').waitFor({ state: 'hidden', timeout: 30000 });
     const supportsPortalGL = await zionPage.evaluate(() => {
       const probe = document.createElement('canvas'); const gl = probe.getContext('webgl');
