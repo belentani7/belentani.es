@@ -2,15 +2,7 @@ import type { MetadataRoute } from 'next';
 
 export default function robots(): MetadataRoute.Robots {
   return {
-    rules: { userAgent: '*', allow: ['/', '/api/artist ['/api/', '/mundos/', '/duck'] },
-    sitemap: 'https://belentani.es/sitemap.xml',
-  };
-}
-, '/api/discography ['/api/', '/mundos/', '/duck'] },
-    sitemap: 'https://belentani.es/sitemap.xml',
-  };
-}
-], disallow: ['/api/', '/mundos/', '/duck'] },
+    rules: { userAgent: '*', allow: '/', disallow: ['/api/', '/mundos/', '/duck'] },
     sitemap: 'https://belentani.es/sitemap.xml',
   };
 }
