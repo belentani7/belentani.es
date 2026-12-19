@@ -1,6 +1,8 @@
 /** @type {import('next').NextConfig} */
 const nextConfig = {
   reactStrictMode: true,
+  // BELENTANI SHIELD: never emit public browser source maps.
+  productionBrowserSourceMaps: false,
   // C:\Users tiene un package.json suelto (playwright): sin esto Next infiere
   // la raíz del workspace en C:\Users y rompe el trazado de .next.
   outputFileTracingRoot: process.cwd(),
