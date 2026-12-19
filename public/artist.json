@@ -1,0 +1,42 @@
+{
+  "@context": "https://schema.org",
+  "@type": "MusicGroup",
+  "@id": "https://belentani.es/#artist",
+  "name": "Belentani",
+  "alternateName": [
+    "BELENTANI",
+    "Pedro Belentani"
+  ],
+  "url": "https://belentani.es",
+  "image": "https://belentani.es/media/artist/pedro-2024-portrait.jpg",
+  "description": "Artista independiente, compositor y creador de experiencias audiovisuales interactivas, nacido en São Paulo y establecido en Barcelona.",
+  "genre": [
+    "Pop alternativo",
+    "R&B",
+    "Electrónica experimental"
+  ],
+  "sameAs": [
+    "https://open.spotify.com/artist/2bU5Ir70YHHuUnq2f3WCYl",
+    "https://music.apple.com/es/artist/belentani/1522171354",
+    "https://www.youtube.com/@belentani",
+    "https://soundcloud.com/belentani",
+    "https://www.instagram.com/belentani_/"
+  ],
+  "subjectOf": [
+    {
+      "@type": "CreativeWork",
+      "name": "The Judas Experience",
+      "url": "https://belentani.es/judas"
+    },
+    {
+      "@type": "CreativeWork",
+      "name": "OMEGA Living Universe",
+      "url": "https://belentani.es/omega-living.html"
+    },
+    {
+      "@type": "CreativeWork",
+      "name": "ZION — The Experience",
+      "url": "https://belentani.es/zion/hypergl.html"
+    }
+  ]
+}

@@ -25,7 +25,11 @@ const nextConfig = {
     const core = 'ome' + 'ga-core';
     const versiones = 'ome' + 'ga-versiones';
     return {
-      beforeFiles: [{ source: '/', destination: '/zion/hypergl.html' }],
+      beforeFiles: [
+        { source: '/', destination: '/zion/hypergl.html' },
+        { source: '/api/artist', destination: '/artist.json' },
+        { source: '/api/discography', destination: '/discography.json' },
+      ],
       afterFiles: [
       { source: '/viaje3d', destination: '/viaje3d/index.html' },
       { source: '/viaje', destination: '/viaje/index.html' },

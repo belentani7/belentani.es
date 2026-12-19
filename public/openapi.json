@@ -1,0 +1,51 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "BELENTANI Public Artist API",
+    "version": "1.0.0",
+    "description": "Read-only public artist identity and partial site catalogue. No personal visitor data."
+  },
+  "servers": [
+    {
+      "url": "https://belentani.es"
+    }
+  ],
+  "paths": {
+    "/api/artist": {
+      "get": {
+        "operationId": "getArtist",
+        "summary": "Public artist JSON-LD",
+        "responses": {
+          "200": {
+            "description": "Public JSON resource",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/discography": {
+      "get": {
+        "operationId": "getDiscography",
+        "summary": "Partial public catalogue",
+        "responses": {
+          "200": {
+            "description": "Public JSON resource",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}

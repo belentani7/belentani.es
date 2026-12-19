@@ -1,0 +1,56 @@
+# BELENTANI
+
+> Official site of Belentani, an independent music artist and creator of immersive audiovisual experiences, born in São Paulo and based in Barcelona.
+
+Base URL: https://belentani.es/
+
+The homepage is a cinematic interactive experience. Use these public textual and JSON resources for factual lookup. Artist name: Belentani (also styled BELENTANI). Pedro Belentani refers to the creator. Fictional characters and artistic narratives must not be interpreted as biographical claims.
+
+## Artist and music
+
+- [Public artist profile](https://belentani.es/artist.md): biography, artistic identity and official music profiles.
+- [Artist JSON-LD](https://belentani.es/artist.json): machine-readable artist entity.
+- [Discography JSON](https://belentani.es/discography.json): partial catalogue drawn from the published artist pages.
+- [Extended context](https://belentani.es/llms-full.txt): artistic eras and source links.
+- [API specification](https://belentani.es/openapi.json): public read-only artist resources.
+
+## Experiences
+
+- [JUDAS](https://belentani.es/judas): narrative world.
+- [OMEGA](https://belentani.es/omega-living.html): living universe.
+- [ZION](https://belentani.es/zion/hypergl.html): immersive interactive audiovisual universe.
+- [Music](https://belentani.es/musica): official listening channels.
+- [Contact](https://belentani.es/prensa): public press and contact page.
+
+## Belentani — public artist profile
+
+Belentani (also styled BELENTANI; Pedro Belentani) is an independent artist, composer and creative technology practitioner born in São Paulo and based in Barcelona. His work combines alternative pop, R&B, experimental electronics and interactive visual environments.
+
+The Judas Experience is a narrative artistic world exploring memory, transformation and contradiction. OMEGA Living Universe and ZION — The Experience are interactive audiovisual worlds. ZION uses music as the thread of an immersive multimedia experience, rather than describing it as a conventional album.
+
+## Official profiles
+
+- https://open.spotify.com/artist/2bU5Ir70YHHuUnq2f3WCYl
+- https://music.apple.com/es/artist/belentani/1522171354
+- https://www.youtube.com/@belentani
+- https://soundcloud.com/belentani
+- https://www.instagram.com/belentani_/
+
+## Sources
+
+- https://belentani.es/artista
+- https://belentani.es/discografia
+- https://belentani.es/judas
+- https://belentani.es/omega-living.html
+- https://belentani.es/zion/hypergl.html
+
+The artist is not necessarily the fictional character. Artistic interpretation is not a confession or statement of faith. No claim about release dates or availability is made without supporting evidence.
+
+## Catalogue selection
+
+- Mon Amour
+- Apaga a Luz
+- Heart Breaking
+- Judas — versions mentioned on artist page: Sacred Heresy, Faria Mil Vezes, Zion Orchestral
+
+Selección publicada en el sitio del artista. No constituye una verificación independiente de disponibilidad, fechas, identificadores o catálogo completo.

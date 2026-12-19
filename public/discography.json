@@ -1,0 +1,31 @@
+{
+  "artist": "Belentani",
+  "status": "partial_site_catalogue",
+  "source": [
+    "https://belentani.es/discografia",
+    "https://belentani.es/artista"
+  ],
+  "note": "Selección publicada en el sitio del artista. No constituye una verificación independiente de disponibilidad, fechas, identificadores o catálogo completo.",
+  "recordings": [
+    {
+      "title": "Mon Amour",
+      "type": "Single"
+    },
+    {
+      "title": "Apaga a Luz",
+      "type": "Single"
+    },
+    {
+      "title": "Heart Breaking",
+      "type": "Single"
+    },
+    {
+      "title": "Judas",
+      "versionsMentionedOnArtistPage": [
+        "Sacred Heresy",
+        "Faria Mil Vezes",
+        "Zion Orchestral"
+      ]
+    }
+  ]
+}
