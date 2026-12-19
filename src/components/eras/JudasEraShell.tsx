@@ -1,5 +1,6 @@
 'use client';
 import dynamic from 'next/dynamic';
+import WebGLMenuField from '@/components/canvas/WebGLMenuField';
 import Link from 'next/link';
 import { Component, useEffect, useState, type ReactNode } from 'react';
 import { useExperienceStore } from '@/store/experienceStore';
@@ -60,8 +61,8 @@ export default function JudasEraShell() {
       </div>
       <div className={styles.bottom}>
         <div className={styles.chapterIntro} aria-live="polite"><span>CAPÍTULO {chapters[chapter].symbol}</span><h2>{chapters[chapter].line}</h2></div>
-        <nav className={styles.chapters} aria-label="Capítulos de Judas">
-          {chapters.map((item, index) => <button key={item.symbol} aria-pressed={chapter === index} onClick={() => select(index)}><span>{item.symbol}</span>{item.title}</button>)}
+        <nav className={`${styles.chapters} webgl-menu-surface webgl-menu-nodes`} aria-label="Capítulos de Judas"><WebGLMenuField tint="#ff073a" variant={10} />
+          {chapters.map((item, index) => <button key={item.symbol} data-webgl-node className="webgl-menu-node" aria-pressed={chapter === index} onClick={() => select(index)}><span>{item.symbol}</span>{item.title}</button>)}
         </nav>
       </div>
     </section>

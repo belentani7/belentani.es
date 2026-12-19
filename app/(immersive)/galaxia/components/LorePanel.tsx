@@ -1,5 +1,6 @@
 'use client';
-import { useState } from 'react';
+import WebGLMenuField from '@/components/canvas/WebGLMenuField';
+import { useEffect, useRef, useState } from 'react';
 
 const chapters = [
   ['01','GÉNESIS','Antes del nombre hubo un cuerpo sin voz. El primer código fue aprender a convertir presión en respiración.'],
@@ -12,23 +13,26 @@ const chapters = [
 
 export function LorePanel() {
   const [open, setOpen] = useState(false);
+  const trigger = useRef<HTMLButtonElement>(null);
+  const close = useRef<HTMLButtonElement>(null);
+  useEffect(() => { if (!open) return; close.current?.focus(); const key = (event: KeyboardEvent) => { if (event.key === 'Escape') { setOpen(false); trigger.current?.focus(); } }; document.addEventListener('keydown', key); return () => document.removeEventListener('keydown', key); }, [open]);
   return (
     <>
       <button
-        onClick={() => setOpen(true)}
+        ref={trigger} aria-expanded={open} onClick={() => setOpen(true)}
         className="pointer-events-auto fixed right-4 bottom-4 z-[30] rounded-xl border border-red/30 bg-void/75 px-4 py-2 font-mono text-[10px] tracking-[.2em] text-white backdrop-blur-xl hover:border-gold hover:text-gold"
       >
         ⌬ ABRIR CÓDICE
       </button>
       {open && (
-        <aside className="pointer-events-auto fixed inset-3 z-[50] overflow-hidden rounded-2xl border border-red/25 bg-[#050007]/90 shadow-2xl backdrop-blur-2xl md:inset-8">
-          <header className="flex items-start justify-between gap-5 border-b border-red/15 bg-gradient-to-b from-red/10 to-transparent p-5 md:p-7">
+        <aside className="pointer-events-auto fixed inset-3 z-[50] overflow-hidden webgl-menu-surface webgl-menu-open md:inset-8" aria-label="Códice de la galaxia">
+          <WebGLMenuField tint="#d4af37" variant={9} /><header className="flex items-start justify-between gap-5 border-b border-red/15 bg-gradient-to-b from-red/10 to-transparent p-5 md:p-7">
             <div>
               <div className="font-mono text-[9px] tracking-[.32em] text-red">BELENTANI // LORE ENGINE</div>
               <h2 className="mt-1 font-display text-xl font-black tracking-[.14em] text-white md:text-3xl">CÓDICE DE LA GALAXIA</h2>
               <p className="mt-1 max-w-2xl font-mono text-xs text-mute">La galaxia no es un menú. Cada mundo contiene una consecuencia.</p>
             </div>
-            <button onClick={() => setOpen(false)} aria-label="Cerrar códice" className="h-9 w-9 rounded-lg border border-border text-mute hover:border-red hover:text-white">✕</button>
+            <button ref={close} onClick={() => { setOpen(false); trigger.current?.focus(); }} aria-label="Cerrar códice" className="h-9 w-9 rounded-lg border border-border text-mute hover:border-red hover:text-white">✕</button>
           </header>
           <div className="h-[calc(100%-112px)] overflow-y-auto p-4 md:p-7">
             <div className="mx-auto max-w-5xl">
@@ -38,7 +42,7 @@ export function LorePanel() {
               </div>
               <div className="grid gap-3 md:grid-cols-2 lg:grid-cols-3">
                 {chapters.map(([n, title, text]) => (
-                  <article key={n} className="group rounded-xl border border-red/15 bg-white/[.025] p-4 transition hover:-translate-y-1 hover:border-red/45">
+                  <article key={n} className="webgl-content-node px-3 pb-5 text-center" data-webgl-node>
                     <div className="font-display text-3xl font-black text-white/10">{n}</div>
                     <div className="font-mono text-[9px] tracking-[.24em] text-red">{title}</div>
                     <p className="mt-2 font-mono text-[11px] leading-6 text-mute">{text}</p>
@@ -49,9 +53,9 @@ export function LorePanel() {
                 <div className="font-mono text-[9px] tracking-[.28em] text-gold">WEB ATLAS // TEXTURA & ESCENA</div>
                 <p className="mt-2 font-mono text-[10px] leading-5 text-mute">Referencias públicas investigadas para mejorar PBR, exportación GLB y narrativa visual. No se copian assets propietarios.</p>
                 <div className="mt-3 grid gap-2 md:grid-cols-3">
-                  <a className="rounded-lg border border-border p-3 text-xs text-white hover:border-gold" href="https://www.meshy.ai/tutorials/gpt-astra-meshy-3d-workflow" target="_blank" rel="noreferrer">Astra / PBR & remesh</a>
-                  <a className="rounded-lg border border-border p-3 text-xs text-white hover:border-gold" href="https://www.xdreality.ai/blog/gpt-astra-blender-tutorial" target="_blank" rel="noreferrer">Astra / GLB & materiales</a>
-                  <a className="rounded-lg border border-border p-3 text-xs text-white hover:border-gold" href="https://frontiermodels.cc/video/build-a-10k-website-with-gpt-astra-no-code-full-tutorial/" target="_blank" rel="noreferrer">Astra / visual storytelling</a>
+                  <a className="webgl-menu-node text-xs text-white" data-webgl-node href="https://www.meshy.ai/tutorials/gpt-astra-meshy-3d-workflow" target="_blank" rel="noreferrer">Astra / PBR & remesh</a>
+                  <a className="webgl-menu-node text-xs text-white" data-webgl-node href="https://www.xdreality.ai/blog/gpt-astra-blender-tutorial" target="_blank" rel="noreferrer">Astra / GLB & materiales</a>
+                  <a className="webgl-menu-node text-xs text-white" data-webgl-node href="https://frontiermodels.cc/video/build-a-10k-website-with-gpt-astra-no-code-full-tutorial/" target="_blank" rel="noreferrer">Astra / visual storytelling</a>
                 </div>
               </div>
             </div>
