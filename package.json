@@ -6,7 +6,7 @@
     "prebuild": "node scripts/check-boundaries.mjs && node scripts/check-renderer-stack.mjs",
     "check:boundaries": "node scripts/check-boundaries.mjs",
     "dev": "next dev",
-    "build": "next build",
+    "build": "next build && node scripts/shield-audit.mjs --self-test .next/static public",
     "start": "next start",
     "lint": "eslint .",
     "typecheck": "tsc --noEmit -p tsconfig.typecheck.json",
@@ -22,7 +22,9 @@
     "assets:process": "node scripts/process-assets.js",
     "assets": "pnpm assets:download && pnpm assets:process",
     "check:renderer": "node scripts/check-renderer-stack.mjs && node --test scripts/check-renderer-stack.test.mjs",
-    "max:dev": "node -e \"console.log('Belentani MAX+: Tutor IA, Voz y Terminal Win activos.')\""
+    "max:dev": "node -e \"console.log('Belentani MAX+: Tutor IA, Voz y Terminal Win activos.')\"",
+    "shield:test": "node scripts/shield-audit.mjs --self-test",
+    "shield:audit": "node scripts/shield-audit.mjs .next/static public"
   },
   "dependencies": {
     "@gsap/react": "2.1.2",
