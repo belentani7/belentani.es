@@ -97,7 +97,7 @@ iframe:focus-visible { outline: 2px solid rgba(255, 119, 119, .8); outline-offse
 .webgl-menu-nodes{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,108px),1fr));align-items:start;gap:clamp(.65rem,1.6vw,1.3rem);padding:clamp(.7rem,2vw,1.35rem)}
 .webgl-menu-node[data-webgl-node]{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:flex-start;gap:.22rem;min-height:84px;min-width:0;padding:49px .35rem .65rem;background:transparent!important;border:0!important;border-radius:0!important;box-shadow:none!important;backdrop-filter:none!important;color:#fff4f7;text-align:center;line-height:1.35;overflow-wrap:anywhere;letter-spacing:.065em;animation:none;transition:color .22s}
 .webgl-menu-node[data-webgl-node]::before,.webgl-content-node[data-webgl-node]::before{content:"";position:absolute;top:7px;left:50%;width:32px;height:32px;transform:translateX(-50%);border-radius:50%;background:radial-gradient(circle at 30% 25%,#fff 0%,var(--system-color,#ff6585) 18%,#25091a 58%,#120611 80%);box-shadow:0 0 15px #ff315b55;pointer-events:none}
-.webgl-menu-surface[data-webgl-renderer="ready"] .webgl-menu-node[data-webgl-node]::before,.webgl-menu-surface[data-webgl-renderer="ready"] .webgl-content-node[data-webgl-node]::before{visibility:hidden}
+.webgl-menu-node[data-webgl-node-rendered]::before,.webgl-content-node[data-webgl-node-rendered]::before{visibility:hidden}
 .webgl-menu-node[data-webgl-node]:is(:hover,:focus-visible,[aria-pressed="true"]){color:#fff;text-shadow:0 0 12px #ff7b99}
 .webgl-menu-node[data-webgl-node][aria-pressed="true"]::after{content:"";position:absolute;bottom:2px;left:35%;right:35%;height:1px;background:currentColor;box-shadow:0 0 10px currentColor}
 .webgl-menu-node[data-webgl-node] i{display:none}
@@ -111,3 +111,5 @@ iframe:focus-visible { outline: 2px solid rgba(255, 119, 119, .8); outline-offse
 @media(min-width:1280px){#belentani-mobile-nav{display:none}}
 @media(max-width:600px){.webgl-menu-nodes{grid-template-columns:repeat(2,minmax(0,1fr));gap:.55rem;padding:.7rem}.webgl-menu-node[data-webgl-node]{min-height:80px}}
 @media(prefers-reduced-motion:reduce){.webgl-menu-node[data-webgl-node]{transition:none}}
+
+.webgl-menu-node[data-webgl-node][aria-selected="true"]{color:#fff;text-shadow:0 0 12px #ff7b99}

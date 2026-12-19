@@ -151,6 +151,34 @@ async function run() {
     assert.match(rootHtml, /id="zionMainMenu"/);
     assert.doesNotMatch(rootHtml, /HUMAN<br/);
     assert.equal(rootHtml, await hyper.text(), 'Root must serve the original ZION scene without a redirect');
+    // Validate the actual production root's WebGL menu interiors, not just the React atlas.
+    await zionPage.goto(origin + '/', { waitUntil: 'domcontentloaded' });
+    await zionPage.locator('#silentVoyage').click({ timeout: 30000 });
+    await zionPage.locator('#voyage').waitFor({ state: 'hidden', timeout: 30000 });
+    const supportsPortalGL = await zionPage.evaluate(() => {
+      const probe = document.createElement('canvas'); const gl = probe.getContext('webgl');
+      if (!gl) return false; gl.getExtension('WEBGL_lose_context')?.loseContext(); return true;
+    });
+    const rootMenu = zionPage.locator('#zionMainMenu');
+    await rootMenu.locator('summary').click();
+    await rootMenu.locator('nav').waitFor({ state: 'visible' });
+    assert.equal(await rootMenu.locator('.zion-orbit-links a').count(), 10);
+    if (supportsPortalGL) await rootMenu.locator('nav[data-portal-renderer="ready"]').waitFor({ timeout: 15000 });
+    await zionPage.screenshot({path:path.join(output,'zion-webgl-main-menu.png')});
+    await rootMenu.getByRole('button', { name: 'Cerrar menú de Belentani' }).click();
+    await rootMenu.locator('nav').waitFor({state:'hidden'});
+    for (const id of ['diamond','machine','key','ticket']) {
+      const trigger=zionPage.locator('[data-relic="'+id+'"]');
+      await trigger.click();
+      const pane=zionPage.locator('#platformPanel');
+      await pane.waitFor({state:'visible'});
+      assert.ok(await pane.locator('#platformLinks a').count()>0);
+      if(supportsPortalGL) await zionPage.locator('#platformPanel[data-portal-renderer="ready"]').waitFor({timeout:15000});
+      await zionPage.screenshot({path:path.join(output,'zion-webgl-'+id+'.png')});
+      await pane.getByRole('button',{name:'Cerrar plataformas'}).click();
+      assert.equal(await trigger.getAttribute('aria-expanded'),'false');
+    }
+    assert.ok(await zionPage.evaluate(()=>document.documentElement.scrollWidth<=document.documentElement.clientWidth+1),'ZION menu overflow');
     response = await zionPage.goto(origin + '/zion/lab.html');
     assert.equal(response.status(), 200);
     await zionPage.locator('#q').fill('status');

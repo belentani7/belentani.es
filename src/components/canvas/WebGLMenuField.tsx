@@ -165,6 +165,7 @@ export default function WebGLMenuField({ tint = '#ff315b', variant = 0, enabled 
       }
       field = nodes = null; quad = points = null;
       host.removeAttribute('data-webgl-renderer');
+      host.querySelectorAll('[data-webgl-node-rendered]').forEach(el => { if(el.closest('.webgl-menu-surface')===host)el.removeAttribute('data-webgl-node-rendered'); });
     };
 
     const init = () => {
@@ -190,6 +191,7 @@ export default function WebGLMenuField({ tint = '#ff315b', variant = 0, enabled 
       if (stopped || lost || !visible || document.hidden || !init() || !gl || !field || !nodes || !quad || !points) return;
       if (!motion?.matches && now - last < 33) { frame = requestAnimationFrame(draw); return; }
       last = now;
+      canvas.style.transform = 'translateY(' + host.scrollTop + 'px)';
       const rect = canvas.getBoundingClientRect();
       if (rect.width < 2 || rect.height < 2) return;
       const scale = Math.min(window.devicePixelRatio || 1, 1.5, 1440 / rect.width, 1200 / rect.height);
@@ -213,14 +215,18 @@ export default function WebGLMenuField({ tint = '#ff315b', variant = 0, enabled 
       const vertices: number[] = [];
       const maxPoint = (gl.getParameter(gl.ALIASED_POINT_SIZE_RANGE) as Float32Array)[1] || 64;
       host.querySelectorAll<HTMLElement>('[data-webgl-node]').forEach((el) => {
-        if (el.closest('.webgl-menu-surface') !== host || el.closest('details:not([open])') && !el.closest('summary')) return;
+        if (el.closest('.webgl-menu-surface') !== host) return;
+        el.removeAttribute('data-webgl-node-rendered');
+        if (el.closest('details:not([open])') && !el.closest('summary')) return;
         const b = el.getBoundingClientRect();
         if (b.width < 1 || b.height < 1 || b.bottom < rect.top || b.top > rect.bottom) return;
         const x = (b.left + b.width / 2 - rect.left) / rect.width * 2 - 1;
         const y = 1 - (b.top + 23 - rect.top) / rect.height * 2;
-        const active = el.getAttribute('aria-pressed') === 'true' || el === document.activeElement || el.matches(':hover') ? 1 : 0;
+        if (b.top+23 < rect.top || b.top+23 > rect.bottom) return;
+        const active = el.getAttribute('aria-selected') === 'true' || el.getAttribute('aria-pressed') === 'true' || el === document.activeElement || el.matches(':hover') ? 1 : 0;
         const rgb = el.dataset.webglAccent ? color(el.dataset.webglAccent) : tintRGB;
         vertices.push(x,y,...rgb,Math.min(maxPoint, 58*scale),active);
+        el.setAttribute('data-webgl-node-rendered','');
       });
       if (vertices.length) {
         gl.useProgram(nodes);
