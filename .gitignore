@@ -19,8 +19,9 @@ downloads/
 eggs/
 .eggs/
 parts/
-lib/
-lib64/
+/lib/
+/lib64/
+# (anclados a la raíz: src/lib/ es código fuente versionado)
 sdist/
 var/
 wheels/
@@ -93,3 +94,7 @@ yarn-integrity
 .eslintcache 
 .claude/
 .aider*
+
+# === Perfil integro (BD regenerable) ===
+data/*.db
+labs/zion-java/out/
