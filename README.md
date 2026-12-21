@@ -146,3 +146,17 @@ El portal tiene sus orígenes en la necesidad de tener un hogar digital que no d
 - **Tutor IA Adaptativo**: Asistencia pedagógica y técnica integrada.
 - **Voz Humana de Artista**: Síntesis de voz con perfil Belentani (andrógino sutil, close-mic, -14 LUFS).
 - **Terminal Windows 11 Simulada**: Interfaz de comandos interactiva integrada.
+
+## Perfil integro — base de datos · Python · WebGL · Java 21
+
+Suite offline-first (sin dependencias externas) que normaliza las fuentes del
+repo en una BD SQLite, genera la constelación WebGL2 del perfil y la expone
+con un kernel Java 21:
+
+- `python3 -m tools.perfil build|audit|report` (o `pnpm perfil:build|audit|report|test|all`)
+- BD regenerable `data/belentani.db` (gitignored) + artefactos versionados
+  `data/perfil-constelacion.{json,csv}` y `public/constelacion-data.js`
+- Escena WebGL2 standalone: `public/constelacion.html` (belentani.es/constelacion.html)
+- Kernel Java 21: `labs/zion-java/ProfileApi` (`bash labs/zion-java/verify.sh`)
+
+Documentación completa: [docs/PERFIL-INTEGRO.md](docs/PERFIL-INTEGRO.md)
