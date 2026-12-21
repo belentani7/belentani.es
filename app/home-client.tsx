@@ -1,5 +1,6 @@
 'use client';
 
+import Link from 'next/link';
 import { useTranslation } from '@/lib/i18n';
 import GalaxyVoyage from '@/components/voyage/GalaxyVoyage';
 import EducationModuleDock from '@/components/education/EducationModuleDock';
@@ -35,7 +36,7 @@ export default function HomeClient() {
             <a href="/zion/index.html"><span>07 / ERA III</span><strong>Entrar en ZION</strong><b aria-hidden="true">↗</b></a>
           </nav>
           <nav className={styles.routes} aria-label="Experiencias Judas">
-            <a href="/judas"><span>J1 / CANON</span><strong>JUDAS ERA — Canon</strong><b aria-hidden="true">↗</b></a>
+            <Link href="/judas"><span>J1 / CANON</span><strong>JUDAS ERA — Canon</strong><b aria-hidden="true">↗</b></Link>
             <a href="/judas-era"><span>J2 / ERA</span><strong>JUDAS ERA — Experience</strong><b aria-hidden="true">↗</b></a>
             <a href="/judas/era-omega/index.html"><span>J3 / OMEGA v4</span><strong>JUDAS OMEGA REBORN v4</strong><b aria-hidden="true">↗</b></a>
             <a href="https://judas-experience.vercel.app/"><span>J4 / ARCHIVO</span><strong>Judas Experience · Archivo original</strong><b aria-hidden="true">↗</b></a>
