@@ -29,3 +29,11 @@ test('la tercera era se puede abrir desde la portada', () => {
   render(<HomeClient />);
   expect(screen.getByRole('link', { name: /entrar en zion/i }).getAttribute('href')).toBe('/zion/index.html');
 });
+
+test('el menú distribuye las experiencias Judas dentro de la web', () => {
+  render(<HomeClient />);
+  expect(screen.getByRole('link', { name: /judas era — canon/i }).getAttribute('href')).toBe('/judas');
+  expect(screen.getByRole('link', { name: /judas era — experience/i }).getAttribute('href')).toBe('/judas-era');
+  expect(screen.getByRole('link', { name: /judas omega reborn v4/i }).getAttribute('href')).toBe('/judas/era-omega/index.html');
+  expect(screen.getByRole('link', { name: /judas experience · archivo original/i }).getAttribute('href')).toBe('https://judas-experience.vercel.app/');
+});

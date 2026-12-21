@@ -34,6 +34,12 @@ export default function HomeClient() {
             <a href="/ai-lab"><span>06 / EXPERIMENTACIÓN</span><strong>Entrar en el laboratorio</strong><b aria-hidden="true">↗</b></a>
             <a href="/zion/index.html"><span>07 / ERA III</span><strong>Entrar en ZION</strong><b aria-hidden="true">↗</b></a>
           </nav>
+          <nav className={styles.routes} aria-label="Experiencias Judas">
+            <a href="/judas"><span>J1 / CANON</span><strong>JUDAS ERA — Canon</strong><b aria-hidden="true">↗</b></a>
+            <a href="/judas-era"><span>J2 / ERA</span><strong>JUDAS ERA — Experience</strong><b aria-hidden="true">↗</b></a>
+            <a href="/judas/era-omega/index.html"><span>J3 / OMEGA v4</span><strong>JUDAS OMEGA REBORN v4</strong><b aria-hidden="true">↗</b></a>
+            <a href="https://judas-experience.vercel.app/"><span>J4 / ARCHIVO</span><strong>Judas Experience · Archivo original</strong><b aria-hidden="true">↗</b></a>
+          </nav>
           <EducationModuleDock />
           <div className={styles.ecosystem}>
             <p className={styles.index}>04 / MÁS ALLÁ DE LA OBRA</p>
