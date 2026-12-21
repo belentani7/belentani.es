@@ -153,7 +153,18 @@ async function run() {
     assert.equal(rootHtml, await hyper.text(), 'Root must serve the original ZION scene without a redirect');
     // Exercise the recovered interior renderer against the current V6 entry.
     await zionPage.goto(origin + '/', { waitUntil: 'domcontentloaded' });
-    await zionPage.locator('#enterVoyage').click({ timeout: 30000 });
+    // V6 starts silently on desktop; touch devices may still require an explicit entry.
+    // Wait for either actual arrival or a genuinely visible silent-entry control.
+    await zionPage.waitForFunction(() => {
+      const voyage=document.getElementById('voyage'), silent=document.getElementById('silentVoyage');
+      return voyage?.hidden || (silent && silent.getClientRects().length > 0);
+    }, undefined, { timeout: 30000 });
+    if (!(await zionPage.locator('#voyage').isHidden())) {
+      try { await zionPage.locator('#silentVoyage').click({ timeout: 2500 }); }
+      catch (error) {
+        if (!(await zionPage.locator('#voyage').isHidden())) throw error;
+      }
+    }
     await zionPage.locator('#voyage').waitFor({ state: 'hidden', timeout: 30000 });
     const supportsPortalGL = await zionPage.evaluate(() => {
       const probe = document.createElement('canvas'), gl = probe.getContext('webgl');
