@@ -38,6 +38,8 @@ export default function HomeClient() {
           <nav className={styles.routes} aria-label="Experiencias Judas">
             <Link href="/judas"><span>J1 / CANON</span><strong>JUDAS ERA — Canon</strong><b aria-hidden="true">↗</b></Link>
             <a href="/judas-era"><span>J2 / ERA</span><strong>JUDAS ERA — Experience</strong><b aria-hidden="true">↗</b></a>
+            {/* Static HTML experience requires a full document navigation. */}
+            {/* eslint-disable-next-line @next/next/no-html-link-for-pages */}
             <a href="/judas/era-omega/index.html"><span>J3 / OMEGA v4</span><strong>JUDAS OMEGA REBORN v4</strong><b aria-hidden="true">↗</b></a>
             <a href="https://judas-experience.vercel.app/"><span>J4 / ARCHIVO</span><strong>Judas Experience · Archivo original</strong><b aria-hidden="true">↗</b></a>
           </nav>
