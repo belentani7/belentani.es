@@ -1,3 +1,4 @@
+import WebGLMenuField from '@/components/canvas/WebGLMenuField';
 import Link from 'next/link';
 import styles from './EducationModuleDock.module.css';
 
@@ -116,8 +117,8 @@ function ModuleLink({ module }: { module: EducationModule }) {
 
 export default function EducationModuleDock() {
   return (
-    <section className={styles.dock} id="education-dock" aria-labelledby="education-dock-title">
-      <div className={styles.dockHeader}>
+    <section className={`${styles.dock} webgl-menu-surface webgl-menu-open`} id="education-dock" aria-labelledby="education-dock-title">
+      <WebGLMenuField tint="#83d6ba" variant={6} /><div className={styles.dockHeader}>
         <div>
           <p className={styles.kicker}>BELENTANI OS / EDUCACIÓN</p>
           <h2 id="education-dock-title">Un sistema. Módulos con nombre propio.</h2>
@@ -128,7 +129,7 @@ export default function EducationModuleDock() {
       </div>
       <div className={styles.grid}>
         {EDUCATION_MODULES.map((module) => (
-          <article className={styles.card} key={module.code}>
+          <article className={`${styles.card} webgl-content-node`} data-webgl-node key={module.code}>
             <div className={styles.cardTop}>
               <span>{module.code}</span>
               <span className={styles.status}>{module.status}</span>

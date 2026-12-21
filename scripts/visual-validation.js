@@ -187,6 +187,8 @@ async function run() {
       await pane.waitFor({state:'visible'});
       assert.ok(await pane.locator('#platformLinks a').count()>0);
       if(supportsPortalGL) await zionPage.locator('#platformPanel[data-portal-renderer="ready"]').waitFor({timeout:15000});
+      assert.equal(await pane.getAttribute('data-portal-group'),id,'Portal group must match the selected platform');
+      await zionPage.screenshot({path:path.join(output,'zion-webgl-'+id+'.png')});
       await pane.getByRole('button',{name:'Cerrar plataformas'}).click();
       assert.equal(await trigger.getAttribute('aria-expanded'),'false');
     }

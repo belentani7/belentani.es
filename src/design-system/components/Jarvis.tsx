@@ -2,6 +2,7 @@
 import { useState, useEffect, useRef, useCallback } from 'react';
 import { useJarvisStore, type JarvisMessage, type JarvisCommand } from '@/store/jarvis';
 import { cn } from '@/lib/utils';
+import WebGLMenuField from '@/components/canvas/WebGLMenuField';
 import { Button } from './Button';
 import { Chip } from './Chip';
 import { useReducedMotion } from '@/hooks/useReducedMotion';
@@ -302,13 +303,13 @@ export function Jarvis() {
           'w-[420px] max-w-[95vw] max-h-[85vh] flex flex-col',
           'border border-red bg-gradient-to-b from-voidElevated/97 to-void/97',
           'shadow-[0_0_40px_rgba(255,7,58,.25)]',
-          'ng-redglass',
+          'webgl-menu-surface webgl-menu-open',
           isDragging ? 'cursor-grabbing' : 'cursor-grab'
         )}
         style={{
           left: `${position.x}px`,
           top: `${position.y}px`,
-          borderRadius: '12px',
+          borderRadius: '0',
         }}
       >
         {/* Header — draggable area */}
@@ -361,19 +362,19 @@ export function Jarvis() {
         </div>
 
         {/* Quick commands */}
-        <div className="px-3 py-2 border-t border-red/14 flex flex-wrap gap-1.5">
+        <div className="webgl-menu-surface webgl-menu-nodes overflow-y-auto max-h-[34vh]"><WebGLMenuField tint="#ff315b" variant={13} />
           {QUICK_COMMANDS.map(({ cmd, label }) => (
             <button
               key={cmd}
               onClick={() => handleQuickCommand(cmd)}
               disabled={isStreaming}
               className={cn(
-                'qc border border-red/22 text-mute px-2.5 py-1 text-[10px] tracking-wider',
+                'webgl-menu-node text-[10px] tracking-wider',
                 'hover:border-red hover:text-red hover:shadow-[0_0_10px_rgba(255,7,58,.3)] transition-all',
                 'disabled:opacity-50 disabled:cursor-not-allowed',
                 'font-mono uppercase'
               )}
-              aria-label={label}
+              data-webgl-node aria-label={label}
             >
               {label}
             </button>
@@ -381,13 +382,13 @@ export function Jarvis() {
         </div>
 
         {/* Context switcher */}
-        <div className="px-3 py-1.5 border-t border-red/14 flex gap-1 text-[9px]">
+        <div className="webgl-menu-surface webgl-menu-nodes text-[9px]"><WebGLMenuField tint="#b9a4ff" variant={14} />
           {(['judas', 'biblia', 'qwen'] as const).map((ctx) => (
             <button
-              key={ctx}
+              key={ctx} data-webgl-node aria-pressed={ctx === context}
               onClick={() => setContext(ctx)}
               className={cn(
-                'flex-1 text-center py-1 border transition-all',
+                'webgl-menu-node text-center transition-all',
                 ctx === context
                   ? 'border-red text-red bg-red/10'
                   : 'border-red/14 text-mute hover:text-ink hover:border-red/40'

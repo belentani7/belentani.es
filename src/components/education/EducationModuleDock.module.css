@@ -111,3 +111,10 @@
   .card { transition: none; }
   .card:hover { transform: none; }
 }
+
+.dock:global(.webgl-menu-open){border:0;border-radius:0;background:#050b0a;box-shadow:none;backdrop-filter:none}
+.dock:global(.webgl-menu-open)::before{display:none}
+.card:global(.webgl-content-node){text-align:center;min-height:0;padding:54px .85rem 1rem}
+.card:global(.webgl-content-node) h3{margin:.65rem 0 .4rem}
+.card:global(.webgl-content-node) .cardTop{justify-content:center;flex-wrap:wrap}
+.card:global(.webgl-content-node) .cardLink{justify-content:center}

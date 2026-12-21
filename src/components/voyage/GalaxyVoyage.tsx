@@ -8,6 +8,7 @@ import { VOYAGE_PLACES } from '@/lib/voyage-places';
 import { PLATFORM_NAVIGATION, PLATFORM_NAV_UTILITY } from '@/lib/platform-navigation';
 import { useReducedMotion } from '@/hooks/useReducedMotion';
 import { detectarPerfilGpuIntegrada } from '@/lib/webgl-uhd620-governor';
+import WebGLMenuField from '@/components/canvas/WebGLMenuField';
 import styles from './GalaxyVoyage.module.css';
 
 const VoyageMap = dynamic(() => import('./VoyageMap').then((module) => module.VoyageMap), { ssr: false });
@@ -91,18 +92,18 @@ export default function GalaxyVoyage({ embedded = false }: { embedded?: boolean 
           }
         }}>
           <summary aria-label="Abrir menú">MENÚ <span aria-hidden="true">＋</span></summary>
-          <nav aria-label="Navegación móvil" onClick={(event) => {
+          <nav className="webgl-menu-surface webgl-menu-open webgl-menu-nodes" aria-label="Navegación móvil" onClick={(event) => {
             if (event.target instanceof Element && event.target.closest('a')) {
               const menu = event.currentTarget.closest('details');
               if (menu) menu.open = false;
             }
           }}>
-            <Link href="#destinos">PLANETAS</Link>
+            <WebGLMenuField tint="#ff315b" variant={1} /><Link className="webgl-menu-node" data-webgl-node href="#destinos">PLANETAS</Link>
             {PLATFORM_NAVIGATION.map((item) => (
-              <Link key={item.href} href={item.href}>{item.label.toUpperCase()}</Link>
+              <Link key={item.href} className="webgl-menu-node" data-webgl-node href={item.href}>{item.label.toUpperCase()}</Link>
             ))}
             {PLATFORM_NAV_UTILITY.map((item) => (
-              <Link key={item.href} href={item.href}>{item.label.toUpperCase()}</Link>
+              <Link key={item.href} className="webgl-menu-node" data-webgl-node href={item.href}>{item.label.toUpperCase()}</Link>
             ))}
           </nav>
         </details>
@@ -125,14 +126,14 @@ export default function GalaxyVoyage({ embedded = false }: { embedded?: boolean 
           <Link href="/judas">EXPLORAR JUDAS <span aria-hidden="true">↗</span></Link>
         </div>
       </div>
-      <aside className={styles.active} aria-live="polite" style={{ ['--system-color' as string]: selected.accent }}>
-        <Image className={styles.artistPortrait} src="/media/artist/pedro-2024-portrait.jpg" alt="" width={64} height={64} sizes="64px" />
+      <aside className={`${styles.active} webgl-menu-surface webgl-menu-open`} aria-live="polite" style={{ ['--system-color' as string]: selected.accent }}>
+        <WebGLMenuField tint={selected.accent} variant={2} /><Image className={styles.artistPortrait} src="/media/artist/pedro-2024-portrait.jpg" alt="" width={64} height={64} sizes="64px" />
         <span className={styles.activeLabel}>TRANSMISIÓN / {String(VOYAGE_PLACES.indexOf(selected) + 1).padStart(2, '0')}</span>
         <strong>{selected.title}</strong>
         <p>{selected.tagline}</p>
-        <Link href={selected.url ?? "/"}>ENTRAR EN ESTE MUNDO <span aria-hidden="true">↗</span></Link>
+        <Link href={selected.url ?? "/"} className="webgl-menu-node" data-webgl-node data-webgl-accent={selected.accent}>ENTRAR EN ESTE MUNDO <span aria-hidden="true">↗</span></Link>
       </aside>
-      <nav id="destinos" tabIndex={-1} className={styles.destinations} aria-label="Sistemas de la galaxia" onKeyDown={(event) => {
+      <nav id="destinos" tabIndex={-1} className={`${styles.destinations} webgl-menu-surface webgl-menu-open`} aria-label="Sistemas de la galaxia" onKeyDown={(event) => {
         if (event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return;
         if (event.key === 'Escape' && webgl) { overview(); return; }
         if (!['ArrowLeft', 'ArrowRight', 'Home', 'End'].includes(event.key)) return;
@@ -147,10 +148,10 @@ export default function GalaxyVoyage({ embedded = false }: { embedded?: boolean 
         buttons[next].focus();
         buttons[next].click();
       }}>
-        <span className={styles.destinationsHeading}>EMPIEZA AQUÍ / SELECCIONA UN MUNDO</span>
-        <div className={styles.destinationList}>
+        <WebGLMenuField tint="#ff315b" variant={3} /><span className={styles.destinationsHeading}>EMPIEZA AQUÍ / SELECCIONA UN MUNDO</span>
+        <div className={`${styles.destinationList} webgl-menu-nodes`}>
           {featuredPlaces.map((place) => (
-            <button key={place.id} type="button" aria-pressed={selectedId === place.id}
+            <button key={place.id} type="button" className="webgl-menu-node" data-webgl-node data-webgl-accent={place.accent} aria-pressed={selectedId === place.id}
               onClick={() => select(place.id)} style={{ ['--system-color' as string]: place.accent }}>
               <i aria-hidden="true" />{place.title}
             </button>
@@ -158,9 +159,9 @@ export default function GalaxyVoyage({ embedded = false }: { embedded?: boolean 
         </div>
         <details className={styles.moreDestinations}>
           <summary>EXPLORAR LOS OTROS {otherPlaces.length} MUNDOS <span aria-hidden="true">＋</span></summary>
-          <div className={styles.destinationList}>
+          <div className={`${styles.destinationList} webgl-menu-nodes`}>
             {otherPlaces.map((place) => (
-              <button key={place.id} type="button" aria-pressed={selectedId === place.id}
+              <button key={place.id} type="button" className="webgl-menu-node" data-webgl-node data-webgl-accent={place.accent} aria-pressed={selectedId === place.id}
                 onClick={() => select(place.id)} style={{ ['--system-color' as string]: place.accent }}>
                 <i aria-hidden="true" />{place.title}
               </button>
