@@ -151,14 +151,25 @@ async function run() {
     assert.match(rootHtml, /id="zionMainMenu"/);
     assert.doesNotMatch(rootHtml, /HUMAN<br/);
     assert.equal(rootHtml, await hyper.text(), 'Root must serve the original ZION scene without a redirect');
-    // Validate the actual production root's WebGL menu interiors, not just the React atlas.
+    // Exercise the recovered interior renderer against the current V6 entry.
     await zionPage.goto(origin + '/', { waitUntil: 'domcontentloaded' });
-    // The restored original intentionally hides the secondary silent button.
-    await zionPage.locator('#enterVoyage').click({ timeout: 30000 });
+    // V6 starts silently on desktop; touch devices may still require an explicit entry.
+    // Wait for either actual arrival or a genuinely visible silent-entry control.
+    await zionPage.waitForFunction(() => {
+      const voyage=document.getElementById('voyage'), silent=document.getElementById('silentVoyage');
+      return voyage?.hidden || (silent && silent.getClientRects().length > 0);
+    }, undefined, { timeout: 30000 });
+    if (!(await zionPage.locator('#voyage').isHidden())) {
+      try { await zionPage.locator('#silentVoyage').click({ timeout: 2500 }); }
+      catch (error) {
+        if (!(await zionPage.locator('#voyage').isHidden())) throw error;
+      }
+    }
     await zionPage.locator('#voyage').waitFor({ state: 'hidden', timeout: 30000 });
     const supportsPortalGL = await zionPage.evaluate(() => {
-      const probe = document.createElement('canvas'); const gl = probe.getContext('webgl');
-      if (!gl) return false; gl.getExtension('WEBGL_lose_context')?.loseContext(); return true;
+      const probe = document.createElement('canvas'), gl = probe.getContext('webgl');
+      if (!gl) return false;
+      gl.getExtension('WEBGL_lose_context')?.loseContext(); return true;
     });
     const rootMenu = zionPage.locator('#zionMainMenu');
     await rootMenu.locator('summary').click();
@@ -168,6 +179,7 @@ async function run() {
     await zionPage.screenshot({path:path.join(output,'zion-webgl-main-menu.png')});
     await rootMenu.getByRole('button', { name: 'Cerrar menú de Belentani' }).click();
     await rootMenu.locator('nav').waitFor({state:'hidden'});
+    assert.equal(await rootMenu.locator('canvas.zion-portal-field').count(),0,'Closed menu must release its canvas');
     for (const id of ['diamond','machine','key','ticket']) {
       const trigger=zionPage.locator('[data-relic="'+id+'"]');
       await trigger.click();
@@ -175,6 +187,7 @@ async function run() {
       await pane.waitFor({state:'visible'});
       assert.ok(await pane.locator('#platformLinks a').count()>0);
       if(supportsPortalGL) await zionPage.locator('#platformPanel[data-portal-renderer="ready"]').waitFor({timeout:15000});
+      assert.equal(await pane.getAttribute('data-portal-group'),id,'Portal group must match the selected platform');
       await zionPage.screenshot({path:path.join(output,'zion-webgl-'+id+'.png')});
       await pane.getByRole('button',{name:'Cerrar plataformas'}).click();
       assert.equal(await trigger.getAttribute('aria-expanded'),'false');

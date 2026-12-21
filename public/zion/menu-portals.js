@@ -116,15 +116,20 @@ const main=document.querySelector('#zionMainMenu'),nav=main?.querySelector('nav'
 if(!main||!nav||!platform||!settings)return;
 const scenes=[new Portal(nav,nav.querySelector('.zion-orbit-links'),1),new Portal(platform,document.getElementById('platformLinks'),2),new Portal(settings,null,3)];
 function sync(){
-  const show=[main.open&&!document.body.classList.contains('intro-active'),!platform.hidden,!settings.hidden];
-  scenes.forEach((s,i)=>{if(show[i]){s.open();s.tick();}else{s.close();s.failed=false;}});
+  const visible=!document.body.classList.contains('intro-active');
+  const show=[visible&&main.open,visible&&!platform.hidden,visible&&!settings.hidden];
+  // The planet keeps its own renderer. Only the top visible interior may allocate another context.
+  const active=show[0]?0:show[2]?2:show[1]?1:-1;
+  scenes.forEach((s,i)=>{if(i!==active){s.close();if(!show[i])s.failed=false;}});
+  if(active>=0){scenes[active].open();scenes[active].tick();}
 }
 const observer=new MutationObserver(sync);
 observer.observe(main,{attributes:true,attributeFilter:['open']});
 observer.observe(platform,{attributes:true,attributeFilter:['hidden','data-portal-group']});
 observer.observe(settings,{attributes:true,attributeFilter:['hidden']});
 observer.observe(document.body,{attributes:true,attributeFilter:['class']});
-observer.observe(document.getElementById('platformLinks'),{childList:true});
+const links=document.getElementById('platformLinks');
+if(links)observer.observe(links,{childList:true});
 main.addEventListener('toggle',sync);
 nav.querySelector('.zion-menu-close')?.addEventListener('click',()=>{main.open=false;main.querySelector('summary')?.focus();});
 nav.querySelectorAll('a').forEach(a=>a.addEventListener('click',()=>{main.open=false;}));
