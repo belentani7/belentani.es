@@ -1,0 +1,269 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Perfil integro — Constelación · belentani.es</title>
+<meta name="description" content="Constelación WebGL2 del perfil integro de belentani.es: capítulos JUDAS, sistemas, mundos y grabaciones. Generado por python3 -m tools.perfil build.">
+<style>
+  :root{--bg:#070409;--fg:#f2e8ef;--muted:#9a8a96;--accent:#ff073a;--gold:#d4af37;--cyan:#4de8e0;--panel:#120812cc}
+  *{box-sizing:border-box}
+  html,body{margin:0;height:100%;background:var(--bg);color:var(--fg);font-family:system-ui,-apple-system,"Segoe UI",sans-serif}
+  header{position:fixed;inset:0 auto auto 0;right:0;padding:1rem 1.25rem;z-index:3;pointer-events:none}
+  header h1{margin:0;font-size:1.05rem;letter-spacing:.14em;text-transform:uppercase}
+  header p{margin:.25rem 0 0;color:var(--muted);font-size:.82rem;pointer-events:auto}
+  #gl{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none;cursor:grab}
+  #gl:active{cursor:grabbing}
+  aside{position:fixed;top:0;right:0;bottom:0;width:min(320px,86vw);background:var(--panel);backdrop-filter:blur(8px);
+    border-left:1px solid #ffffff22;padding:1rem;overflow:auto;z-index:4}
+  aside h2{font-size:.8rem;letter-spacing:.12em;text-transform:uppercase;color:var(--gold);margin:.8rem 0 .4rem}
+  aside h2:first-child{margin-top:0}
+  .filters label{display:flex;gap:.5rem;align-items:center;padding:.22rem 0;font-size:.9rem;cursor:pointer}
+  .dot{width:.65rem;height:.65rem;border-radius:50%;display:inline-block;flex:none}
+  #list{list-style:none;margin:0;padding:0}
+  #list button{width:100%;text-align:left;background:none;border:0;color:var(--fg);padding:.35rem .4rem;border-radius:.35rem;
+    font:inherit;font-size:.88rem;cursor:pointer;display:flex;gap:.5rem;align-items:center}
+  #list button:hover,#list button:focus-visible{background:#ffffff1c;outline:2px solid var(--gold);outline-offset:-2px}
+  #list button[aria-current="true"]{background:#ff073a33}
+  .kindtag{color:var(--muted);font-size:.72rem;text-transform:uppercase;letter-spacing:.08em}
+  #info{font-size:.9rem;line-height:1.45}
+  #info code{color:var(--cyan)}
+  .hint{color:var(--muted);font-size:.78rem;line-height:1.5}
+  #fallback{position:fixed;inset:auto 1rem 1rem 1rem;z-index:5;background:var(--panel);border:1px solid var(--gold);
+    border-radius:.6rem;padding:1rem;display:none}
+  #fallback.show{display:block}
+  @media (max-width:720px){aside{position:fixed;top:auto;left:0;right:0;bottom:0;width:auto;max-height:42vh;border-left:0;border-top:1px solid #ffffff22}}
+  @media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<header>
+  <h1>Perfil integro · Constelación</h1>
+  <p>Arrastrar para orbitar · click en una estrella para inspeccionarla · generado por <code>python3 -m tools.perfil build</code></p>
+</header>
+
+<canvas id="gl" aria-label="Constelación WebGL2 del perfil de Belentani"></canvas>
+
+<aside aria-label="Panel de la constelación">
+  <h2>Tipos</h2>
+  <div class="filters" id="filters"></div>
+  <h2>Detalle</h2>
+  <div id="info" aria-live="polite">Selecciona una estrella del listado o del lienzo.</div>
+  <h2>Estrellas</h2>
+  <ul id="list" tabindex="0"></ul>
+  <p class="hint">Datos: <code>constelacion-data.js</code> (generado). Sin WebGL2 verás el degradado con el mismo listado.</p>
+</aside>
+
+<div id="fallback" role="status">
+  <strong>Tu navegador no expone WebGL2.</strong>
+  <span>La constelación se muestra como listado (panel lateral) — ningún contenido se pierde. Actualiza el navegador para ver la escena 3D.</span>
+</div>
+
+<script src="./constelacion-data.js"></script>
+<script>
+(function () {
+  "use strict";
+  var data = window.__PERFIL_CONSTELACION__;
+  var canvas = document.getElementById("gl");
+  var info = document.getElementById("info");
+  var listEl = document.getElementById("list");
+  var filtersEl = document.getElementById("filters");
+  var fallback = document.getElementById("fallback");
+  var reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+  function fail(msg) {
+    fallback.classList.add("show");
+    canvas.style.display = "none";
+    if (msg) console.warn(msg);
+  }
+  if (!data || !Array.isArray(data.stars)) { fail("Sin datos de constelación"); renderList([], new Set()); return; }
+
+  var KINDS = ["chapter", "appendix", "system", "world", "track"];
+  var active = new Set(KINDS);
+  var selected = null;
+
+  // --- filtros + listado (funcionan también sin WebGL) -------------------
+  KINDS.forEach(function (kind) {
+    var color = (data.stars.find(function (s) { return s.kind === kind; }) || {}).color || "#888";
+    var label = document.createElement("label");
+    var cb = document.createElement("input");
+    cb.type = "checkbox"; cb.checked = true; cb.dataset.kind = kind;
+    cb.addEventListener("change", function () {
+      if (cb.checked) active.add(kind); else active.delete(kind);
+      renderList(currentStars(), active);
+    });
+    var dot = document.createElement("span"); dot.className = "dot"; dot.style.background = color;
+    label.append(cb, dot, document.createTextNode(kind + " (" + data.stars.filter(function (s) { return s.kind === kind; }).length + ")"));
+    filtersEl.appendChild(label);
+  });
+
+  function currentStars() { return data.stars.filter(function (s) { return active.has(s.kind); }); }
+
+  function showInfo(star) {
+    selected = star;
+    if (!star) { info.textContent = "Selecciona una estrella del listado o del lienzo."; return; }
+    var meta = star.meta && Object.keys(star.meta).length ? "<br>" + Object.keys(star.meta).map(function (k) { return "<code>" + k + "</code>: " + star.meta[k]; }).join("<br>") : "";
+    info.innerHTML = "<strong>" + star.label + "</strong><br><code>" + star.id + "</code><br>tipo: " + star.kind + "<br>ref: " + star.ref_table + "/" + star.ref_id + meta;
+    Array.prototype.forEach.call(listEl.querySelectorAll("button"), function (b) {
+      b.setAttribute("aria-current", b.dataset.id === star.id ? "true" : "false");
+    });
+  }
+
+  function renderList(stars) {
+    listEl.innerHTML = "";
+    stars.forEach(function (s) {
+      var li = document.createElement("li");
+      var b = document.createElement("button");
+      b.dataset.id = s.id;
+      b.setAttribute("aria-current", selected && selected.id === s.id ? "true" : "false");
+      var dot = document.createElement("span"); dot.className = "dot"; dot.style.background = s.color;
+      b.append(dot, document.createTextNode(s.label + " "), );
+      var tag = document.createElement("span"); tag.className = "kindtag"; tag.textContent = s.kind;
+      b.appendChild(tag);
+      b.addEventListener("click", function () { showInfo(s); });
+      li.appendChild(b); listEl.appendChild(li);
+    });
+  }
+  renderList(currentStars());
+
+  // --- WebGL2 ------------------------------------------------------------
+  var gl = canvas.getContext("webgl2", { antialias: true, alpha: false });
+  if (!gl) { fail("WebGL2 no disponible"); return; }
+
+  function compile(type, src) {
+    var sh = gl.createShader(type); gl.shaderSource(sh, src); gl.compileShader(sh);
+    if (!gl.getShaderParameter(sh, gl.COMPILE_STATUS)) throw new Error(gl.getShaderInfoLog(sh));
+    return sh;
+  }
+  function program(vs, fs) {
+    var p = gl.createProgram();
+    gl.attachShader(p, compile(gl.VERTEX_SHADER, vs));
+    gl.attachShader(p, compile(gl.FRAGMENT_SHADER, fs));
+    gl.linkProgram(p);
+    if (!gl.getProgramParameter(p, gl.LINK_STATUS)) throw new Error(gl.getProgramInfoLog(p));
+    return p;
+  }
+
+  var STAR_VS = "#version 300 es\nprecision highp float;\nlayout(location=0) in vec3 aPosition;\nlayout(location=1) in float aSize;\nlayout(location=2) in vec3 aColor;\nlayout(location=3) in float aSeed;\nuniform mat4 uMvp;\nuniform float uTime;\nuniform float uPixelRatio;\nout vec3 vColor;\nout float vTwinkle;\nvoid main(){gl_Position=uMvp*vec4(aPosition,1.0);float t=0.75+0.25*sin(uTime*1.7+aSeed*6.28318);vTwinkle=t;vColor=aColor;gl_PointSize=aSize*uPixelRatio*t*(1.0+1.5/max(gl_Position.w,0.5));}";
+  var STAR_FS = "#version 300 es\nprecision mediump float;\nin vec3 vColor;\nin float vTwinkle;\nout vec4 fragColor;\nvoid main(){vec2 uv=gl_PointCoord-vec2(0.5);float d=length(uv);if(d>0.5)discard;float g=smoothstep(0.5,0.0,d);fragColor=vec4(vColor*(0.35+0.65*g)*vTwinkle,g);}";
+  var LINE_VS = "#version 300 es\nprecision highp float;\nlayout(location=0) in vec3 aPosition;\nuniform mat4 uMvp;\nvoid main(){gl_Position=uMvp*vec4(aPosition,1.0);}";
+  var LINE_FS = "#version 300 es\nprecision mediump float;\nout vec4 fragColor;\nvoid main(){fragColor=vec4(0.55,0.45,0.55,0.35);}";
+
+  function hexRgb(hex) { var n = parseInt(hex.slice(1), 16); return [((n >> 16) & 255) / 255, ((n >> 8) & 255) / 255, (n & 255) / 255]; }
+  function seed(id) { var h = 2166136261; for (var i = 0; i < id.length; i++) { h ^= id.charCodeAt(i); h = Math.imul(h, 16777619); } return (h >>> 0) / 4294967295; }
+
+  var starProg, lineProg, starCount = 0, visibleIdx = [], vaoStars, vaoLines, edgeCount = 0;
+  try {
+    starProg = program(STAR_VS, STAR_FS);
+    lineProg = program(LINE_VS, LINE_FS);
+
+    var sbuf = new Float32Array(data.stars.length * 8);
+    data.stars.forEach(function (s, i) {
+      var c = hexRgb(s.color), o = i * 8;
+      sbuf[o] = s.x; sbuf[o + 1] = s.y; sbuf[o + 2] = s.z; sbuf[o + 3] = s.size;
+      sbuf[o + 4] = c[0]; sbuf[o + 5] = c[1]; sbuf[o + 6] = c[2]; sbuf[o + 7] = seed(s.id);
+    });
+    vaoStars = gl.createVertexArray(); gl.bindVertexArray(vaoStars);
+    var vb = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, vb); gl.bufferData(gl.ARRAY_BUFFER, sbuf, gl.STATIC_DRAW);
+    gl.enableVertexAttribArray(0); gl.vertexAttribPointer(0, 3, gl.FLOAT, false, 32, 0);
+    gl.enableVertexAttribArray(1); gl.vertexAttribPointer(1, 1, gl.FLOAT, false, 32, 12);
+    gl.enableVertexAttribArray(2); gl.vertexAttribPointer(2, 3, gl.FLOAT, false, 32, 16);
+    gl.enableVertexAttribArray(3); gl.vertexAttribPointer(3, 1, gl.FLOAT, false, 32, 28);
+
+    var byId = {}; data.stars.forEach(function (s) { byId[s.id] = s; });
+    var ebuf = new Float32Array(data.edges.length * 6);
+    data.edges.forEach(function (e, i) {
+      var a = byId[e.src], b = byId[e.dst], o = i * 6;
+      ebuf[o] = a.x; ebuf[o + 1] = a.y; ebuf[o + 2] = a.z; ebuf[o + 3] = b.x; ebuf[o + 4] = b.y; ebuf[o + 5] = b.z;
+    });
+    edgeCount = data.edges.length;
+    vaoLines = gl.createVertexArray(); gl.bindVertexArray(vaoLines);
+    var eb = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, eb); gl.bufferData(gl.ARRAY_BUFFER, ebuf, gl.STATIC_DRAW);
+    gl.enableVertexAttribArray(0); gl.vertexAttribPointer(0, 3, gl.FLOAT, false, 24, 0);
+  } catch (err) { fail(String(err)); return; }
+
+  // cámara orbital simple: rotación Y/X + perspectiva
+  var rotY = 0.6, rotX = -0.35, dragging = false, px = 0, py = 0, moved = false;
+  canvas.addEventListener("pointerdown", function (e) { dragging = true; moved = false; px = e.clientX; py = e.clientY; canvas.setPointerCapture(e.pointerId); });
+  canvas.addEventListener("pointermove", function (e) {
+    if (!dragging) return;
+    var dx = e.clientX - px, dy = e.clientY - py;
+    if (Math.abs(dx) + Math.abs(dy) > 3) moved = true;
+    rotY += dx * 0.005; rotX = Math.max(-1.4, Math.min(1.4, rotX + dy * 0.005));
+    px = e.clientX; py = e.clientY;
+  });
+  canvas.addEventListener("pointerup", function (e) { dragging = false; if (!moved) pick(e); });
+
+  function mvp(aspect, t) {
+    var ay = reduced ? rotY : rotY + t * 0.02, ax = rotX;
+    var cy = Math.cos(ay), sy = Math.sin(ay), cx = Math.cos(ax), sx = Math.sin(ax);
+    var f = 1 / Math.tan(0.6), near = 0.1, far = 100, range = 1 / (near - far);
+    var P = [f / aspect, 0, 0, 0, 0, f, 0, 0, 0, 0, (far + near) * range, -1, 0, 0, 2 * far * near * range, 0];
+    var Ry = [cy, 0, -sy, 0, 0, 1, 0, 0, sy, 0, cy, 0, 0, 0, 0, 1];
+    var Rx = [1, 0, 0, 0, 0, cx, sx, 0, 0, -sx, cx, 0, 0, 0, 0, 1];
+    function mul(a, b) { var o = new Array(16); for (var c = 0; c < 4; c++) for (var r = 0; r < 4; r++) { var s = 0; for (var k = 0; k < 4; k++) s += a[k * 4 + r] * b[c * 4 + k]; o[c * 4 + r] = s; } return o; }
+    var V = Rx.slice(); V[14] = -3.2;
+    var m = mul(P, mul(V, Ry));
+    return { m: m, ay: ay, ax: ax };
+  }
+
+  function project(s, m, w, h) {
+    var x = m[0] * s.x + m[4] * s.y + m[8] * s.z + m[12];
+    var y = m[1] * s.x + m[5] * s.y + m[9] * s.z + m[13];
+    var ww = m[3] * s.x + m[7] * s.y + m[11] * s.z + m[15];
+    if (ww <= 0) return null;
+    return [(x / ww * 0.5 + 0.5) * w, (1 - (y / ww * 0.5 + 0.5)) * h];
+  }
+
+  function pick(e) {
+    var rect = canvas.getBoundingClientRect();
+    var x = e.clientX - rect.left, y = e.clientY - rect.top;
+    var cur = mvp(rect.width / Math.max(1, rect.height), reduced ? 0 : performance.now() / 1000);
+    var best = null, bestD = 1e9;
+    currentStars().forEach(function (s) {
+      var p = project(s, cur.m, rect.width, rect.height);
+      if (!p) return;
+      var d = (p[0] - x) * (p[0] - x) + (p[1] - y) * (p[1] - y);
+      if (d < bestD) { bestD = d; best = s; }
+    });
+    showInfo(bestD < 900 ? best : null);
+  }
+
+  function frame(now) {
+    var w = canvas.clientWidth, h = canvas.clientHeight, dpr = Math.min(2, window.devicePixelRatio || 1);
+    if (canvas.width !== Math.round(w * dpr) || canvas.height !== Math.round(h * dpr)) {
+      canvas.width = Math.round(w * dpr); canvas.height = Math.round(h * dpr);
+    }
+    gl.viewport(0, 0, canvas.width, canvas.height);
+    gl.clearColor(0.027, 0.016, 0.035, 1);
+    gl.enable(gl.BLEND); gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA);
+    gl.disable(gl.DEPTH_TEST);
+    var t = reduced ? 0 : now / 1000;
+    var cur = mvp(canvas.width / Math.max(1, canvas.height), t);
+    var visible = new Set(currentStars().map(function (s) { return s.id; }));
+
+    gl.useProgram(lineProg);
+    gl.uniformMatrix4fv(gl.getUniformLocation(lineProg, "uMvp"), false, cur.m);
+    gl.bindVertexArray(vaoLines);
+    // dibuja solo aristas con ambos extremos visibles recreando el subconjunto es costoso;
+    // se dibujan todas y el filtro principal (estrellas/picking) es por tipo.
+    gl.drawArrays(gl.LINES, 0, edgeCount * 2);
+
+    gl.useProgram(starProg);
+    gl.uniformMatrix4fv(gl.getUniformLocation(starProg, "uMvp"), false, cur.m);
+    gl.uniform1f(gl.getUniformLocation(starProg, "uTime"), reduced ? 0 : t);
+    gl.uniform1f(gl.getUniformLocation(starProg, "uPixelRatio"), dpr);
+    gl.bindVertexArray(vaoStars);
+    // dibujo por estrella para respetar filtros (36 estrellas: coste trivial)
+    data.stars.forEach(function (s, i) { if (visible.has(s.id)) gl.drawArrays(gl.POINTS, i, 1); });
+    starCount = visible.size;
+
+    if (!document.hidden) requestAnimationFrame(frame);
+    else setTimeout(function () { requestAnimationFrame(frame); }, 500);
+  }
+  document.addEventListener("visibilitychange", function () { if (!document.hidden) requestAnimationFrame(frame); });
+  requestAnimationFrame(frame);
+})();
+</script>
+</body>
+</html>

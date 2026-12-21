@@ -1,0 +1,37 @@
+star_id,label,kind,x,y,z,size,color,ref_table,ref_id
+chapter:genesis,Génesis,chapter,-0.135231,-0.184025,-0.052848,3.2,#ff073a,chapters,genesis
+chapter:invitacion,La Invitación,chapter,0.432101,0.495794,-0.311016,3.2,#ff073a,chapters,invitacion
+chapter:exceso,El Exceso,chapter,-0.40144,0.032093,-0.154117,3.2,#ff073a,chapters,exceso
+chapter:traicion,Traición,chapter,-0.002148,0.370506,-0.04063,3.2,#ff073a,chapters,traicion
+chapter:deuda,Deuda,chapter,0.336421,-0.471701,-0.247816,3.2,#ff073a,chapters,deuda
+chapter:redencion,Redención,chapter,0.472011,-0.049322,-0.267334,3.2,#ff073a,chapters,redencion
+appendix:biblia-musica,Biblia Música,appendix,-0.125822,-0.437292,-0.30724,2.4,#d4af37,chapters,biblia-musica
+appendix:cognicion,Cognición,appendix,-0.250703,-0.440653,0.026901,2.4,#d4af37,chapters,cognicion
+system:belentani,BELENTANI,system,0.0,0.0,0.0,4.5,#ff073a,systems,belentani
+system:judas,JUDAS,system,-0.4,-0.30000000000000004,0.0,3.8,#ff073a,systems,judas
+system:experience,EXPERIENCE,system,0.3999999999999999,-0.4,0.0,3.5,#d4af37,systems,experience
+system:neon,NEON,system,0.30000000000000004,0.30000000000000004,0.0,3.2,#ff073a,systems,neon
+system:judas-web,JUDAS 3D,system,-0.56,0.24,0.0,3.3,#8a0303,systems,judas-web
+system:immersive-portal,IMMERSIVE,system,0.56,0.10000000000000009,0.0,3.25,#d4af37,systems,immersive-portal
+world:era-judas,JUDAS ERA · CANON,world,0.433967,0.070204,-0.030917,2.0,#ff073a,worlds,era-judas
+world:local-unificado,UNIVERSO UNIFICADO,world,0.92477,-0.102861,0.078982,2.0,#d4af37,worlds,local-unificado
+world:judas-web,THE JUDAS EXPERIENCE,world,-0.120382,-0.563815,0.236016,2.0,#ff073a,worlds,judas-web
+world:judas-unificado,JUDAS · CÓSMICO,world,0.21961,0.094848,0.071405,2.0,#8a0303,worlds,judas-unificado
+world:portal-immersive,IMMERSIVE PORTAL,world,0.378145,0.096431,0.298328,2.0,#d4af37,worlds,portal-immersive
+world:judas-era-core,JUDAS ERA · CORE,world,0.70298,0.295791,0.132079,2.0,#ff073a,worlds,judas-era-core
+world:fullstack-20,VEINTE MUNDOS,world,-0.17515,-0.374351,0.225922,2.0,#4de8e0,worlds,fullstack-20
+world:judas-creative-os,JUDAS CREATIVE OS,world,0.118516,-0.089692,0.255678,2.0,#39ff8a,worlds,judas-creative-os
+world:neon,NEON VISUAL,world,-0.114248,0.192007,-0.216566,2.0,#ff073a,worlds,neon
+world:expanded,JUDAS EXPANDED,world,0.538759,-0.450804,-0.170362,2.0,#ff073a,worlds,expanded
+world:portfolio-3d,3D PORTFOLIO,world,-0.578946,-0.371867,-0.254214,2.0,#9a8a96,worlds,portfolio-3d
+world:belent-cad,BELENT-CAD,world,0.797032,0.27247,0.254497,2.0,#d4af37,worlds,belent-cad
+world:musica,MÚSICA,world,0.23734,0.423851,0.060467,2.0,#d4af37,worlds,musica
+world:antigravity,ANTIGRAVITY · ALIVE MACHINE,world,0.211376,0.116814,0.066255,2.0,#ff154c,worlds,antigravity
+world:ai-lab,AI LAB · HERRAMIENTAS,world,0.262088,-0.043685,0.085708,2.0,#f1c47e,worlds,ai-lab
+world:artista,ARTISTA,world,0.091305,-0.167388,0.282245,2.0,#f2e8ef,worlds,artista
+world:eu,BELENTANI.EU,world,0.633448,-0.321003,0.181355,2.0,#4de8e0,worlds,eu
+world:noiacore,NOIACORE,world,0.859774,0.166905,-0.245177,2.0,#39ff8a,worlds,noiacore
+track:mon-amour,Mon Amour,track,-0.139529,-0.463878,0.186329,1.8,#f2e8ef,recordings,mon-amour
+track:apaga-a-luz,Apaga a Luz,track,-0.36109,-0.108646,0.072794,1.8,#f2e8ef,recordings,apaga-a-luz
+track:heart-breaking,Heart Breaking,track,0.268164,-0.04613,0.254345,1.8,#f2e8ef,recordings,heart-breaking
+track:judas,Judas,track,0.168117,0.112493,0.251195,1.8,#f2e8ef,recordings,judas
