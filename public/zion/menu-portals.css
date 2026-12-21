@@ -1,0 +1,28 @@
+/* ZION interior worlds — no rectangular platform cards; genuine WebGL spheres. */
+#zionMainMenu[open]{z-index:31}
+#zionMainMenu nav,#platformPanel,#v4Config{isolation:isolate;background:#06030b;border:0;border-radius:0;box-shadow:none;backdrop-filter:none}
+#zionMainMenu nav,#platformPanel{position:fixed;inset:max(12px,env(safe-area-inset-top)) max(12px,env(safe-area-inset-right)) max(12px,env(safe-area-inset-bottom)) max(12px,env(safe-area-inset-left));width:auto;max-height:none;margin:0;padding:clamp(16px,4vw,48px);overflow:hidden;display:flex;flex-direction:column;justify-content:center;transform-origin:50% 50%}
+#zionMainMenu:not([open]) nav,#platformPanel[hidden],#v4Config[hidden]{display:none}
+#zionMainMenu nav{z-index:33}
+#platformPanel{z-index:30}
+.zion-portal-field{position:absolute;inset:0;display:block;width:100%;height:100%;z-index:-1;pointer-events:none;opacity:0}
+[data-portal-renderer="ready"]>.zion-portal-field{opacity:1}
+#zionMainMenu .zion-portal-title,#platformPanel h2{color:#fff;font-weight:400;font-size:clamp(25px,4vw,58px);letter-spacing:-.04em;margin:.3rem 0 1.15rem;line-height:1.04}
+#zionMainMenu .zion-portal-kicker,#platformPanel .kicker{color:#ff829f;font-size:10px;letter-spacing:.22em;text-transform:uppercase}
+#zionMainMenu .zion-menu-close,#platformPanel .close{position:absolute;right:clamp(10px,2.4vw,30px);top:clamp(10px,2.4vw,30px);width:44px;height:44px;border-radius:50%;border:1px solid #ff88a15c;background:#09030bc9;color:#fff;font-size:24px;z-index:2;display:grid;place-items:center}
+#zionMainMenu .zion-orbit-links,#platformLinks{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,160px),1fr));align-content:start;align-items:start;gap:12px clamp(8px,2vw,24px);min-height:0;overflow:auto;overscroll-behavior:contain;padding:7px;scrollbar-width:thin;scrollbar-color:#ff315b66 transparent}
+#zionMainMenu .zion-orbit-links a,#platformLinks .platform{position:relative;display:flex;flex-direction:column;justify-content:flex-start;align-items:center;text-align:center;gap:5px;min-height:114px;min-width:0;padding:82px 5px 7px;background:transparent;border:0;border-radius:0;box-shadow:none;overflow-wrap:anywhere;letter-spacing:.045em;font-size:clamp(12px,1.45vw,16px);color:#fff4f7;transition:color .2s,text-shadow .2s}
+#zionMainMenu .zion-orbit-links a::before,#platformLinks .platform::before{content:"";position:absolute;top:12px;left:50%;width:60px;height:60px;border-radius:50%;transform:translateX(-50%);background:radial-gradient(circle at 30% 25%,#fff 0%,#ff6888 15%,#400b24 50%,#10000a 84%);box-shadow:0 0 20px #ff315b66;pointer-events:none}
+#zionMainMenu .zion-orbit-links a[data-portal-rendered]::before,#platformLinks .platform[data-portal-rendered]::before{visibility:hidden}
+#platformLinks .platform .logo{position:absolute;top:25px;left:50%;transform:translateX(-50%);width:34px;height:34px;display:grid;place-items:center;background:transparent;border:0;border-radius:0;font-size:20px;text-shadow:0 1px 5px #000,0 0 12px #fff9}
+#platformLinks .platform .name{display:block;color:#fff;font-weight:600;font-size:clamp(12px,1.45vw,16px)}
+#platformLinks .platform small{font-size:10px;color:#c5b5c3;line-height:1.35}
+#platformLinks .platform .arrow{display:none}
+#zionMainMenu .zion-orbit-links a:hover,#platformLinks .platform:hover{color:#fff;text-shadow:0 0 15px #ff315b}
+#zionMainMenu .zion-orbit-links a:focus-visible,#platformLinks .platform:focus-visible{outline:2px solid #ffc8d4;outline-offset:1px}
+#v4Config{width:min(440px,calc(100vw - 24px));max-height:calc(100dvh - 100px);padding:20px;overflow:auto;overscroll-behavior:contain}
+#v4Config label{color:#e9d8e7;border-bottom:1px solid #ffffff15;padding:6px 0}
+#v4Config input{background:#07030baa;border:1px solid #b5a2cf65}
+@media(min-width:1050px){#zionMainMenu .zion-orbit-links,#platformLinks{grid-template-columns:repeat(5,minmax(0,1fr));max-width:1180px;width:100%;align-self:center}}
+@media(max-width:700px){#zionMainMenu nav,#platformPanel{inset:max(8px,env(safe-area-inset-top)) 8px max(8px,env(safe-area-inset-bottom));padding:20px 10px 12px;justify-content:flex-start}#zionMainMenu .zion-orbit-links,#platformLinks{grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}#zionMainMenu .zion-portal-title,#platformPanel h2{padding-right:44px;font-size:29px}#zionMainMenu .zion-orbit-links a,#platformLinks .platform{min-height:114px;padding-top:80px}}
+@media(prefers-reduced-motion:reduce){#zionMainMenu .zion-orbit-links a,#platformLinks .platform{transition:none}}
