@@ -42,3 +42,15 @@ test('el catálogo filtra por varias palabras sin tildes y recupera el foco', ()
   expect(document.activeElement).toBe(input);
   expect(screen.getAllByRole('article')).toHaveLength(8);
 });
+
+test('los filtros de tema se pueden activar y desactivar', () => {
+  render(<HomeClient />);
+  for (const name of ['Idiomas', 'IA', 'UX', 'Python', 'CV']) {
+    const topic = screen.getByRole('button', { name });
+    fireEvent.click(topic);
+    expect(topic.getAttribute('aria-pressed')).toBe('true');
+    expect(screen.getAllByRole('article').length).toBeLessThan(8);
+    fireEvent.click(topic);
+    expect(screen.getAllByRole('article')).toHaveLength(8);
+  }
+});

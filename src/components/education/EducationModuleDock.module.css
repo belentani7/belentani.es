@@ -146,3 +146,22 @@
 @media (max-width: 400px) {
   .search { grid-template-columns: minmax(0, 1fr); }
 }
+
+.topics { grid-column: 1 / -1; display: flex; flex-wrap: wrap; gap: .45rem; }
+.topics button {
+  min-height: 44px;
+  padding: .5rem .85rem;
+  color: #c1f3df;
+  border-radius: 2rem;
+  border-color: #83d6ba88;
+  background: #10211f;
+}
+.topics button:is(:hover, [aria-pressed=true]) { color: #071613; background: #83d6ba; }
+@media (min-width: 350px) and (max-width: 400px) {
+  .search { grid-template-columns: minmax(0, 1fr) auto; }
+}
+@media (max-width: 600px) {
+  .dock { margin-top: 1rem; padding: 1rem; }
+  .dockHeader { gap: .5rem; }
+  .search { margin: 1rem 0; }
+}

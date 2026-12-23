@@ -128,7 +128,9 @@ export default function EducationModuleDock() {
   const terms = normalize(query.trim()).split(/\s+/);
   const results = EDUCATION_MODULES.filter(({ name, purpose, modules }) => {
     const text = normalize([name, purpose, modules].join(' '));
-    return terms.every(term => text.includes(term));
+    return terms.every(term => ['ia', 'cv', 'ux'].includes(term)
+      ? text.split(/[^a-z0-9]+/).includes(term)
+      : text.includes(term));
   });
   return (
     <section className={`${styles.dock} webgl-menu-surface webgl-menu-open`} id="education-dock" aria-labelledby="education-dock-title">
@@ -138,17 +140,23 @@ export default function EducationModuleDock() {
           <h2 id="education-dock-title">¿Qué quieres aprender?</h2>
         </div>
         <p className={styles.intro}>
-          Busca por materia o por campus. Los campus externos se abren en otra pestaña.
+          Los campus externos se abren en otra pestaña.
         </p>
       </div>
       <div className={styles.search}>
         <label htmlFor="course-search">Buscar cursos y campus</label>
-        <input id="course-search" type="search" placeholder="Idiomas, CV, Python…" value={query}
+        <input id="course-search" type="search" placeholder="Ej. Python" value={query}
           onChange={event => setQuery(event.target.value)} />
         <button type="button" onClick={() => {
           setQuery('');
           document.getElementById('course-search')?.focus();
         }}>Limpiar</button>
+        <div className={styles.topics} role="group" aria-label="Filtrar por tema">
+          {['Idiomas', 'IA', 'UX', 'Python', 'CV'].map(topic => (
+            <button type="button" key={topic} aria-pressed={query === topic}
+              onClick={() => setQuery(query === topic ? '' : topic)}>{topic}</button>
+          ))}
+        </div>
         <span role="status">{results.length ? `${results.length} de ${EDUCATION_MODULES.length} campus` : 'Sin resultados. Prueba otra materia o limpia la búsqueda.'}</span>
       </div>
       <div className={styles.grid}>
