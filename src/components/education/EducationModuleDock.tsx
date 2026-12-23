@@ -51,7 +51,7 @@ export const EDUCATION_MODULES: readonly EducationModule[] = [
     scope: '3 cursos · 11 unidades · 3 cuestionarios',
     modules: 'MIARA · quizzes · progreso · exportación JSON',
     status: 'en desarrollo',
-    href: 'https://lingua-aberta.vercel.app/',
+    href: 'https://www.belentani.es/lingua-aberta/lectura/',
     external: true,
   },
   {
@@ -90,7 +90,7 @@ export const EDUCATION_MODULES: readonly EducationModule[] = [
     scope: '1 curso compartido · 17 conceptos de glosario',
     modules: 'Método · glosario · artefactos',
     status: 'en desarrollo',
-    href: '',
+    href: 'https://www.belentani.es/ux-academy/',
     external: true,
   },
   {

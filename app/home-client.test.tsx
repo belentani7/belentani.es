@@ -34,7 +34,7 @@ test('el catálogo filtra por varias palabras sin tildes y recupera el foco', ()
   render(<HomeClient />);
   const input = screen.getByRole('searchbox');
   fireEvent.change(input, { target: { value: 'lingua idiomas' } });
-  expect(screen.getByRole('link', { name: /abrir língua aberta/i }).getAttribute('href')).toBe('https://lingua-aberta.vercel.app/');
+  expect(screen.getByRole('link', { name: /abrir língua aberta/i }).getAttribute('href')).toBe('https://www.belentani.es/lingua-aberta/lectura/');
   expect(screen.getAllByRole('article')).toHaveLength(1);
   fireEvent.change(input, { target: { value: 'xyzxyz' } });
   expect(screen.getByText(/sin resultados/i)).toBeTruthy();
