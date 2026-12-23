@@ -35,7 +35,7 @@ async function run() {
     });
   }
   await waitForServer();
-  browser = await chromium.launch({ headless: true, args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader'] });
+  browser = await chromium.launch({ executablePath: process.env.CHROMIUM_PATH, headless: true, args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader'] });
   for (const scenario of scenarios) {
     const page = await browser.newPage({ viewport: { width: scenario.width, height: scenario.height }, deviceScaleFactor: 1, reducedMotion: 'reduce', hasTouch: scenario.width < 600 });
     const errors = [], failedLocal = [], checks = [];
@@ -174,7 +174,14 @@ async function run() {
     const rootMenu = zionPage.locator('#zionMainMenu');
     await rootMenu.locator('summary').click();
     await rootMenu.locator('nav').waitFor({ state: 'visible' });
-    assert.equal(await rootMenu.locator('.zion-orbit-links a').count(), 10);
+    const destinations = await rootMenu.locator('.zion-orbit-links a').evaluateAll(
+      links => links.map(link => link.getAttribute('href')).sort()
+    );
+    assert.deepEqual(destinations, [
+      '/artista', '/musica', '/discografia', '/judas', '/omega-living.html', '/galaxia',
+      '/galeria', '/zion/studio.html', '/zion/lab.html', '/prensa',
+      '/ecosistema#proyectos', '/school#education-dock',
+    ].sort());
     if (supportsPortalGL) await rootMenu.locator('nav[data-portal-renderer="ready"]').waitFor({ timeout: 15000 });
     await zionPage.screenshot({path:path.join(output,'zion-webgl-main-menu.png')});
     await rootMenu.getByRole('button', { name: 'Cerrar menú de Belentani' }).click();
