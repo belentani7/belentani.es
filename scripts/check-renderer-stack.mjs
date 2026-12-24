@@ -16,11 +16,35 @@ function exactVersion(value, label, errors) {
  * Fast, dependency-free compatibility gate for the App Router WebGL stack.
  * Tests import this function and pass deliberate mismatches to prevent regressions.
  */
-export function validateRendererStack(manifest) {
+// Deliberately limited to the two scalar overrides owned by this project.
+// Do not silently accept YAML aliases, flow maps or ambiguous duplicate keys.
+export function readTailwindOverrides(text) {
+  const keys = ['@tailwindcss/oxide', '@tailwindcss/node'];
+  const lines = text.split(/\r?\n/);
+  const starts = lines.flatMap((line, index) => /^overrides\s*:/.test(line) ? [index] : []);
+  if (starts.length !== 1 || !/^overrides:\s*(?:#.*)?$/.test(lines[starts[0]])) {
+    throw new Error('Expected exactly one top-level block-style overrides mapping');
+  }
+  const found = {};
+  for (const line of lines.slice(starts[0] + 1)) {
+    if (!line.trim() || /^\s*#/.test(line)) continue;
+    if (/^\S/.test(line)) break;
+    const match = line.match(/^\s+(?:'([^']+)'|"([^"]+)"|([^:\s]+)):\s*(?:'(\d+\.\d+\.\d+)'|"(\d+\.\d+\.\d+)"|(\d+\.\d+\.\d+))\s*(?:#.*)?$/);
+    const key = match && (match[1] || match[2] || match[3]);
+    if (key && keys.includes(key)) {
+      if (Object.hasOwn(found, key)) throw new Error('Duplicate Tailwind override: ' + key);
+      found[key] = match[4] || match[5] || match[6];
+    } else if (keys.some(key => line.includes(key))) {
+      throw new Error('Unsupported or non-exact Tailwind override: ' + line.trim());
+    }
+  }
+  return found;
+}
+
+export function validateRendererStack(manifest, overrides = {}) {
   const errors = [];
   const deps = manifest?.dependencies ?? {};
   const dev = manifest?.devDependencies ?? {};
-  const overrides = manifest?.pnpm?.overrides ?? {};
 
   const react = exactVersion(deps.react, 'react', errors);
   const reactDom = exactVersion(deps['react-dom'], 'react-dom', errors);
@@ -64,7 +88,12 @@ export function validateRendererStack(manifest) {
 
 if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
   const manifest = JSON.parse(readFileSync(packagePath, 'utf8'));
-  const errors = validateRendererStack(manifest);
+  const workspace = readTailwindOverrides(readFileSync(new URL('../pnpm-workspace.yaml', import.meta.url), 'utf8'));
+  const locked = readTailwindOverrides(readFileSync(new URL('../pnpm-lock.yaml', import.meta.url), 'utf8'));
+  const errors = validateRendererStack(manifest, workspace);
+  for (const key of ['@tailwindcss/oxide', '@tailwindcss/node']) {
+    if (workspace[key] !== locked[key]) errors.push('Tailwind override differs from pnpm-lock.yaml: ' + key);
+  }
   if (errors.length) {
     console.error('[Renderer compatibility] FAIL:\n- ' + errors.join('\n- '));
     process.exitCode = 1;
