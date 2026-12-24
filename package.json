@@ -93,7 +93,7 @@
     }
   },
   "homepage": "https://belentani.es",
-  "license": "MIT",
+  "license": "SEE LICENSE IN LICENSE",
   "description": "BELENTANI — Universo Artístico, Galáxia WebGL & Consultoria NOIACORE (`belentani.es`)",
   "packageManager": "pnpm@10.17.1"
 }

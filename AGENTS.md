@@ -9,6 +9,13 @@
 - No iniciar nuevos despliegues Vercel. Desplegar solo en el destino de producción existente y autorizado tras pruebas; no declarar producción verificada sin comprobar URL y SHA.
 - Python es una herramienta de auditoría, automatización y backend cuando el producto lo requiera; no reemplazar el frontend WebGL funcional por una plantilla.
 
+
+## Auditoría forense y cierre canónico
+- Antes de editar, define finalidad, requisitos, arquitectura y criterios de aceptación; justifica cada archivo por función, dependencias, procedencia, licencia, uso y componente. Registra evidencias por SHA en el banco canónico existente; no confundir inventario con auditoría funcional.
+- Examina todas las refs e historias accesibles, PR, tags, acciones, enlaces, dominios y despliegues; compara árboles por ruta y blob SHA, también cuando no exista ancestro común. No fusiones historias inconexas ni elimines ramas sin evaluación y recuperación demostradas.
+- Contrasta soluciones con repositorios de referencia pertinentes, sus licencias y pruebas. Conserva la identidad del producto y el código propio; no introduzcas plantillas o dependencias sin justificación.
+- Verifica rutas, recursos, UI, accesibilidad, rendimiento, seguridad y funcionalidad real. Exige evidencia de pruebas antes/después, commit trazable, CI del SHA y smoke en producción autorizada. Marca los controles no ejecutados o bloqueados explícitamente.
+
 ## Alcance y verificación
 - Lee README.md y los scripts de package.json antes de modificar código. Respeta las instrucciones más específicas que existan en subdirectorios.
 - Limita cada cambio al producto o ruta solicitada; conserva canon narrativo, identidad visual y medios originales.
@@ -143,7 +150,7 @@ uv run server.py --transport streamable-http  # HTTP transport
 
 ## Licencia
 
-MIT (código del ecosistema © Pedro Marcos Santos Belentani).
+Consultar LICENSE: derechos reservados sobre el material original, sin alterar licencias de terceros ni derechos válidamente concedidos anteriormente.
 
 ## Idioma de documentación
 
