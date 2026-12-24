@@ -42,7 +42,7 @@
     "d3-force": "3.0.0",
     "gsap": "3.15.0",
     "lucide-react": "^1.67.0",
-    "next": "15.5.28",
+    "next": "15.5.29",
     "openrouter-client": "1.9.0",
     "postcss": "8.5.31",
     "react": "19.3.1",
