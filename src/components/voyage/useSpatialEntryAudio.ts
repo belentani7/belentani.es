@@ -1,6 +1,7 @@
 'use client';
 
 import { useEffect, useRef } from 'react';
+import { ENTRY_SECONDS } from './entryTimeline';
 
 type Phase = 'loading' | 'flight' | 'done';
 
@@ -25,7 +26,7 @@ export function useSpatialEntryAudio(phase: Phase) {
         const ctx = context.current ?? (context.current = new AudioContext());
         const play = () => {
           if (context.current !== ctx || phaseRef.current !== 'flight' || started.current || ctx.state !== 'running') return;
-          const duration = Math.max(0, 7.8 - (performance.now() - flightStart.current) / 1000);
+          const duration = Math.max(0, ENTRY_SECONDS - 0.2 - (performance.now() - flightStart.current) / 1000);
           if (duration < 0.5) return;
           started.current = true;
           const now = ctx.currentTime;
@@ -33,12 +34,25 @@ export function useSpatialEntryAudio(phase: Phase) {
           master.gain.setValueAtTime(0.0001, now);
           master.gain.exponentialRampToValueAtTime(0.065, now + 0.35);
           master.gain.exponentialRampToValueAtTime(0.0001, now + duration);
-          master.connect(ctx.destination);
-          [55, 82.4, 164.8].forEach((frequency, index) => {
+          const compressor=ctx.createDynamicsCompressor();
+          compressor.threshold.value=-16;compressor.ratio.value=3;
+          master.connect(compressor).connect(ctx.destination);
+          // A diffuse, filtered original noise bed, kept centered beneath moving details.
+          const noise=ctx.createBuffer(1,Math.ceil(ctx.sampleRate*2),ctx.sampleRate);
+          const data=noise.getChannelData(0);let seed=1977,previous=0;
+          for(let i=0;i<data.length;i++){seed=(Math.imul(seed,1664525)+1013904223)>>>0;previous=.92*previous+.08*(seed/2147483648-1);data[i]=previous;}
+          const wind=ctx.createBufferSource();wind.buffer=noise;wind.loop=true;
+          const filter=ctx.createBiquadFilter();filter.type='lowpass';filter.frequency.setValueAtTime(190,now);
+          filter.frequency.exponentialRampToValueAtTime(1100,now+duration*.48);
+          filter.frequency.exponentialRampToValueAtTime(140,now+duration);
+          const windGain=ctx.createGain();windGain.gain.value=.35;
+          wind.connect(filter).connect(windGain).connect(master);wind.start(now);wind.stop(now+duration);
+          [55, 82.4, 110, 164.8].forEach((frequency, index) => {
             const voice = ctx.createOscillator();
             const gain = ctx.createGain();
             voice.type = 'sine';
-            voice.frequency.value = frequency;
+            voice.frequency.setValueAtTime(frequency * (index ? .985 : 1), now);
+            if(index) voice.frequency.exponentialRampToValueAtTime(frequency * 1.015, now + duration * .5);
             gain.gain.value = index === 0 ? 0.45 : 0.22;
             voice.connect(gain);
             if (index === 0) gain.connect(master);
@@ -49,7 +63,7 @@ export function useSpatialEntryAudio(phase: Phase) {
               panner.refDistance = 1;
               const x = new Float32Array(64), z = new Float32Array(64), y = new Float32Array(64);
               for (let i = 0; i < x.length; i++) {
-                const angle = i / (x.length - 1) * Math.PI * 3 + index * Math.PI;
+                const angle = i / (x.length - 1) * Math.PI * (index === 1 ? 2 : 3) + index * Math.PI;
                 x[i] = Math.sin(angle) * 1.4;
                 z[i] = Math.cos(angle) * 1.4;
                 y[i] = 0.35 * Math.sin(angle * 0.5);

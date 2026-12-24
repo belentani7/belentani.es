@@ -4,6 +4,8 @@ import { Canvas, useFrame, useThree, type ThreeEvent } from '@react-three/fiber'
 import { Html, Line, OrbitControls, Stars } from '@react-three/drei';
 import { useEffect, useMemo, useRef, useState, type ComponentRef, type RefObject } from 'react';
 import * as THREE from 'three';
+import { EntryAtmosphere } from './EntryAtmosphere';
+import { ENTRY_SECONDS, entryEnvelope } from './entryTimeline';
 import { useReducedMotion } from '@/hooks/useReducedMotion';
 import type { VoyagePlace } from '@/lib/voyage-places';
 import {
@@ -107,6 +109,7 @@ export function VoyageMap({
   onEntryComplete?: () => void;
 }) {
   const reduced = useReducedMotion();
+  const entryProgress = useRef(0);
   const containerRef = useRef<HTMLDivElement>(null);
   const cenaVisivel = usePausaCenaInvisivel(containerRef);
   const [orcamento, setOrcamento] = useState<OrcamentoWebGlUhd620>(() => detectarPerfilGpuIntegrada());
@@ -128,7 +131,7 @@ export function VoyageMap({
     }
   }, []);
 
-  const modoLoop = !cenaVisivel ? 'never' : reduced ? 'demand' : 'always';
+  const modoLoop = !cenaVisivel ? 'never' : reduced && !cinematicEntry ? 'demand' : 'always';
   const limiteDpr = interactive ? orcamento.dprMaximo : Math.min(orcamento.dprMaximo, 1.15);
   const contagemPoeira = reduced
     ? Math.min(4500, orcamento.particulasGalaxia)
@@ -180,7 +183,7 @@ export function VoyageMap({
         <pointLight position={[-11, 6, -10]} color="#d4af37" intensity={20} distance={48} />
         <pointLight position={[18, -5, 16]} color="#4de8e0" intensity={10} distance={58} />
         <GalaxyDust count={contagemPoeira} reduced={reduced} />
-        <GalaxyRoutes places={places} currentId={currentId} />
+        {!cinematicEntry && <GalaxyRoutes places={places} currentId={currentId} />}
         {places.map((place, index) => (
           <PlanetNode
             key={place.id}
@@ -202,7 +205,7 @@ export function VoyageMap({
           reduced={reduced}
           permitirTransmissaoFbo={orcamento.permitirTransmissaoFbo}
         />
-        {cinematicEntry && <EntryFlight reduced={reduced} onReady={onEntryReady} onComplete={onEntryComplete} />}
+        {cinematicEntry && <><EntryFlight progressRef={entryProgress} reduced={reduced} onReady={onEntryReady} onComplete={onEntryComplete} /><EntryAtmosphere progress={entryProgress} lightweight={orcamento.gpuIntegrada} /></>}
         {interactive && <CameraFlight places={places} focusId={focusId} resetToken={resetToken} reduced={reduced} />}
       </Canvas>
     </div>
@@ -498,39 +501,52 @@ function VoyageShip({
 }
 
 /** Start only after the renderer has completed a real frame, then fly through the atlas. */
-function EntryFlight({ reduced, onReady, onComplete }: {
+function EntryFlight({ reduced, onReady, onComplete, progressRef }: {
   reduced: boolean; onReady?: () => void; onComplete?: () => void;
+  progressRef: { current: number };
 }) {
   const frames = useRef(0);
   const elapsed = useRef(0);
   const finished = useRef(false);
   const path = useMemo(() => new THREE.CatmullRomCurve3([
     new THREE.Vector3(0, 8, 118),
-    new THREE.Vector3(-26, 4, 38),
-    new THREE.Vector3(-12, 4, 8),
-    new THREE.Vector3(9, 3, -13),
-    new THREE.Vector3(36, 12, 12),
+    new THREE.Vector3(-15, 7, 75),
+    new THREE.Vector3(-32, 6, 32),
+    new THREE.Vector3(-16, 5, 6),
+    new THREE.Vector3(4, 3.8, -9),
+    new THREE.Vector3(24, 8, -18),
+    new THREE.Vector3(42, 16, 12),
     new THREE.Vector3(0, 31, 48),
-  ]), []);
+  ], false, 'centripetal'), []);
   const target = useMemo(() => new THREE.Vector3(), []);
+  const ahead = useMemo(() => new THREE.Vector3(), []);
   useFrame(({ camera }, delta) => {
     if (finished.current) return;
-    if (++frames.current < 2) {
+    if (++frames.current < 3) {
       camera.position.copy(path.getPoint(0));
-      camera.lookAt(target);
+      camera.lookAt(0,0,0);
       return;
     }
-    if (frames.current === 2) onReady?.();
-    elapsed.current = reduced ? 8 : Math.min(8, elapsed.current + Math.min(delta, 0.1));
-    const progress = elapsed.current / 8;
+    if (frames.current === 3) onReady?.();
+    elapsed.current = reduced ? ENTRY_SECONDS : Math.min(ENTRY_SECONDS, elapsed.current + Math.min(delta, 0.12));
+    const progress = elapsed.current / ENTRY_SECONDS;
+    progressRef.current = progress;
+    const env = entryEnvelope(progress);
     const ease = THREE.MathUtils.smoothstep(progress, 0, 1);
-    camera.position.copy(path.getPointAt(ease));
+    path.getPointAt(ease, camera.position);
+    path.getPointAt(Math.min(1,ease+.075),ahead);
+    target.copy(ahead).lerp(new THREE.Vector3(0,0,0),.55+.45*env.settle);
     camera.lookAt(target);
+    camera.rotateZ(Math.sin(progress*Math.PI*2)*.08*env.warp);
+    if (camera instanceof THREE.PerspectiveCamera) {
+      camera.fov=48+env.warp*13;
+      camera.updateProjectionMatrix();
+    }
     if (progress === 1) {
       finished.current = true;
       onComplete?.();
     }
-  });
+  }, -1);
   return null;
 }
 

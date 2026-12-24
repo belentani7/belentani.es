@@ -109,3 +109,8 @@
 .entrySkip{position:fixed;z-index:10002;top:1rem;left:1rem;opacity:0;pointer-events:none;background:#000;color:white;padding:.7rem;border:1px solid #fff}
 .entrySkip:focus-visible{opacity:1;pointer-events:auto}
 @media(prefers-reduced-motion:reduce){.entrySignal::after{animation:none}}
+
+/* Subtle optical vignette, not a menu or an extra rendering pass. */
+.voyage[data-entry] > .cinematicVeil{visibility:visible;position:fixed;inset:0;z-index:10001;pointer-events:none;background:radial-gradient(ellipse at center,transparent 42%,#0002 70%,#0009 100%);animation:cinematicArrival 1.4s ease-out both}
+@keyframes cinematicArrival{from{background-color:#000}to{background-color:transparent}}
+.entrySignal::after{width:5px;height:5px;box-shadow:0 0 8px 2px #ff073a,0 0 30px 6px #850018}

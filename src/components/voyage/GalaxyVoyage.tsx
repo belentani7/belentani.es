@@ -64,9 +64,9 @@ export default function GalaxyVoyage({ embedded = false, cinematicEntry = false 
     else fail();
   }, [cinematicEntry, fail, finish]);
   useEffect(() => {
-    if (entry !== 'loading') return;
+    if (entry === 'done') return;
     // Failure escape hatch, never a timer-based start.
-    const timer = window.setTimeout(fail, 30000);
+    const timer = window.setTimeout(fail, entry === 'loading' ? 30000 : 45000);
     return () => window.clearTimeout(timer);
   }, [entry, fail]);
   useEffect(() => {
@@ -129,6 +129,7 @@ export default function GalaxyVoyage({ embedded = false, cinematicEntry = false 
         if (entry === 'loading') setWebgl(false);
         finish();
       }}>Saltar introducción</button>}
+      {entry === 'flight' && <div className={styles.cinematicVeil} aria-hidden="true" />}
       {!entering && <ShipTrailCanvas />}
       <div className={styles.vignette} aria-hidden="true" />
       <header className={styles.header}>
