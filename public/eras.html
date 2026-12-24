@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="es">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Las tres eras · BELENTANI</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#0b0a0d;color:#fff9ed;font:16px/1.5 system-ui}
+a{color:inherit;text-underline-offset:5px}
+a:focus-visible,summary:focus-visible{outline:3px solid white;outline-offset:5px}
+header,nav,footer{display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap}
+header{padding:22px 5vw;border-bottom:1px solid #ffffff38}
+header a,nav a{text-decoration:none;letter-spacing:.13em;font-size:13px;padding:8px 0}
+header>a{font-weight:800;font-size:18px}
+nav a:hover,body:not(:has(:target)) [href="#judas"],body:has(#judas:target) [href="#judas"],body:has(#omega:target) [href="#omega"],body:has(#zion:target) [href="#zion"]{border-bottom:2px solid}
+article{display:none;min-height:84svh;grid-template-columns:48% 52%;--ink:#ff928f}
+article:target,main:not(:has(:target)) #judas{display:grid}
+#omega{--ink:#92daff}#zion{--ink:#f6cb83}
+img{width:100%;height:100%;min-height:0;object-fit:cover;position:absolute;inset:0}
+figure{margin:0;position:relative}
+section{padding:6vh 5vw;align-self:center}
+small,summary{color:var(--ink);font:13px/1.6 monospace;letter-spacing:.12em}
+h1{font:normal clamp(64px,9vw,162px)/.94 Georgia;letter-spacing:-.065em;margin:28px 0 16px}
+h2{font:italic 28px Georgia;margin:0 0 28px}
+p{max-width:48ch;color:#e1dad4;line-height:1.75}
+details{border-block:1px solid #ffffff35;margin:25px 0}
+summary{cursor:pointer;padding:16px 0}
+footer a:first-child{color:#100e11;background:var(--ink);padding:14px 20px;text-decoration:none;font-weight:650}
+footer a:hover{filter:brightness(1.25)}
+@media(max-width:760px){article{grid-template-columns:1fr}figure{height:36svh}img{object-position:center 37%}section{padding:30px 6vw 50px}nav{width:100%}nav a{font-size:11px}header{padding-block:12px}}
+</style>
+<header><a href="/">BELENTANI</a><nav aria-label="Las tres eras"><a href="#judas">I · JUDAS</a><a href="#omega">II · OMEGA</a><a href="#zion">III · ZION</a></nav></header>
+<main>
+<article id="judas" tabindex="-1" style="scroll-margin-top:160px">
+<figure><img src="zion/lore/portrait-red.jpg" alt="Retrato en rojo del archivo Judas"></figure>
+<section><small>I / III · THE JUDAS EXPERIENCE</small>
+<h1>JUDAS</h1><h2>El espejo y la llave</h2>
+<p>En la arena hay un espejo. En el sexto piso, una luz encendida. Entre los dos lugares, Pedro encuentra la voz con la que un día contará el beso.</p>
+<details><summary>LEER · LA DEUDA</summary>
+<p>Después de la fiesta queda un gesto pequeño. Pedro seca el pelo de Judas sobre su pecho. Cuando intenta recordar la música de aquella noche, solo escucha la oración que hizo para que se quedara.</p>
+<p>La llave sigue en su mano. ¿Qué puerta abriría si pudiera volver?</p></details>
+<footer><a href="/judas">Leer los seis capítulos ↗</a><a href="#omega">II · OMEGA →</a></footer></section></article>
+<article id="omega" tabindex="-1" style="scroll-margin-top:160px">
+<figure><img src="zion/lore/memory-orb.jpg" alt="Orbe de memoria del archivo visual de BELENTANI"></figure>
+<section><small>II / III · LIVING UNIVERSE</small>
+<h1>OMEGA</h1><h2>La memoria en órbita</h2>
+<p>Vista desde lejos, la ventana del sexto piso tiene el tamaño de una estrella. Alrededor de ese punto de luz gira la primera galaxia de BELENTANI.</p>
+<details><summary>LEER · CUATRO ÓRBITAS</summary>
+<p>Génesis deja un reflejo en el centro. Traición desvía la trayectoria. La Deuda atrae los fragmentos que se alejaban. En Redención, por primera vez, hay espacio entre ellos para pasar.</p>
+<p>Al entrar en la galaxia, elige una luz. Intenta reconocerla después del giro.</p></details>
+<footer><a href="/omega-living.html">Explorar la galaxia ↗</a><a href="#zion">III · ZION →</a></footer></section></article>
+<article id="zion" tabindex="-1" style="scroll-margin-top:160px">
+<figure><img src="zion/lore/desert-return.jpg" alt="Paisaje del desierto en el regreso de ZION"></figure>
+<section><small>III / III · SÃO PAULO — BARCELONA</small>
+<h1>ZION</h1><h2>El regreso</h2>
+<p>La nave desciende sobre la arena del primer espejo. Esta vez Pedro reconoce el lugar por el sonido. Una voz grabada en otra ciudad llega antes que él.</p>
+<details><summary>LEER · LA ESCUCHA</summary>
+<p>São Paulo queda en la cadencia de una frase. Barcelona, en el silencio que deja al terminarla. Al superponer las dos tomas, se oye cómo el cantante respira en momentos distintos.</p>
+<p>En el <a href="/zion/studio.html">estudio de ZION</a>, el viaje vuelve a empezar por el oído.</p></details>
+<footer><a href="/zion/hypergl.html">Iniciar el vuelo ↗</a><a href="#judas">Volver a JUDAS ↺</a></footer></section></article>
+</main>
+</html>

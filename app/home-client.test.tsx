@@ -54,3 +54,8 @@ test('los filtros de tema se pueden activar y desactivar', () => {
     expect(screen.getAllByRole('article')).toHaveLength(8);
   }
 });
+
+test('la trilogía se puede recorrer desde el menú artístico', () => {
+  render(<HomeClient />);
+  expect(screen.getByRole('link', { name: /recorrer las tres eras/i }).getAttribute('href')).toBe('/eras.html');
+});
