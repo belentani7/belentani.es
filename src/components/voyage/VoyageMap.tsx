@@ -204,6 +204,7 @@ export function VoyageMap({
           currentId={currentId}
           reduced={reduced}
           permitirTransmissaoFbo={orcamento.permitirTransmissaoFbo}
+          cinematicProgress={cinematicEntry ? entryProgress : undefined}
         />
         {cinematicEntry && <><EntryFlight progressRef={entryProgress} reduced={reduced} onReady={onEntryReady} onComplete={onEntryComplete} /><EntryAtmosphere progress={entryProgress} lightweight={orcamento.gpuIntegrada} /></>}
         {interactive && <CameraFlight places={places} focusId={focusId} resetToken={resetToken} reduced={reduced} />}
@@ -437,12 +438,13 @@ function GalaxyRoutes({ places, currentId }: { places: VoyagePlace[]; currentId:
 }
 
 function VoyageShip({
-  places, currentId, reduced, permitirTransmissaoFbo,
+  places, currentId, reduced, permitirTransmissaoFbo, cinematicProgress,
 }: {
   places: VoyagePlace[];
   currentId: string;
   reduced: boolean;
   permitirTransmissaoFbo: boolean;
+  cinematicProgress?: { current: number };
 }) {
   const group = useRef<THREE.Group>(null);
   const engine = useRef<THREE.Mesh>(null);
@@ -451,11 +453,30 @@ function VoyageShip({
     [index, places.length]);
   const alvoOlhar = useMemo(() => destination.clone().add(new THREE.Vector3(0.3, 0.1, -2)), [destination]);
 
+  const chaseOffset = useMemo(() => new THREE.Vector3(), []);
+  const chaseRotation = useMemo(() => new THREE.Quaternion(), []);
+  const forwardRotation = useMemo(() => new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0, 1, 0), Math.PI), []);
   useFrame((state, delta) => {
     if (!group.current) return;
-    if (reduced) group.current.position.copy(destination);
-    else group.current.position.lerp(destination, 1 - Math.exp(-Math.min(delta, 0.05) * 1.6));
-    group.current.lookAt(alvoOlhar);
+    if (cinematicProgress) {
+      const p = cinematicProgress.current;
+      const env = entryEnvelope(p);
+      const reveal = THREE.MathUtils.smoothstep(p, 0.16, 0.27);
+      group.current.visible = p >= 0.16;
+      chaseOffset.set(Math.sin(p * 18) * 0.22 * env.warp, -1.05 - env.warp * 0.3, -6.5 + env.warp * 1.25);
+      chaseOffset.applyQuaternion(state.camera.quaternion).add(state.camera.position);
+      group.current.position.copy(chaseOffset).lerp(destination, env.settle);
+      group.current.lookAt(alvoOlhar);
+      chaseRotation.copy(state.camera.quaternion).multiply(forwardRotation);
+      group.current.quaternion.slerp(chaseRotation, 1 - env.settle);
+      group.current.scale.setScalar(0.62 * Math.max(0.01, reveal));
+    } else {
+      group.current.visible = true;
+      group.current.scale.setScalar(0.62);
+      if (reduced) group.current.position.copy(destination);
+      else group.current.position.lerp(destination, 1 - Math.exp(-Math.min(delta, 0.05) * 1.6));
+      group.current.lookAt(alvoOlhar);
+    }
     if (engine.current && !reduced) {
       const pulse = 1 + Math.sin(state.clock.elapsedTime * 11) * 0.18;
       engine.current.scale.setScalar(pulse);
@@ -521,12 +542,12 @@ function EntryFlight({ reduced, onReady, onComplete, progressRef }: {
   }, [gl, scene, camera]);
   const path = useMemo(() => new THREE.CatmullRomCurve3([
     new THREE.Vector3(0, 8, 118),
-    new THREE.Vector3(-15, 7, 75),
-    new THREE.Vector3(-32, 6, 32),
-    new THREE.Vector3(-16, 5, 6),
-    new THREE.Vector3(4, 3.8, -9),
-    new THREE.Vector3(24, 8, -18),
-    new THREE.Vector3(42, 16, 12),
+    new THREE.Vector3(0, 7, 92),
+    new THREE.Vector3(-9, 5, 43),
+    new THREE.Vector3(-18, 3.4, 10),
+    new THREE.Vector3(-4, 4.2, -8),
+    new THREE.Vector3(19, 5.5, -24),
+    new THREE.Vector3(38, 15, 7),
     new THREE.Vector3(0, 31, 48),
   ], false, 'centripetal'), []);
   const target = useMemo(() => new THREE.Vector3(), []);
@@ -544,14 +565,17 @@ function EntryFlight({ reduced, onReady, onComplete, progressRef }: {
     const progress = elapsed.current / ENTRY_SECONDS;
     progressRef.current = progress;
     const env = entryEnvelope(progress);
-    const ease = THREE.MathUtils.smoothstep(progress, 0, 1);
-    path.getPointAt(ease, camera.position);
-    path.getPointAt(Math.min(1,ease+.075),ahead);
-    target.copy(ahead).lerp(origin,.55+.45*env.settle);
+    // Hold on the singularity, then accelerate into the galaxy and brake into the atlas.
+    const ease = 0.05 * THREE.MathUtils.smoothstep(progress, 0.05, 0.22)
+      + 0.79 * THREE.MathUtils.smoothstep(progress, 0.20, 0.76)
+      + 0.16 * THREE.MathUtils.smoothstep(progress, 0.76, 1);
+    path.getPointAt(Math.min(1, ease), camera.position);
+    path.getPointAt(Math.min(1, ease + 0.045 + env.warp * 0.06), ahead);
+    target.copy(ahead).lerp(origin, 0.23 + 0.77 * Math.max(env.settle, 1 - THREE.MathUtils.smoothstep(progress, 0.12, 0.29)));
     camera.lookAt(target);
-    camera.rotateZ(Math.sin(progress*Math.PI*2)*.08*env.warp);
+    camera.rotateZ(Math.sin(progress * Math.PI * 3) * 0.13 * env.warp);
     if (camera instanceof THREE.PerspectiveCamera) {
-      camera.fov=48+env.warp*13;
+      camera.fov = 48 - 19 * THREE.MathUtils.smoothstep(progress, 0.03, 0.16) * (1 - THREE.MathUtils.smoothstep(progress, 0.16, 0.30)) + env.warp * 29;
       camera.updateProjectionMatrix();
     }
     if (progress === 1) {
