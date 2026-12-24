@@ -110,6 +110,15 @@ export function VoyageMap({
 }) {
   const reduced = useReducedMotion();
   const entryProgress = useRef(0);
+  // FLY (higher) — temporary home-only visual, automatically expires at midnight CET.
+  const [flyFeather, setFlyFeather] = useState(false);
+  useEffect(() => {
+    const end = Date.parse('2026-12-31T23:00:00Z');
+    if (window.location.pathname !== '/' || Date.now() >= end) return;
+    setFlyFeather(true);
+    const timer = window.setTimeout(() => setFlyFeather(false), end - Date.now());
+    return () => window.clearTimeout(timer);
+  }, []);
   const containerRef = useRef<HTMLDivElement>(null);
   const cenaVisivel = usePausaCenaInvisivel(containerRef);
   const [orcamento, setOrcamento] = useState<OrcamentoWebGlUhd620>(() => detectarPerfilGpuIntegrada());
@@ -207,9 +216,119 @@ export function VoyageMap({
           cinematicProgress={cinematicEntry ? entryProgress : undefined}
         />
         {cinematicEntry && <><EntryFlight progressRef={entryProgress} reduced={reduced} onReady={onEntryReady} onComplete={onEntryComplete} /><EntryAtmosphere progress={entryProgress} lightweight={orcamento.gpuIntegrada} /></>}
+        {flyFeather && <FlyWhiteFeather lightweight={orcamento.gpuIntegrada} reduced={reduced} progress={cinematicEntry ? entryProgress : undefined} />}
         {interactive && <CameraFlight places={places} focusId={focusId} resetToken={resetToken} reduced={reduced} />}
       </Canvas>
     </div>
+  );
+}
+
+/** FLY (higher): sculpted rachis and individual curved, tapered barb ribbons.
+ * One indexed mesh for all barbs, one for the quill; no textures or external assets.
+ */
+function FlyWhiteFeather({ lightweight, reduced, progress }: {
+  lightweight: boolean; reduced: boolean; progress?: { current: number };
+}) {
+  const group = useRef<THREE.Group>(null);
+  const sculpture = useRef<THREE.Group>(null);
+  const offset = useMemo(() => new THREE.Vector3(), []);
+  const geometry = useMemo(() => {
+    const positions: number[] = [], colors: number[] = [], indices: number[] = [];
+    const count = lightweight ? 150 : 260;
+    const steps = lightweight ? 6 : 9;
+    const spineX = (t: number) => .14 * Math.sin(t * Math.PI) - .055 * t * t;
+    const spineZ = (t: number) => .11 * Math.sin(t * Math.PI * .83);
+    for (const side of [-1, 1]) {
+      for (let i = 0; i < count; i++) {
+        const t = .075 + .90 * i / (count - 1);
+        const width = Math.pow(Math.sin(Math.PI * t), .77) * (side === 1 ? .57 : .43);
+        const variation = 1 + .024 * Math.sin(i * 2.39996) + .014 * Math.cos(i * .83);
+        const split = 1 - .12 * Math.pow(Math.max(0, Math.sin(i * .127 + side)), 22);
+        const base = positions.length / 3;
+        for (let j = 0; j <= steps; j++) {
+          const u = j / steps;
+          const x = spineX(t) + side * width * variation * split * Math.pow(u, 1.08);
+          const y = -1.32 + t * 2.65 + (.24 + width * .72) * u * (1 - .25 * t);
+          const z = spineZ(t) + .19 * Math.sin(Math.PI * u) * width + side * .06 * u * u;
+          const thickness = (lightweight ? .008 : .0055) * (1 - .86 * u);
+          const shade = .72 + .26 * (1 - u * .38) + .035 * Math.sin(i * 1.7);
+          for (const edge of [-1, 1]) {
+            positions.push(x, y + edge * thickness, z + edge * thickness * .3);
+            colors.push(shade, shade * .993, Math.min(1, shade * 1.015));
+          }
+          if (j < steps) {
+            const k = base + j * 2;
+            if (side > 0) indices.push(k, k + 1, k + 2, k + 1, k + 3, k + 2);
+            else indices.push(k, k + 2, k + 1, k + 1, k + 2, k + 3);
+          }
+        }
+      }
+    }
+    const vanes = new THREE.BufferGeometry();
+    vanes.setAttribute('position', new THREE.Float32BufferAttribute(positions, 3));
+    vanes.setAttribute('color', new THREE.Float32BufferAttribute(colors, 3));
+    vanes.setIndex(indices);
+    vanes.computeVertexNormals();
+    const points = Array.from({ length: 28 }, (_, i) => {
+      const t = i / 27;
+      return new THREE.Vector3(spineX(t), -1.58 + 2.89 * t, spineZ(t));
+    });
+    const rachis = new THREE.TubeGeometry(new THREE.CatmullRomCurve3(points), 48, .016, 8, false);
+    return { vanes, rachis };
+  }, [lightweight]);
+  const material = useMemo(() => new THREE.ShaderMaterial({
+    side: THREE.DoubleSide,
+    vertexColors: true,
+    vertexShader: `
+      varying vec3 vNormal; varying vec3 vView; varying vec3 vTint;
+      void main(){
+        vec4 mv=modelViewMatrix*vec4(position,1.);
+        vNormal=normalize(normalMatrix*normal); vView=normalize(-mv.xyz); vTint=color;
+        gl_Position=projectionMatrix*mv;
+      }`,
+    fragmentShader: `
+      varying vec3 vNormal; varying vec3 vView; varying vec3 vTint;
+      void main(){
+        vec3 n=normalize(vNormal); if(!gl_FrontFacing)n=-n;
+        float rim=pow(1.-clamp(abs(dot(n,normalize(vView))),0.,1.),2.);
+        float key=max(0.,dot(n,normalize(vec3(-.6,.7,1.))));
+        float silk=pow(max(0.,dot(n,normalize(vec3(.4,.1,1.)))),12.);
+        vec3 col=vTint*(.52+.42*key)+vec3(.30,.34,.40)*rim+vec3(.12)*silk;
+        gl_FragColor=vec4(clamp(col,0.,1.),1.);
+        #include <colorspace_fragment>
+      }`,
+  }), []);
+  useEffect(() => () => {
+    geometry.vanes.dispose(); geometry.rachis.dispose();
+  }, [geometry]);
+  useEffect(() => () => material.dispose(), [material]);
+  useFrame(({ camera, size, clock }) => {
+    if (!group.current || !sculpture.current) return;
+    const p = progress?.current ?? 1;
+    group.current.visible = p >= .83;
+    const t = reduced ? 0 : clock.elapsedTime;
+    const distance = 8;
+    const halfHeight = camera instanceof THREE.PerspectiveCamera
+      ? Math.tan(THREE.MathUtils.degToRad(camera.fov * .5)) * distance : 3.5;
+    const aspect = size.width / Math.max(1, size.height);
+    offset.set(halfHeight * aspect * (aspect < .8 ? .42 : .48),
+      halfHeight * (.13 + .045 * Math.sin(t * .7)), -distance);
+    group.current.position.copy(offset.applyQuaternion(camera.quaternion).add(camera.position));
+    group.current.quaternion.copy(camera.quaternion);
+    const scale = halfHeight * Math.min(.38, aspect * .52) * (.65 + .35 * THREE.MathUtils.smoothstep(p,.83,1));
+    group.current.scale.setScalar(scale);
+    sculpture.current.rotation.set(.16 + Math.sin(t * .43) * .17,
+      .26 + Math.sin(t * .51) * .58, -.37 + Math.sin(t * .37) * .13);
+  });
+  return (
+    <group ref={group} visible={false}>
+      <group ref={sculpture}>
+        <mesh geometry={geometry.vanes} material={material} raycast={() => undefined} />
+        <mesh geometry={geometry.rachis} raycast={() => undefined}>
+          <meshBasicMaterial color="#f4f2e9" />
+        </mesh>
+      </group>
+    </group>
   );
 }
 
