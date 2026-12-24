@@ -61,25 +61,21 @@ Ciclo         · IntersectionObserver + visibilitychange + descartarObjeto3D
 
 ### 4. Instalación y Verificación — Paso a Paso
 
+Usa el gestor declarado en `package.json` (`pnpm@10.17.1`) y el lockfile canónico `pnpm-lock.yaml`. Requiere Node.js compatible con `engines.node` (CI utiliza Node 22).
+
 ```powershell
-# 1. Instalar dependencias (usar npm en Windows 11)
-cd C:\Users\USER\Documents\PROYECTOS\01_marca\belentani.es
-npm install
+# Desde la raíz del repositorio, con Corepack habilitado
+corepack pnpm@10.17.1 install --frozen-lockfile
+corepack pnpm@10.17.1 run typecheck
+corepack pnpm@10.17.1 run lint
+corepack pnpm@10.17.1 test
+corepack pnpm@10.17.1 run build
 
-# 2. Ejecutar typecheck, lint y suite completa Vitest + jest-axe
-npm run typecheck; if ($?) { npm run lint; if ($?) { npm test -- --run } }
-
-# 3. Verificar resultados esperados:
-# - TypeScript: PASS (0 erros)
-# - ESLint: PASS (0 erros, 2 avisos no bloqueantes)
-# - Testes: PASS (18 ficheiros, 71 testes)
-# - Fronteiras: PASS
-# - Renderer: PASS (5 testes)
-# - Build: PASS (23 rotas)
-
-# 4. Generar build de producción optimizado
-npm run build
+# Arrancar el servidor local de Next.js
+corepack pnpm@10.17.1 run dev
 ```
+
+El alias `max:dev` también inicia el servidor local. No implica que servicios externos de voz, IA o terminal estén activos; requieren su configuración y verificación propias. Los resultados de CI y el número de rutas y tests deben consultarse para el commit correspondiente, no asumirse a partir de cifras históricas.
 
 ### 5. Gobernanza de Hardware (Intel UHD 620) — Deep Dive
 
