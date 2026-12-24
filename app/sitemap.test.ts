@@ -10,7 +10,7 @@ describe('artist site indexability', () => {
     expect(policy.sitemap).toBe('https://belentani.es/sitemap.xml');
     expect(policy.rules).toMatchObject({
       userAgent: '*',
-      allow: '/',
+      allow: ['/', '/api/artist$', '/api/discography$'],
       disallow: ['/api/', '/mundos/', '/duck'],
     });
   });
