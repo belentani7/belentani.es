@@ -4,8 +4,8 @@ import { useEffect, useMemo, useRef, type MutableRefObject } from 'react';
 import * as THREE from 'three';
 import { ENTRY_SECONDS, entryEnvelope } from './entryTimeline';
 
-// A single procedural sky draw and a single star-streak draw. No texture downloads,
-// postprocessing buffers, additional render passes or external assets.
+// Canonical entry: adapted from our own public/zion/hypergl.html (blob 1fe988ae5e91ec6012e7db818dc60fc59443df45).
+// Logarithmic spiral and domain-warped plasma use the existing renderer, no external assets or extra context.
 const skyVertex = `
 varying vec3 vDirection;
 void main(){
@@ -32,7 +32,15 @@ void main(){
   vec3 red=vec3(.31,.013,.047)*cloud;
   vec3 blue=vec3(.025,.055,.16)*cloud*dust;
   vec3 gold=vec3(.21,.10,.045)*pow(cloud,3.);
-  vec3 col=(red+blue+gold)*uReveal;
+  // ZION's logarithmic spiral, translated to the atlas sky direction.
+  float radius=length(d.xz);
+  float angle=atan(d.z,d.x);
+  float twist=angle*5.-log(max(.035,radius))*3.9+uTime*.12;
+  float arms=pow(.5+.5*cos(twist+n*2.),7.);
+  float disk=exp(-abs(d.y)*7.);
+  float grain=pow(noise3(d*125.+n),13.);
+  vec3 spiral=vec3(.55,.025,.085)*(arms*disk*(.18+dust*.6)+grain*disk*.74);
+  vec3 col=(red+blue+gold+spiral)*uReveal;
   gl_FragColor=vec4(col,1.);
 }`;
 // Camera-independent, single-pass singularity and expanding shock front.
@@ -44,6 +52,14 @@ const bangFragment = `
 varying vec2 vUv;
 uniform float uProgress;
 uniform float uAspect;
+// Domain-warped plasma from the original ZION HYPERGL voyage.
+float h(vec3 p){p=fract(p*.3183099+vec3(.11,.37,.71));p*=17.;return fract(p.x*p.y*p.z*(p.x+p.y+p.z));}
+float n3(vec3 p){
+  vec3 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);
+  return mix(mix(mix(h(i),h(i+vec3(1,0,0)),f.x),mix(h(i+vec3(0,1,0)),h(i+vec3(1,1,0)),f.x),f.y),
+    mix(mix(h(i+vec3(0,0,1)),h(i+vec3(1,0,1)),f.x),mix(h(i+vec3(0,1,1)),h(i+vec3(1,1,1)),f.x),f.y),f.z);
+}
+float plasma(vec3 p){return n3(p)*.57+n3(p*2.08+4.3)*.29+n3(p*4.32+9.1)*.14;}
 void main(){
   float p=uProgress;
   vec2 q=(vUv-.5)*vec2(uAspect,1.);
@@ -53,15 +69,24 @@ void main(){
   float radius=mix(.004,1.35,expansion);
   float core=exp(-r*r/max(.000001,radius*radius*.085));
   float point=exp(-r*r/.000012);
-  float shell=exp(-pow((r-radius)/max(.006,radius*.14),2.));
+  float shock=(r-radius)/max(.006,radius*.14);
+  float shell=exp(-shock*shock);
   float angle=atan(q.y,q.x+.00001);
   float filaments=pow(.5+.5*cos(angle*17.+sin(angle*9.)*2.+r*22.),7.);
   float halo=exp(-r/max(.006,radius*.43));
+  vec2 uv=q/max(radius,.006);
+  float d=length(uv);
+  vec3 normal=vec3(uv,sqrt(max(0.,1.-d*d)));
+  float macro=plasma(normal*4.+vec3(p*2.,0.,0.));
+  float micro=plasma(normal*18.+macro*3.+vec3(0.,p*3.,0.));
+  float veins=pow(1.-abs(sin((macro*14.+micro*5.)*3.14159)),7.);
+  float sphere=(1.-smoothstep(.85,1.,d))*ignition;
+  vec3 molten=vec3(.75,.008,.035)*(macro*.65+veins*.5)*sphere;
   vec3 color=vec3(.85,.018,.065)*halo*.75
     +vec3(1.,.22,.13)*shell*ignition*.84
     +vec3(.48,.045,.30)*filaments*halo*ignition*.55
     +vec3(1.,.55,.29)*core*ignition*.55
-    +vec3(1.,.055,.18)*point*(1.-ignition)*.86;
+    +vec3(1.,.055,.18)*point*(1.-ignition)*.86+molten;
   float opacity=1.-smoothstep(.20,.34,p);
   gl_FragColor=vec4(color,opacity);
 }
