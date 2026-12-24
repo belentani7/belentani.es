@@ -64,6 +64,19 @@ describe('GPU-safe interactive galaxy homepage', () => {
     expect(screen.getByRole('region', { name: /una voz/i })).toBeTruthy();
   });
 
+  it('mounts the cinematic homepage atlas automatically and allows escape from loading', () => {
+    vi.spyOn(HTMLCanvasElement.prototype, 'getContext')
+      .mockImplementation((kind) => kind === '2d' ? null : ({
+        getExtension: () => ({ loseContext: () => undefined }),
+      } as never));
+    render(<GalaxyVoyage embedded cinematicEntry />);
+    expect(screen.getByTestId('webgl-map-mounted')).toBeTruthy();
+    expect(screen.getByRole('status', { name: 'Preparando la galaxia' })).toBeTruthy();
+    fireEvent.keyDown(window, { key: 'Escape' });
+    expect(screen.queryByRole('status', { name: 'Preparando la galaxia' })).toBeNull();
+    expect(screen.getByRole('button', { name: /explorar en 3d/i })).toBeTruthy();
+  });
+
   it('keeps all destinations usable if WebGL is unavailable', () => {
     vi.spyOn(HTMLCanvasElement.prototype, 'getContext').mockReturnValue(null);
     render(<GalaxyVoyage />);

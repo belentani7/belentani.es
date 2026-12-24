@@ -3,7 +3,8 @@
 import dynamic from 'next/dynamic';
 import Image from 'next/image';
 import Link from 'next/link';
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { Component, useCallback, useEffect, useRef, useState, type ReactNode } from 'react';
+import { useSpatialEntryAudio } from './useSpatialEntryAudio';
 import { VOYAGE_PLACES } from '@/lib/voyage-places';
 import { PLATFORM_NAVIGATION, PLATFORM_NAV_UTILITY } from '@/lib/platform-navigation';
 import { useReducedMotion } from '@/hooks/useReducedMotion';
@@ -29,12 +30,61 @@ function supportsWebGL() {
   }
 }
 
+type EntryPhase = 'loading' | 'flight' | 'done';
+
+class AtlasBoundary extends Component<{ children: ReactNode; onFailure: () => void }, { failed: boolean }> {
+  state = { failed: false };
+  static getDerivedStateFromError() { return { failed: true }; }
+  componentDidCatch() { this.props.onFailure(); }
+  render() { return this.state.failed ? null : this.props.children; }
+}
+
 /** Navegación libre y rutas publicables; cada planeta es un destino interno. */
-export default function GalaxyVoyage({ embedded = false }: { embedded?: boolean } = {}) {
+export default function GalaxyVoyage({ embedded = false, cinematicEntry = false }: { embedded?: boolean; cinematicEntry?: boolean } = {}) {
   const Landmark = embedded ? 'section' : 'main';
-  // WebGL remains opt-in: mounting WebGL on first paint held the main thread
-  // for ~17s in Lighthouse, even though the scene is decorative until selected.
+  // The home entry waits for actual rendered frames; other atlases remain opt-in.
   const [webgl, setWebgl] = useState(false);
+  const [entry, setEntry] = useState<EntryPhase>(cinematicEntry ? 'loading' : 'done');
+  const entering = entry !== 'done';
+  useSpatialEntryAudio(entry);
+  const ready = useCallback(() => setEntry((phase) => phase === 'loading' ? 'flight' : phase), []);
+  const finish = useCallback(() => setEntry('done'), []);
+  const fail = useCallback(() => {
+    setWebgl(false);
+    setWebglError('El mapa 3D no está disponible. Puedes recorrer todos los destinos.');
+    setEntry('done');
+  }, []);
+  useEffect(() => {
+    if (!cinematicEntry) return;
+    if (window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) {
+      finish();
+      return;
+    }
+    if (supportsWebGL()) setWebgl(true);
+    else fail();
+  }, [cinematicEntry, fail, finish]);
+  useEffect(() => {
+    if (entry !== 'loading') return;
+    // Failure escape hatch, never a timer-based start.
+    const timer = window.setTimeout(fail, 30000);
+    return () => window.clearTimeout(timer);
+  }, [entry, fail]);
+  useEffect(() => {
+    if (!entering) return;
+    const previous = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+    const escape = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') {
+        if (entry === 'loading') setWebgl(false);
+        finish();
+      }
+    };
+    window.addEventListener('keydown', escape);
+    return () => {
+      document.body.style.overflow = previous;
+      window.removeEventListener('keydown', escape);
+    };
+  }, [entering, entry, finish]);
   const [webglError, setWebglError] = useState('');
   const [selectedId, setSelectedId] = useState('origen');
   const [focusId, setFocusId] = useState<string | null>(null);
@@ -63,15 +113,23 @@ export default function GalaxyVoyage({ embedded = false }: { embedded?: boolean 
   };
 
   return (
-    <Landmark className={styles.voyage} aria-labelledby="voyage-title">
+    <Landmark className={styles.voyage} data-entry={entering ? entry : undefined} aria-labelledby="voyage-title">
       <a className={styles.skip} href="#destinos">Saltar a la lista de destinos</a>
       <div id="galaxy-cosmos-map" data-testid="galaxy-3d-scene" className={styles.scene} aria-hidden="true">
         {webgl
-          ? <VoyageMap places={VOYAGE_PLACES} currentId={selectedId} onSelect={select}
-              interactive focusId={focusId} resetToken={resetToken} />
+          ? <AtlasBoundary onFailure={fail}><VoyageMap places={VOYAGE_PLACES} currentId={selectedId} onSelect={select}
+              interactive={!entering} focusId={focusId} resetToken={resetToken}
+              cinematicEntry={entering} onEntryReady={ready} onEntryComplete={finish} /></AtlasBoundary>
           : <div className={styles.fallback} />}
       </div>
-      <ShipTrailCanvas />
+      {entry === 'loading' && <div className={styles.entryVoid} role="status" aria-label="Preparando la galaxia">
+        <button type="button" className={styles.entrySignal} aria-label="Activar sonido espacial" />
+      </div>}
+      {entering && <button className={styles.entrySkip} type="button" onClick={() => {
+        if (entry === 'loading') setWebgl(false);
+        finish();
+      }}>Saltar introducción</button>}
+      {!entering && <ShipTrailCanvas />}
       <div className={styles.vignette} aria-hidden="true" />
       <header className={styles.header}>
         <Link href="/artista" className={styles.brand} aria-label="B7 · Página del artista">B<span>7</span>.</Link>

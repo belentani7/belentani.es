@@ -10,7 +10,7 @@ export default function HomeClient() {
   const { t } = useTranslation();
   return (
     <main id="main-content">
-      <GalaxyVoyage embedded />
+      <GalaxyVoyage embedded cinematicEntry />
       <section className={styles.scene} aria-labelledby="human-becoming-title">
         <div className={styles.light} aria-hidden="true" />
         <div className={styles.inner}>

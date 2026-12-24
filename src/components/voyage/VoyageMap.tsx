@@ -94,6 +94,7 @@ function descartarPoolGeometrias(pool: PoolGeometriasCompartilhadas): void {
 
 export function VoyageMap({
   places, currentId, onSelect, interactive = false, focusId = null, resetToken = 0,
+  cinematicEntry = false, onEntryReady, onEntryComplete,
 }: {
   places: VoyagePlace[];
   currentId: string;
@@ -101,6 +102,9 @@ export function VoyageMap({
   interactive?: boolean;
   focusId?: string | null;
   resetToken?: number;
+  cinematicEntry?: boolean;
+  onEntryReady?: () => void;
+  onEntryComplete?: () => void;
 }) {
   const reduced = useReducedMotion();
   const containerRef = useRef<HTMLDivElement>(null);
@@ -135,7 +139,7 @@ export function VoyageMap({
   return (
     <div ref={containerRef} style={{ width: '100%', height: '100%' }}>
       <Canvas
-        camera={{ position: [0, 31, 48], fov: 48, near: 0.08, far: 520 }}
+        camera={{ position: cinematicEntry ? [0, 8, 118] : [0, 31, 48], fov: 48, near: 0.08, far: 520 }}
         dpr={[1, limiteDpr]}
         frameloop={modoLoop}
         gl={{
@@ -198,6 +202,7 @@ export function VoyageMap({
           reduced={reduced}
           permitirTransmissaoFbo={orcamento.permitirTransmissaoFbo}
         />
+        {cinematicEntry && <EntryFlight reduced={reduced} onReady={onEntryReady} onComplete={onEntryComplete} />}
         {interactive && <CameraFlight places={places} focusId={focusId} resetToken={resetToken} reduced={reduced} />}
       </Canvas>
     </div>
@@ -490,6 +495,43 @@ function VoyageShip({
       <pointLight position={[0, 0, -0.9]} color="#ff174d" intensity={3.6} distance={3.4} />
     </group>
   );
+}
+
+/** Start only after the renderer has completed a real frame, then fly through the atlas. */
+function EntryFlight({ reduced, onReady, onComplete }: {
+  reduced: boolean; onReady?: () => void; onComplete?: () => void;
+}) {
+  const frames = useRef(0);
+  const elapsed = useRef(0);
+  const finished = useRef(false);
+  const path = useMemo(() => new THREE.CatmullRomCurve3([
+    new THREE.Vector3(0, 8, 118),
+    new THREE.Vector3(-26, 4, 38),
+    new THREE.Vector3(-12, 4, 8),
+    new THREE.Vector3(9, 3, -13),
+    new THREE.Vector3(36, 12, 12),
+    new THREE.Vector3(0, 31, 48),
+  ]), []);
+  const target = useMemo(() => new THREE.Vector3(), []);
+  useFrame(({ camera }, delta) => {
+    if (finished.current) return;
+    if (++frames.current < 2) {
+      camera.position.copy(path.getPoint(0));
+      camera.lookAt(target);
+      return;
+    }
+    if (frames.current === 2) onReady?.();
+    elapsed.current = reduced ? 8 : Math.min(8, elapsed.current + Math.min(delta, 0.1));
+    const progress = elapsed.current / 8;
+    const ease = THREE.MathUtils.smoothstep(progress, 0, 1);
+    camera.position.copy(path.getPointAt(ease));
+    camera.lookAt(target);
+    if (progress === 1) {
+      finished.current = true;
+      onComplete?.();
+    }
+  });
+  return null;
 }
 
 function CameraFlight({
