@@ -8,6 +8,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 ### Added
+- Perfil integro (rama `agent/perfil-integro-20261221`): suite Python `tools/perfil` (SQLite + auditoría + emisión WebGL), constelación WebGL2 en `public/constelacion.html`, módulo TS `src/lib/webgl/profile-constellation.ts`, kernel Java 21 `labs/zion-java/ProfileApi` y documentación en `docs/PERFIL-INTEGRO.md`
+- Fix: `.github/pull_request_template.md` → `.github/PULL_REQUEST_TEMPLATE.md` en `data/manifest.json` y `data/navigation-map.json` (detectado por `perfil:audit`)
 - Initial project structure from BELENTANI/NOIACORE templates
 - AGENTS.md, hygiene.yml, .gitleaks.toml, .cursor/rules/hygiene.mdc
 - TypeScript/React/Three.js/WebGPU stack configuration

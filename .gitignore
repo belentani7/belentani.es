@@ -19,8 +19,9 @@ downloads/
 eggs/
 .eggs/
 parts/
-lib/
-lib64/
+/lib/
+/lib64/
+# (anclados a la raíz: src/lib/ es código fuente versionado)
 sdist/
 var/
 wheels/
@@ -90,6 +91,16 @@ secrets.json
 npm-debug.log*
 yarn-integrity
 *.tsbuildinfo
-.eslintcache 
+.eslintcache
 .claude/
 .aider*
+
+# === Perfil integro (BD regenerable) ===
+data/*.db
+labs/zion-java/out/
+
+# === Generated verification outputs (local only) ===
+/.local-archive/
+/coverage/
+/playwright-report/
+/test-results/

@@ -1,0 +1,37 @@
+# Salidas locales y configuraciones de otros entornos
+.git/
+.github/
+.claude/
+.aider*
+.genesis/
+.local-archive/
+.next/
+node_modules/
+coverage/
+.env*
+*.bak
+*.log
+package-lock.json
+# Datos del sitio y configuración de la compilación canónica
+*.json
+*.mjs
+!package.json
+!vercel.json
+!tsconfig*.json
+!next.config.mjs
+!postcss.config.mjs
+!tailwind.config.mjs
+!eslint.config.mjs
+!scripts/check-boundaries.mjs
+!scripts/check-renderer-stack.mjs
+!scripts/shield-audit.mjs
+!src/**/*.json
+!src/locales/*.json
+!locales/*.json
+!data/*.json
+!data/*.mjs
+!lore-canon/*.json
+!brand/*.json
+!public/*.json
+!public/**/*.json
+!public/assets/judas-canon/manifest.json

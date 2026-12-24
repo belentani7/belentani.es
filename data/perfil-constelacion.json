@@ -1,0 +1,751 @@
+{
+  "note": "GENERADO por python3 -m tools.perfil build — no editar a mano; la fuente es src/lib/*.ts + public/discography.json",
+  "repo": "belentani.es",
+  "schema": 1,
+  "stars": [
+    {
+      "id": "chapter:genesis",
+      "label": "Génesis",
+      "kind": "chapter",
+      "x": -0.135231,
+      "y": -0.184025,
+      "z": -0.052848,
+      "size": 3.2,
+      "color": "#ff073a",
+      "ref_table": "chapters",
+      "ref_id": "genesis",
+      "meta": {
+        "scene": "planet",
+        "ord": 1
+      }
+    },
+    {
+      "id": "chapter:invitacion",
+      "label": "La Invitación",
+      "kind": "chapter",
+      "x": 0.432101,
+      "y": 0.495794,
+      "z": -0.311016,
+      "size": 3.2,
+      "color": "#ff073a",
+      "ref_table": "chapters",
+      "ref_id": "invitacion",
+      "meta": {
+        "scene": "planet",
+        "ord": 2
+      }
+    },
+    {
+      "id": "chapter:exceso",
+      "label": "El Exceso",
+      "kind": "chapter",
+      "x": -0.40144,
+      "y": 0.032093,
+      "z": -0.154117,
+      "size": 3.2,
+      "color": "#ff073a",
+      "ref_table": "chapters",
+      "ref_id": "exceso",
+      "meta": {
+        "scene": "diamond",
+        "ord": 3
+      }
+    },
+    {
+      "id": "chapter:traicion",
+      "label": "Traición",
+      "kind": "chapter",
+      "x": -0.002148,
+      "y": 0.370506,
+      "z": -0.04063,
+      "size": 3.2,
+      "color": "#ff073a",
+      "ref_table": "chapters",
+      "ref_id": "traicion",
+      "meta": {
+        "scene": "diamond",
+        "ord": 4
+      }
+    },
+    {
+      "id": "chapter:deuda",
+      "label": "Deuda",
+      "kind": "chapter",
+      "x": 0.336421,
+      "y": -0.471701,
+      "z": -0.247816,
+      "size": 3.2,
+      "color": "#ff073a",
+      "ref_table": "chapters",
+      "ref_id": "deuda",
+      "meta": {
+        "scene": "key",
+        "ord": 5
+      }
+    },
+    {
+      "id": "chapter:redencion",
+      "label": "Redención",
+      "kind": "chapter",
+      "x": 0.472011,
+      "y": -0.049322,
+      "z": -0.267334,
+      "size": 3.2,
+      "color": "#ff073a",
+      "ref_table": "chapters",
+      "ref_id": "redencion",
+      "meta": {
+        "scene": "machine",
+        "ord": 6
+      }
+    },
+    {
+      "id": "appendix:biblia-musica",
+      "label": "Biblia Música",
+      "kind": "appendix",
+      "x": -0.125822,
+      "y": -0.437292,
+      "z": -0.30724,
+      "size": 2.4,
+      "color": "#d4af37",
+      "ref_table": "chapters",
+      "ref_id": "biblia-musica",
+      "meta": {
+        "scene": "biblia",
+        "ord": 7
+      }
+    },
+    {
+      "id": "appendix:cognicion",
+      "label": "Cognición",
+      "kind": "appendix",
+      "x": -0.250703,
+      "y": -0.440653,
+      "z": 0.026901,
+      "size": 2.4,
+      "color": "#d4af37",
+      "ref_table": "chapters",
+      "ref_id": "cognicion",
+      "meta": {
+        "scene": "cognition",
+        "ord": 8
+      }
+    },
+    {
+      "id": "system:belentani",
+      "label": "BELENTANI",
+      "kind": "system",
+      "x": 0.0,
+      "y": 0.0,
+      "z": 0.0,
+      "size": 4.5,
+      "color": "#ff073a",
+      "ref_table": "systems",
+      "ref_id": "belentani",
+      "meta": {
+        "panel": "nucleo",
+        "tag": "THE EXPERIENCE"
+      }
+    },
+    {
+      "id": "system:judas",
+      "label": "JUDAS",
+      "kind": "system",
+      "x": -0.4,
+      "y": -0.30000000000000004,
+      "z": 0.0,
+      "size": 3.8,
+      "color": "#ff073a",
+      "ref_table": "systems",
+      "ref_id": "judas",
+      "meta": {
+        "panel": "judas",
+        "tag": "ERA JUDAS"
+      }
+    },
+    {
+      "id": "system:experience",
+      "label": "EXPERIENCE",
+      "kind": "system",
+      "x": 0.3999999999999999,
+      "y": -0.4,
+      "z": 0.0,
+      "size": 3.5,
+      "color": "#d4af37",
+      "ref_table": "systems",
+      "ref_id": "experience",
+      "meta": {
+        "panel": "experience",
+        "tag": "GALAXIA VIVA"
+      }
+    },
+    {
+      "id": "system:neon",
+      "label": "NEON",
+      "kind": "system",
+      "x": 0.30000000000000004,
+      "y": 0.30000000000000004,
+      "z": 0.0,
+      "size": 3.2,
+      "color": "#ff073a",
+      "ref_table": "systems",
+      "ref_id": "neon",
+      "meta": {
+        "panel": "neon",
+        "tag": "VISUAL RED"
+      }
+    },
+    {
+      "id": "system:judas-web",
+      "label": "JUDAS 3D",
+      "kind": "system",
+      "x": -0.56,
+      "y": 0.24,
+      "z": 0.0,
+      "size": 3.3,
+      "color": "#8a0303",
+      "ref_table": "systems",
+      "ref_id": "judas-web",
+      "meta": {
+        "panel": "judas",
+        "tag": "PLANETA · DIAMANTE · LLAVE"
+      }
+    },
+    {
+      "id": "system:immersive-portal",
+      "label": "IMMERSIVE",
+      "kind": "system",
+      "x": 0.56,
+      "y": 0.10000000000000009,
+      "z": 0.0,
+      "size": 3.25,
+      "color": "#d4af37",
+      "ref_table": "systems",
+      "ref_id": "immersive-portal",
+      "meta": {
+        "panel": "experience",
+        "tag": "PORTAL 3D"
+      }
+    },
+    {
+      "id": "world:era-judas",
+      "label": "JUDAS ERA · CANON",
+      "kind": "world",
+      "x": 0.433967,
+      "y": 0.070204,
+      "z": -0.030917,
+      "size": 2.0,
+      "color": "#ff073a",
+      "ref_table": "worlds",
+      "ref_id": "era-judas",
+      "meta": {
+        "kind": "lore",
+        "role": "Espina narrativa local"
+      }
+    },
+    {
+      "id": "world:local-unificado",
+      "label": "UNIVERSO UNIFICADO",
+      "kind": "world",
+      "x": 0.92477,
+      "y": -0.102861,
+      "z": 0.078982,
+      "size": 2.0,
+      "color": "#d4af37",
+      "ref_table": "worlds",
+      "ref_id": "local-unificado",
+      "meta": {
+        "kind": "local",
+        "role": "Galaxia Three.js local"
+      }
+    },
+    {
+      "id": "world:judas-web",
+      "label": "THE JUDAS EXPERIENCE",
+      "kind": "world",
+      "x": -0.120382,
+      "y": -0.563815,
+      "z": 0.236016,
+      "size": 2.0,
+      "color": "#ff073a",
+      "ref_table": "worlds",
+      "ref_id": "judas-web",
+      "meta": {
+        "kind": "3d",
+        "role": "Planeta · diamante · llave"
+      }
+    },
+    {
+      "id": "world:judas-unificado",
+      "label": "JUDAS · CÓSMICO",
+      "kind": "world",
+      "x": 0.21961,
+      "y": 0.094848,
+      "z": 0.071405,
+      "size": 2.0,
+      "color": "#8a0303",
+      "ref_table": "worlds",
+      "ref_id": "judas-unificado",
+      "meta": {
+        "kind": "3d",
+        "role": "Obra reunida"
+      }
+    },
+    {
+      "id": "world:portal-immersive",
+      "label": "IMMERSIVE PORTAL",
+      "kind": "world",
+      "x": 0.378145,
+      "y": 0.096431,
+      "z": 0.298328,
+      "size": 2.0,
+      "color": "#d4af37",
+      "ref_table": "worlds",
+      "ref_id": "portal-immersive",
+      "meta": {
+        "kind": "portal",
+        "role": "Portal creativo 3D"
+      }
+    },
+    {
+      "id": "world:judas-era-core",
+      "label": "JUDAS ERA · CORE",
+      "kind": "world",
+      "x": 0.70298,
+      "y": 0.295791,
+      "z": 0.132079,
+      "size": 2.0,
+      "color": "#ff073a",
+      "ref_table": "worlds",
+      "ref_id": "judas-era-core",
+      "meta": {
+        "kind": "portal",
+        "role": "Núcleo era"
+      }
+    },
+    {
+      "id": "world:fullstack-20",
+      "label": "VEINTE MUNDOS",
+      "kind": "world",
+      "x": -0.17515,
+      "y": -0.374351,
+      "z": 0.225922,
+      "size": 2.0,
+      "color": "#4de8e0",
+      "ref_table": "worlds",
+      "ref_id": "fullstack-20",
+      "meta": {
+        "kind": "3d",
+        "role": "Canon editorial ×20"
+      }
+    },
+    {
+      "id": "world:judas-creative-os",
+      "label": "JUDAS CREATIVE OS",
+      "kind": "world",
+      "x": 0.118516,
+      "y": -0.089692,
+      "z": 0.255678,
+      "size": 2.0,
+      "color": "#39ff8a",
+      "ref_table": "worlds",
+      "ref_id": "judas-creative-os",
+      "meta": {
+        "kind": "portal",
+        "role": "OS creativo"
+      }
+    },
+    {
+      "id": "world:neon",
+      "label": "NEON VISUAL",
+      "kind": "world",
+      "x": -0.114248,
+      "y": 0.192007,
+      "z": -0.216566,
+      "size": 2.0,
+      "color": "#ff073a",
+      "ref_table": "worlds",
+      "ref_id": "neon",
+      "meta": {
+        "kind": "portal",
+        "role": "Identidad visual"
+      }
+    },
+    {
+      "id": "world:expanded",
+      "label": "JUDAS EXPANDED",
+      "kind": "world",
+      "x": 0.538759,
+      "y": -0.450804,
+      "z": -0.170362,
+      "size": 2.0,
+      "color": "#ff073a",
+      "ref_table": "worlds",
+      "ref_id": "expanded",
+      "meta": {
+        "kind": "3d",
+        "role": "Artefacto rojo unificador"
+      }
+    },
+    {
+      "id": "world:portfolio-3d",
+      "label": "3D PORTFOLIO",
+      "kind": "world",
+      "x": -0.578946,
+      "y": -0.371867,
+      "z": -0.254214,
+      "size": 2.0,
+      "color": "#9a8a96",
+      "ref_table": "worlds",
+      "ref_id": "portfolio-3d",
+      "meta": {
+        "kind": "3d",
+        "role": "Satélite visual"
+      }
+    },
+    {
+      "id": "world:belent-cad",
+      "label": "BELENT-CAD",
+      "kind": "world",
+      "x": 0.797032,
+      "y": 0.27247,
+      "z": 0.254497,
+      "size": 2.0,
+      "color": "#d4af37",
+      "ref_table": "worlds",
+      "ref_id": "belent-cad",
+      "meta": {
+        "kind": "atelier",
+        "role": "Boceto → 3D"
+      }
+    },
+    {
+      "id": "world:musica",
+      "label": "MÚSICA",
+      "kind": "world",
+      "x": 0.23734,
+      "y": 0.423851,
+      "z": 0.060467,
+      "size": 2.0,
+      "color": "#d4af37",
+      "ref_table": "worlds",
+      "ref_id": "musica",
+      "meta": {
+        "kind": "lore",
+        "role": "Catálogo satélite"
+      }
+    },
+    {
+      "id": "world:antigravity",
+      "label": "ANTIGRAVITY · ALIVE MACHINE",
+      "kind": "world",
+      "x": 0.211376,
+      "y": 0.116814,
+      "z": 0.066255,
+      "size": 2.0,
+      "color": "#ff154c",
+      "ref_table": "worlds",
+      "ref_id": "antigravity",
+      "meta": {
+        "kind": "lore",
+        "role": "Terminal narrativa interactiva"
+      }
+    },
+    {
+      "id": "world:ai-lab",
+      "label": "AI LAB · HERRAMIENTAS",
+      "kind": "world",
+      "x": 0.262088,
+      "y": -0.043685,
+      "z": 0.085708,
+      "size": 2.0,
+      "color": "#f1c47e",
+      "ref_table": "worlds",
+      "ref_id": "ai-lab",
+      "meta": {
+        "kind": "local",
+        "role": "Laboratorio creativo local"
+      }
+    },
+    {
+      "id": "world:artista",
+      "label": "ARTISTA",
+      "kind": "world",
+      "x": 0.091305,
+      "y": -0.167388,
+      "z": 0.282245,
+      "size": 2.0,
+      "color": "#f2e8ef",
+      "ref_table": "worlds",
+      "ref_id": "artista",
+      "meta": {
+        "kind": "lore",
+        "role": "Bio verificable"
+      }
+    },
+    {
+      "id": "world:eu",
+      "label": "BELENTANI.EU",
+      "kind": "world",
+      "x": 0.633448,
+      "y": -0.321003,
+      "z": 0.181355,
+      "size": 2.0,
+      "color": "#4de8e0",
+      "ref_table": "worlds",
+      "ref_id": "eu",
+      "meta": {
+        "kind": "atelier",
+        "role": "Dominio profesional"
+      }
+    },
+    {
+      "id": "world:noiacore",
+      "label": "NOIACORE",
+      "kind": "world",
+      "x": 0.859774,
+      "y": 0.166905,
+      "z": -0.245177,
+      "size": 2.0,
+      "color": "#39ff8a",
+      "ref_table": "worlds",
+      "ref_id": "noiacore",
+      "meta": {
+        "kind": "atelier",
+        "role": "Lab SaaS"
+      }
+    },
+    {
+      "id": "track:mon-amour",
+      "label": "Mon Amour",
+      "kind": "track",
+      "x": -0.139529,
+      "y": -0.463878,
+      "z": 0.186329,
+      "size": 1.8,
+      "color": "#f2e8ef",
+      "ref_table": "recordings",
+      "ref_id": "mon-amour",
+      "meta": {
+        "status": "Single"
+      }
+    },
+    {
+      "id": "track:apaga-a-luz",
+      "label": "Apaga a Luz",
+      "kind": "track",
+      "x": -0.36109,
+      "y": -0.108646,
+      "z": 0.072794,
+      "size": 1.8,
+      "color": "#f2e8ef",
+      "ref_table": "recordings",
+      "ref_id": "apaga-a-luz",
+      "meta": {
+        "status": "Single"
+      }
+    },
+    {
+      "id": "track:heart-breaking",
+      "label": "Heart Breaking",
+      "kind": "track",
+      "x": 0.268164,
+      "y": -0.04613,
+      "z": 0.254345,
+      "size": 1.8,
+      "color": "#f2e8ef",
+      "ref_table": "recordings",
+      "ref_id": "heart-breaking",
+      "meta": {
+        "status": "Single"
+      }
+    },
+    {
+      "id": "track:judas",
+      "label": "Judas",
+      "kind": "track",
+      "x": 0.168117,
+      "y": 0.112493,
+      "z": 0.251195,
+      "size": 1.8,
+      "color": "#f2e8ef",
+      "ref_table": "recordings",
+      "ref_id": "judas",
+      "meta": {
+        "status": "partial_site_catalogue"
+      }
+    }
+  ],
+  "edges": [
+    {
+      "src": "chapter:genesis",
+      "dst": "chapter:invitacion",
+      "kind": "chapter-chain"
+    },
+    {
+      "src": "chapter:invitacion",
+      "dst": "chapter:exceso",
+      "kind": "chapter-chain"
+    },
+    {
+      "src": "chapter:exceso",
+      "dst": "chapter:traicion",
+      "kind": "chapter-chain"
+    },
+    {
+      "src": "chapter:traicion",
+      "dst": "chapter:deuda",
+      "kind": "chapter-chain"
+    },
+    {
+      "src": "chapter:deuda",
+      "dst": "chapter:redencion",
+      "kind": "chapter-chain"
+    },
+    {
+      "src": "world:era-judas",
+      "dst": "chapter:genesis",
+      "kind": "station"
+    },
+    {
+      "src": "world:era-judas",
+      "dst": "chapter:traicion",
+      "kind": "station"
+    },
+    {
+      "src": "world:era-judas",
+      "dst": "chapter:deuda",
+      "kind": "station"
+    },
+    {
+      "src": "world:era-judas",
+      "dst": "chapter:redencion",
+      "kind": "station"
+    },
+    {
+      "src": "world:local-unificado",
+      "dst": "chapter:genesis",
+      "kind": "station"
+    },
+    {
+      "src": "world:local-unificado",
+      "dst": "chapter:exceso",
+      "kind": "station"
+    },
+    {
+      "src": "world:local-unificado",
+      "dst": "chapter:traicion",
+      "kind": "station"
+    },
+    {
+      "src": "world:judas-web",
+      "dst": "chapter:invitacion",
+      "kind": "station"
+    },
+    {
+      "src": "world:judas-web",
+      "dst": "chapter:traicion",
+      "kind": "station"
+    },
+    {
+      "src": "world:judas-unificado",
+      "dst": "chapter:exceso",
+      "kind": "station"
+    },
+    {
+      "src": "world:judas-unificado",
+      "dst": "chapter:deuda",
+      "kind": "station"
+    },
+    {
+      "src": "world:portal-immersive",
+      "dst": "chapter:invitacion",
+      "kind": "station"
+    },
+    {
+      "src": "world:judas-era-core",
+      "dst": "chapter:traicion",
+      "kind": "station"
+    },
+    {
+      "src": "world:judas-era-core",
+      "dst": "chapter:deuda",
+      "kind": "station"
+    },
+    {
+      "src": "world:fullstack-20",
+      "dst": "chapter:deuda",
+      "kind": "station"
+    },
+    {
+      "src": "world:judas-creative-os",
+      "dst": "chapter:invitacion",
+      "kind": "station"
+    },
+    {
+      "src": "world:judas-creative-os",
+      "dst": "chapter:redencion",
+      "kind": "station"
+    },
+    {
+      "src": "world:neon",
+      "dst": "chapter:exceso",
+      "kind": "station"
+    },
+    {
+      "src": "world:expanded",
+      "dst": "chapter:traicion",
+      "kind": "station"
+    },
+    {
+      "src": "world:expanded",
+      "dst": "chapter:deuda",
+      "kind": "station"
+    },
+    {
+      "src": "world:portfolio-3d",
+      "dst": "chapter:redencion",
+      "kind": "station"
+    },
+    {
+      "src": "world:belent-cad",
+      "dst": "chapter:redencion",
+      "kind": "station"
+    },
+    {
+      "src": "world:musica",
+      "dst": "chapter:genesis",
+      "kind": "station"
+    },
+    {
+      "src": "world:musica",
+      "dst": "chapter:redencion",
+      "kind": "station"
+    },
+    {
+      "src": "world:artista",
+      "dst": "chapter:redencion",
+      "kind": "station"
+    },
+    {
+      "src": "chapter:genesis",
+      "dst": "track:mon-amour",
+      "kind": "origin"
+    },
+    {
+      "src": "chapter:genesis",
+      "dst": "track:apaga-a-luz",
+      "kind": "origin"
+    },
+    {
+      "src": "chapter:genesis",
+      "dst": "track:heart-breaking",
+      "kind": "origin"
+    },
+    {
+      "src": "chapter:genesis",
+      "dst": "track:judas",
+      "kind": "origin"
+    }
+  ]
+}

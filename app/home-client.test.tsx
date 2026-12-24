@@ -1,4 +1,4 @@
-import { render, screen } from '@testing-library/react';
+import { fireEvent, render, screen } from '@testing-library/react';
 import { afterEach, expect, test, vi } from 'vitest';
 import { cleanup } from '@testing-library/react';
 import HomeClient from './home-client';
@@ -28,4 +28,34 @@ test('el manifiesto lleva de la galaxia al lore, la música y el artista', () =>
 test('la tercera era se puede abrir desde la portada', () => {
   render(<HomeClient />);
   expect(screen.getByRole('link', { name: /entrar en zion/i }).getAttribute('href')).toBe('/zion/index.html');
+});
+
+test('el catálogo filtra por varias palabras sin tildes y recupera el foco', () => {
+  render(<HomeClient />);
+  const input = screen.getByRole('searchbox');
+  fireEvent.change(input, { target: { value: 'lingua idiomas' } });
+  expect(screen.getByRole('link', { name: /abrir língua aberta/i }).getAttribute('href')).toBe('https://www.belentani.es/lingua-aberta/lectura/');
+  expect(screen.getAllByRole('article')).toHaveLength(1);
+  fireEvent.change(input, { target: { value: 'xyzxyz' } });
+  expect(screen.getByText(/sin resultados/i)).toBeTruthy();
+  fireEvent.click(screen.getByRole('button', { name: 'Limpiar' }));
+  expect(document.activeElement).toBe(input);
+  expect(screen.getAllByRole('article')).toHaveLength(8);
+});
+
+test('los filtros de tema se pueden activar y desactivar', () => {
+  render(<HomeClient />);
+  for (const name of ['Idiomas', 'IA', 'UX', 'Python', 'CV']) {
+    const topic = screen.getByRole('button', { name });
+    fireEvent.click(topic);
+    expect(topic.getAttribute('aria-pressed')).toBe('true');
+    expect(screen.getAllByRole('article').length).toBeLessThan(8);
+    fireEvent.click(topic);
+    expect(screen.getAllByRole('article')).toHaveLength(8);
+  }
+});
+
+test('la trilogía se puede recorrer desde el menú artístico', () => {
+  render(<HomeClient />);
+  expect(screen.getByRole('link', { name: /recorrer las tres eras/i }).getAttribute('href')).toBe('/eras.html');
 });

@@ -6,10 +6,8 @@ import styles from "./school.module.css";
 type Locale = "es" | "pt" | "en";
 
 const DESTINATIONS = {
-  // Configured domain on the connected Open School Vercel project, 2026-10-13.
-  campus: "https://open-school-gamma.vercel.app/",
-  // Public Manos Abiertas page inspected on 2026-10-13; its CV entry is visible there.
-  cv: "https://manosabiertas-seven.vercel.app/es",
+  campus: "https://www.belentani.es/open-school/",
+  cv: "https://manosabiertas-nine.vercel.app/empleo.html",
 } as const;
 
 const LANGUAGES = [
@@ -54,7 +52,7 @@ const COPY = {
     cvKicker: "03 / AVANZAR",
     cvTitle: "Manos Abiertas",
     cvDescription: "Una puerta práctica para quienes llegan a España: aprendizaje digital, recursos de acogida y una herramienta para crear tu CV.",
-    cvAction: "Crear mi CV",
+    cvAction: "Preparar mi CV",
     cvNote: "Se abre Manos Abiertas en otra pestaña. Aquí no se recogen datos del CV.",
     closing: "Tres proyectos. Una misma dirección.",
     closingDetail: "Open School organiza el aprendizaje, LinguaForge trabaja los idiomas y Manos Abiertas ayuda a convertir lo aprendido en un paso concreto.",
@@ -86,7 +84,7 @@ const COPY = {
     cvKicker: "03 / AVANÇAR",
     cvTitle: "Manos Abiertas",
     cvDescription: "Uma porta prática para quem chega a Espanha: aprendizagem digital, recursos de acolhimento e uma ferramenta para criar o seu CV.",
-    cvAction: "Criar o meu CV",
+    cvAction: "Preparar o meu CV",
     cvNote: "O Manos Abiertas abre noutra aba. Nenhum dado de CV é recolhido aqui.",
     closing: "Três projetos. Uma direção.",
     closingDetail: "A Open School organiza a aprendizagem, o LinguaForge trabalha os idiomas e o Manos Abiertas ajuda a transformar o aprendido num passo concreto.",
@@ -118,7 +116,7 @@ const COPY = {
     cvKicker: "03 / MOVE FORWARD",
     cvTitle: "Manos Abiertas",
     cvDescription: "A practical doorway for people arriving in Spain: digital learning, newcomer resources, and a tool to create your CV.",
-    cvAction: "Create my CV",
+    cvAction: "Prepare my CV",
     cvNote: "Manos Abiertas opens in a new tab. No CV information is collected here.",
     closing: "Three projects. One direction.",
     closingDetail: "Open School organizes learning, LinguaForge develops language pathways, and Manos Abiertas helps turn learning into a concrete next step.",

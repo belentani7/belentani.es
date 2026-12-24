@@ -1,4 +1,5 @@
 'use client';
+import WebGLMenuField from '@/components/canvas/WebGLMenuField';
 import { useGalaxyMap } from '@/hooks/useGalaxyMap';
 import { galaxySystems } from '@/lib/galaxy-data';
 import { useJarvisStore } from '@/store/jarvis';
@@ -27,13 +28,13 @@ export function HUD({ current, onJump, onNavigate }: HUDProps) {
         <div className="font-display font-black text-lg tracking-wider text-red" style={{ textShadow: '0 0 14px rgba(255,7,58,.9)' }}>
           BELENTANI<span className="text-red/80 text-[0.72em] tracking-widest ml-2">GALAXIA ÚNICA</span>
         </div>
-        <nav className="flex flex-wrap gap-3" aria-label="Atajos de navegación">
+        <nav className="webgl-menu-surface webgl-menu-nodes pointer-events-auto" aria-label="Atajos de navegación"><WebGLMenuField tint="#ff315b" variant={11} />
           {shortcuts.map((s) => (
             <button
               key={s.id}
               onClick={() => onJump(s.id)}
               disabled={s.id === current}
-              className="hud-glass px-3 py-1.5 text-xs tracking-widest uppercase text-red hover:text-white hover:bg-red/20 hover:shadow-[0_0_24px_rgba(255,7,58,.7)] transition-all disabled:opacity-50 disabled:cursor-not-allowed"
+              data-webgl-node className="webgl-menu-node text-xs uppercase"
             >
               {s.label}
             </button>
@@ -65,12 +66,12 @@ export function HUD({ current, onJump, onNavigate }: HUDProps) {
       </div>
 
       {/* Universe Switch (mobile) */}
-      <div className="fixed left-4 bottom-24 md:hidden z-[20] flex gap-2 p-2 hud-glass rounded-lg">
+      <div className="fixed left-4 bottom-24 md:hidden z-[20] webgl-menu-surface webgl-menu-nodes pointer-events-auto"><WebGLMenuField tint="#ff315b" variant={12} />
         {shortcuts.map((s) => (
           <button
             key={s.id}
             onClick={() => onJump(s.id)}
-            className="hud-glass px-3 py-2 text-xs tracking-widest uppercase text-red hover:text-white hover:bg-red/20 transition-all"
+            data-webgl-node className="webgl-menu-node text-xs uppercase"
           >
             {s.label}
           </button>

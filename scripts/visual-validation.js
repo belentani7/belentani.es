@@ -35,7 +35,7 @@ async function run() {
     });
   }
   await waitForServer();
-  browser = await chromium.launch({ headless: true, args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader'] });
+  browser = await chromium.launch({ executablePath: process.env.CHROMIUM_PATH, headless: true, args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader'] });
   for (const scenario of scenarios) {
     const page = await browser.newPage({ viewport: { width: scenario.width, height: scenario.height }, deviceScaleFactor: 1, reducedMotion: 'reduce', hasTouch: scenario.width < 600 });
     const errors = [], failedLocal = [], checks = [];
@@ -151,6 +151,55 @@ async function run() {
     assert.match(rootHtml, /id="zionMainMenu"/);
     assert.doesNotMatch(rootHtml, /HUMAN<br/);
     assert.equal(rootHtml, await hyper.text(), 'Root must serve the original ZION scene without a redirect');
+    // Exercise the recovered interior renderer against the current V6 entry.
+    await zionPage.goto(origin + '/', { waitUntil: 'domcontentloaded' });
+    // V6 starts silently on desktop; touch devices may still require an explicit entry.
+    // Wait for either actual arrival or a genuinely visible silent-entry control.
+    await zionPage.waitForFunction(() => {
+      const voyage=document.getElementById('voyage'), silent=document.getElementById('silentVoyage');
+      return voyage?.hidden || (silent && silent.getClientRects().length > 0);
+    }, undefined, { timeout: 30000 });
+    if (!(await zionPage.locator('#voyage').isHidden())) {
+      try { await zionPage.locator('#silentVoyage').click({ timeout: 2500 }); }
+      catch (error) {
+        if (!(await zionPage.locator('#voyage').isHidden())) throw error;
+      }
+    }
+    await zionPage.locator('#voyage').waitFor({ state: 'hidden', timeout: 30000 });
+    const supportsPortalGL = await zionPage.evaluate(() => {
+      const probe = document.createElement('canvas'), gl = probe.getContext('webgl');
+      if (!gl) return false;
+      gl.getExtension('WEBGL_lose_context')?.loseContext(); return true;
+    });
+    const rootMenu = zionPage.locator('#zionMainMenu');
+    await rootMenu.locator('summary').click();
+    await rootMenu.locator('nav').waitFor({ state: 'visible' });
+    const destinations = await rootMenu.locator('.zion-orbit-links a').evaluateAll(
+      links => links.map(link => link.getAttribute('href')).sort()
+    );
+    assert.deepEqual(destinations, [
+      '/artista', '/musica', '/discografia', '/judas', '/omega-living.html', '/galaxia',
+      '/galeria', '/zion/studio.html', '/zion/lab.html', '/prensa',
+      '/ecosistema#proyectos', '/school#education-dock',
+    ].sort());
+    if (supportsPortalGL) await rootMenu.locator('nav[data-portal-renderer="ready"]').waitFor({ timeout: 15000 });
+    await zionPage.screenshot({path:path.join(output,'zion-webgl-main-menu.png')});
+    await rootMenu.getByRole('button', { name: 'Cerrar menú de Belentani' }).click();
+    await rootMenu.locator('nav').waitFor({state:'hidden'});
+    assert.equal(await rootMenu.locator('canvas.zion-portal-field').count(),0,'Closed menu must release its canvas');
+    for (const id of ['diamond','machine','key','ticket']) {
+      const trigger=zionPage.locator('[data-relic="'+id+'"]');
+      await trigger.click();
+      const pane=zionPage.locator('#platformPanel');
+      await pane.waitFor({state:'visible'});
+      assert.ok(await pane.locator('#platformLinks a').count()>0);
+      if(supportsPortalGL) await zionPage.locator('#platformPanel[data-portal-renderer="ready"]').waitFor({timeout:15000});
+      assert.equal(await pane.getAttribute('data-portal-group'),id,'Portal group must match the selected platform');
+      await zionPage.screenshot({path:path.join(output,'zion-webgl-'+id+'.png')});
+      await pane.getByRole('button',{name:'Cerrar plataformas'}).click();
+      assert.equal(await trigger.getAttribute('aria-expanded'),'false');
+    }
+    assert.ok(await zionPage.evaluate(()=>document.documentElement.scrollWidth<=document.documentElement.clientWidth+1),'ZION menu overflow');
     response = await zionPage.goto(origin + '/zion/lab.html');
     assert.equal(response.status(), 200);
     await zionPage.locator('#q').fill('status');

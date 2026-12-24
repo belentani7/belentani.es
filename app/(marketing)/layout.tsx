@@ -1,4 +1,5 @@
 'use client';
+import WebGLMenuField from '@/components/canvas/WebGLMenuField';
 import Link from 'next/link';
 import { useEffect, useRef, useState } from 'react';
 import { PLATFORM_NAVIGATION, PLATFORM_NAV_UTILITY } from '@/lib/platform-navigation';
@@ -81,26 +82,28 @@ export default function MarketingLayout({ children }: { children: React.ReactNod
             id="belentani-mobile-nav"
             aria-label="Navegación móvil"
             hidden={!mobileMenuOpen}
-            className={`${mobileMenuOpen ? 'flex' : 'hidden'} flex-col gap-1 border-t border-border pb-4 pt-3 xl:hidden`}
+            className={`${mobileMenuOpen ? 'webgl-menu-surface webgl-menu-open webgl-menu-nodes' : 'hidden'} pb-4 pt-3 xl:hidden`}
           >
+            {mobileMenuOpen && <WebGLMenuField tint="#ff315b" variant={4} />}
             {PLATFORM_NAVIGATION.map((item) => (
               <Link
+                data-webgl-node
                 key={item.href}
                 onClick={closeMobileMenu}
                 href={item.href}
-                className={`flex items-baseline gap-3 rounded-md px-3 py-3 font-mono text-sm uppercase tracking-widest hover:bg-white/5 hover:text-white focus-visible:outline-red ${item.href === '/galaxia' ? 'text-red' : 'text-mute'}`}
+                className={`webgl-menu-node font-mono text-sm uppercase tracking-widest hover:bg-white/5 hover:text-white focus-visible:outline-red ${item.href === '/galaxia' ? 'text-red' : 'text-mute'}`}
               >
                 <span aria-hidden="true" className="text-[.6rem] opacity-60">{item.index}</span>
                 {item.label}
               </Link>
             ))}
-            <p className="mt-3 px-3 font-mono text-[.55rem] uppercase tracking-[.28em] text-mute/60">Satélites</p>
+            <p className="col-span-full mt-3 px-3 font-mono text-[.55rem] uppercase tracking-[.28em] text-mute/60">Satélites</p>
             {PLATFORM_NAV_UTILITY.map((item) => (
               <Link
                 key={item.href}
                 onClick={closeMobileMenu}
                 href={item.href}
-                className="rounded-md px-3 py-2 font-mono text-[.7rem] uppercase tracking-[.2em] text-mute/80 hover:bg-white/5 hover:text-white focus-visible:outline-red"
+                data-webgl-node className="webgl-menu-node font-mono text-[.7rem] uppercase tracking-[.2em] text-mute/80 hover:bg-white/5 hover:text-white focus-visible:outline-red"
               >
                 {item.label}
               </Link>

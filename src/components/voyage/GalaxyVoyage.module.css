@@ -90,3 +90,10 @@
 .voyage :is(summary,nav[tabindex]):focus-visible{outline:2px solid #f0cb80;outline-offset:3px}
 @media(max-width:850px){.voyage{grid-template-columns:minmax(0,1fr);grid-template-rows:auto auto auto auto auto}.intro{margin:clamp(3rem,9vh,6rem) clamp(1.2rem,5vw,3rem) 2rem;padding:0}.active{grid-column:1;justify-self:start;align-self:start;margin:0 clamp(1.2rem,5vw,3rem) 2rem;max-width:calc(100% - 2 * clamp(1.2rem,5vw,3rem))}.headerLinks{display:none}.coordinates{display:none}}
 @media(max-width:360px){.intro h1{font-size:clamp(1.85rem,10vw,2.5rem)}.header{padding-inline:.85rem}.portalActions a{gap:.5rem}.active{padding:1rem}.destinations{padding-inline:1rem}.reactiveStatus{overflow-wrap:anywhere}}
+
+/* Portal menus supersede legacy rectangular card styling, not the atlas itself. */
+.mobileMenu nav:global(.webgl-menu-nodes){display:grid;grid-template-columns:repeat(2,minmax(0,1fr));width:min(440px,calc(100vw - 2rem));max-height:70svh;padding:.7rem;gap:.5rem;overflow:auto}
+.active:global(.webgl-menu-open){border:0;background:#08050d;box-shadow:none;padding:1.25rem}
+.active a:global(.webgl-menu-node){margin-top:.65rem}
+.destinationList:global(.webgl-menu-nodes){display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,108px),1fr));overflow:visible;max-height:none;gap:.5rem}
+@media(max-width:600px){.destinationList:global(.webgl-menu-nodes){grid-template-columns:repeat(2,minmax(0,1fr))}}

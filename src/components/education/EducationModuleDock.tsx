@@ -1,3 +1,7 @@
+'use client';
+
+import { useState } from 'react';
+import WebGLMenuField from '@/components/canvas/WebGLMenuField';
 import Link from 'next/link';
 import styles from './EducationModuleDock.module.css';
 
@@ -37,7 +41,7 @@ export const EDUCATION_MODULES: readonly EducationModule[] = [
     scope: '4 programas canónicos · campus con laboratorios simulados',
     modules: 'Rutas · ejercicios · tutor · progreso',
     status: 'verificado',
-    href: 'https://secure-t.belentani.dev',
+    href: 'https://secure-t.vercel.app/',
     external: true,
   },
   {
@@ -47,7 +51,7 @@ export const EDUCATION_MODULES: readonly EducationModule[] = [
     scope: '3 cursos · 11 unidades · 3 cuestionarios',
     modules: 'MIARA · quizzes · progreso · exportación JSON',
     status: 'en desarrollo',
-    href: 'https://www.belentani.es/lingua-aberta/',
+    href: 'https://www.belentani.es/lingua-aberta/lectura/',
     external: true,
   },
   {
@@ -67,7 +71,7 @@ export const EDUCATION_MODULES: readonly EducationModule[] = [
     scope: '1 curso publicado · 20 semanas documentadas',
     modules: 'Lecciones · quiz · laboratorio · rúbrica',
     status: 'publicación declarada',
-    href: 'https://open-school-gamma.vercel.app/',
+    href: 'https://www.belentani.es/open-school/',
     external: true,
   },
   {
@@ -86,7 +90,7 @@ export const EDUCATION_MODULES: readonly EducationModule[] = [
     scope: '1 curso compartido · 17 conceptos de glosario',
     modules: 'Método · glosario · artefactos',
     status: 'en desarrollo',
-    href: 'https://ux-academy-professional.vercel.app/',
+    href: 'https://www.belentani.es/ux-academy/',
     external: true,
   },
   {
@@ -102,6 +106,7 @@ export const EDUCATION_MODULES: readonly EducationModule[] = [
 ];
 
 function ModuleLink({ module }: { module: EducationModule }) {
+  if (!module.href) return <span className={styles.note}>Acceso pendiente de publicación</span>;
   const label = `Abrir ${module.name}`;
   const className = styles.cardLink;
   if (module.external) {
@@ -114,21 +119,49 @@ function ModuleLink({ module }: { module: EducationModule }) {
   return <Link className={className} href={module.href}>{label} <span aria-hidden="true">↓</span></Link>;
 }
 
+function normalize(value: string) {
+  return value.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
+}
+
 export default function EducationModuleDock() {
+  const [query, setQuery] = useState('');
+  const terms = normalize(query.trim()).split(/\s+/);
+  const results = EDUCATION_MODULES.filter(({ name, purpose, modules }) => {
+    const text = normalize([name, purpose, modules].join(' '));
+    return terms.every(term => ['ia', 'cv', 'ux'].includes(term)
+      ? text.split(/[^a-z0-9]+/).includes(term)
+      : text.includes(term));
+  });
   return (
-    <section className={styles.dock} id="education-dock" aria-labelledby="education-dock-title">
-      <div className={styles.dockHeader}>
+    <section className={`${styles.dock} webgl-menu-surface webgl-menu-open`} id="education-dock" aria-labelledby="education-dock-title">
+      <WebGLMenuField tint="#83d6ba" variant={6} /><div className={styles.dockHeader}>
         <div>
           <p className={styles.kicker}>BELENTANI OS / EDUCACIÓN</p>
-          <h2 id="education-dock-title">Un sistema. Módulos con nombre propio.</h2>
+          <h2 id="education-dock-title">¿Qué quieres aprender?</h2>
         </div>
         <p className={styles.intro}>
-          La capa Belentani reúne las puertas educativas sin borrar su procedencia. Cada cifra es el alcance documentado del proyecto, no una promesa de titulación.
+          Los campus externos se abren en otra pestaña.
         </p>
       </div>
+      <div className={styles.search}>
+        <label htmlFor="course-search">Buscar cursos y campus</label>
+        <input id="course-search" type="search" placeholder="Ej. Python" value={query}
+          onChange={event => setQuery(event.target.value)} />
+        <button type="button" onClick={() => {
+          setQuery('');
+          document.getElementById('course-search')?.focus();
+        }}>Limpiar</button>
+        <div className={styles.topics} role="group" aria-label="Filtrar por tema">
+          {['Idiomas', 'IA', 'UX', 'Python', 'CV'].map(topic => (
+            <button type="button" key={topic} aria-pressed={query === topic}
+              onClick={() => setQuery(query === topic ? '' : topic)}>{topic}</button>
+          ))}
+        </div>
+        <span role="status">{results.length ? `${results.length} de ${EDUCATION_MODULES.length} campus` : 'Sin resultados. Prueba otra materia o limpia la búsqueda.'}</span>
+      </div>
       <div className={styles.grid}>
-        {EDUCATION_MODULES.map((module) => (
-          <article className={styles.card} key={module.code}>
+        {results.map((module) => (
+          <article className={`${styles.card} webgl-content-node`} data-webgl-node key={module.code}>
             <div className={styles.cardTop}>
               <span>{module.code}</span>
               <span className={styles.status}>{module.status}</span>

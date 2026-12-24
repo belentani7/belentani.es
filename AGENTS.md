@@ -1,10 +1,54 @@
-# AGENTS.md — Plantilla Unificada BELENTANI/NOIACORE
+# AGENTS.md — BELENTANI Artist Universe
+
+<!-- BELENTANI-WEBGL-CANONICAL:BEGIN -->
+## Política prioritaria del producto (CANONICAL)
+- Este repositorio es belentani.es, no _TEMPLATES. Una sola versión activa en main; conservar historial y cambios útiles. No crear ramas, repositorios ni prototipos paralelos.
+- Las instrucciones específicas del producto prevalecen sobre la plantilla tecnológica histórica de abajo. Las versiones y herramientas de esa plantilla son orientativas: verificar los manifiestos y lockfiles reales antes de modificar el stack.
+- Mantener la experiencia audiovisual cinematográfica, movimiento, profundidad, interacción y sonido funcional. El fallback accesible no sustituye la experiencia visual cuando WebGL está disponible.
+- Verificar render real en móvil y escritorio, GPU integrada, pérdida de contexto, carga de medios, rutas, controles, consola y errores. Conservar los efectos y las eras existentes; no sustituirlos por una página editorial plana.
+- No iniciar nuevos despliegues Vercel. Desplegar solo en el destino de producción existente y autorizado tras pruebas; no declarar producción verificada sin comprobar URL y SHA.
+- Python es una herramienta de auditoría, automatización y backend cuando el producto lo requiera; no reemplazar el frontend WebGL funcional por una plantilla.
+
+
+## Auditoría forense y cierre canónico
+- Antes de editar, define finalidad, requisitos, arquitectura y criterios de aceptación; justifica cada archivo por función, dependencias, procedencia, licencia, uso y componente. Registra evidencias por SHA en el banco canónico existente; no confundir inventario con auditoría funcional.
+- Examina todas las refs e historias accesibles, PR, tags, acciones, enlaces, dominios y despliegues; compara árboles por ruta y blob SHA, también cuando no exista ancestro común. No fusiones historias inconexas ni elimines ramas sin evaluación y recuperación demostradas.
+- Contrasta soluciones con repositorios de referencia pertinentes, sus licencias y pruebas. Conserva la identidad del producto y el código propio; no introduzcas plantillas o dependencias sin justificación.
+- Verifica rutas, recursos, UI, accesibilidad, rendimiento, seguridad y funcionalidad real. Exige evidencia de pruebas antes/después, commit trazable, CI del SHA y smoke en producción autorizada. Marca los controles no ejecutados o bloqueados explícitamente.
+
+## Alcance y verificación
+- Lee README.md y los scripts de package.json antes de modificar código. Respeta las instrucciones más específicas que existan en subdirectorios.
+- Limita cada cambio al producto o ruta solicitada; conserva canon narrativo, identidad visual y medios originales.
+- Tras cambios de código, ejecuta pnpm typecheck, pnpm test y pnpm build cuando las dependencias estén disponibles; informa qué se ejecutó y qué falló. No afirmes que un despliegue está verificado sin abrirlo.
+- No añadas claves, tokens, medios privados ni datos personales. Usa .env.example para documentar variables sin valores secretos.
+
+## Frontend
+- Prioriza HTML semántico, navegación por teclado, estados de foco visibles, texto alternativo útil, contraste legible y controles accesibles. La información y las acciones principales deben existir en el DOM fuera de canvas.
+- Respeta prefers-reduced-motion y ofrece controles para pausar animaciones largas. Prueba móvil, escritorio y conexiones lentas; carga de forma diferida efectos y medios que no sean esenciales para la primera vista.
+- Mide antes de optimizar: revisa peso de JavaScript, imágenes, interacción y estabilidad visual en dispositivos representativos. Mantén el contenido esencial disponible sin efectos 3D.
+- Reutiliza componentes y estilos existentes; no insertes una segunda pila de render ni un framework nuevo sin necesidad demostrada.
+
+## WebGL y React Three Fiber, solo en rutas 3D
+- Detecta soporte de WebGL y ofrece una alternativa visual y de navegación cuando no haya contexto, se pierda o el dispositivo sea limitado.
+- Detén el bucle de render cuando la escena esté oculta o no cambie; libera geometrías, materiales, texturas y listeners al desmontar. Gestiona la pérdida y recuperación del contexto.
+- Ajusta resolución interna, DPR, tamaño de texturas y complejidad de escena según mediciones; agrupa draw calls y evita trabajo GPU innecesario.
+- La escena debe tener equivalente accesible en HTML; una interacción importante nunca dependerá solo de hover, arrastre o color.
+
+## GitHub y revisión
+- Mantén los permisos de Actions mínimos y no expongas secretos en logs ni en PR de forks.
+- Para cambios visuales incluye capturas o descripción de rutas afectadas y comprobación de teclado, movimiento reducido y fallback.
+- No declares que un repositorio es duplicado por nombre, ni borres historial o archivos originales sin comprobar referencias y procedencia.
+
+Referencias oficiales: https://cursor.com/docs/rules · https://learn.microsoft.com/en-us/microsoft-edge/accessibility/design · https://learn.microsoft.com/en-us/microsoft-edge/devtools/speed/get-started · https://docs.github.com/en/actions/reference/security/secure-use · https://developer.mozilla.org/en-US/docs/Web/API/WebGL_API/WebGL_best_practices
+<!-- BELENTANI-WEBGL-CANONICAL:END -->
+
+## Referencia tecnológica histórica (subordinada a la política anterior)
 
 ## ¿Qué es este repositorio
 
-`_TEMPLATES` — Proyecto BELENTANI: _TEMPLATES
+`belentani.es` — BELENTANI Artist Universe
 
-**Tipo**: config (web-app | python-lib | mcp-server | webgl-experience | data-pipeline | monorepo-package | documentation)
+**Tipo**: experiencia web artística y WebGL
 
 ## Stack Unificado
 
@@ -59,7 +103,7 @@
 ### Python (uv)
 ```bash
 uv sync                    # Instala deps desde uv.lock
-uv run python -m _TEMPLATES  # Ejecuta módulo
+uv run python -m <modulo>   # Solo si el proyecto declara un módulo Python
 uv add paquete         # Añade dependencia
 ```
 
@@ -81,7 +125,7 @@ uv run server.py --transport streamable-http  # HTTP transport
 
 ## Despliegue
 
-- **Frontend**: Vercel / Cloudflare Pages / GitHub Pages (static export)
+- **Frontend**: destino existente autorizado; GitHub Pages / Cloudflare Pages solo si corresponde al proyecto
 - **Backend**: Railway / Fly.io / Cloudflare Workers / Docker
 - **MCP**: stdio (local) o Streamable HTTP (remoto con auth)
 - **Datos**: MinIO/S3 + DuckDB/Parquet + Qdrant/LanceDB
@@ -106,7 +150,7 @@ uv run server.py --transport streamable-http  # HTTP transport
 
 ## Licencia
 
-MIT (código del ecosistema © Pedro Marcos Santos Belentani).
+Consultar LICENSE: derechos reservados sobre el material original, sin alterar licencias de terceros ni derechos válidamente concedidos anteriormente.
 
 ## Idioma de documentación
 
@@ -114,7 +158,7 @@ MIT (código del ecosistema © Pedro Marcos Santos Belentani).
 
 ---
 
-*Plantilla generada por NOIACORE forge. Personalizar _TEMPLATES, Proyecto BELENTANI: _TEMPLATES, config, _TEMPLATES antes de usar.*
+*Referencia histórica de NOIACORE forge; no impone herramientas no presentes en este repositorio.*
 
 <!-- BELENTANI-10X-SMALL-MODELS:BEGIN -->
 ## Protocolo 10× (Modelos Pequeños) y Taxonomía
