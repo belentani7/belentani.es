@@ -2,6 +2,7 @@
 .git/
 .github/
 .claude/
+.aider*
 .genesis/
 .local-archive/
 .next/
