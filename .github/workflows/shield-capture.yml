@@ -23,7 +23,12 @@ jobs:
       - uses: pnpm/action-setup@v4
       - run: pnpm install --frozen-lockfile
       - run: pnpm run build
-      - run: pnpm exec playwright install --with-deps chromium
+      - name: Install Chromium matching the capture runner
+        run: |
+          cli=$(node -p "require('node:path').join(require('node:path').dirname(require.resolve('@playwright/test/package.json')), 'cli.js')")
+          node "$cli" install --with-deps chromium
+          browser=$(node --input-type=module -e "import { chromium } from '@playwright/test'; console.log(chromium.executablePath())")
+          test -x "$browser"
       - name: Capture local production build with SingleFile
         shell: bash
         run: |
