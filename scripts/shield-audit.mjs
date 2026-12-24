@@ -4,7 +4,7 @@ import { join, resolve, basename, relative, extname } from 'node:path';
 import { tmpdir } from 'node:os';
 import assert from 'node:assert/strict';
 
-const privateName = /^(?:\.env(?:\..*)?|\.git|\.npmrc|\.netrc|id_rsa|id_ed25519|package-lock\.json|pnpm-lock\.yaml|bun\.lockb?|yarn\.lock|tsconfig(?:\..+)?\.json)$/i;
+const privateName = /^(?:\.env(?:\..*)?|\.git|\.aider[^/]*|\.npmrc|\.netrc|id_rsa|id_ed25519|package-lock\.json|pnpm-lock\.yaml|bun\.lockb?|yarn\.lock|tsconfig(?:\..+)?\.json)$/i;
 const privateExt = /\.(?:map|pem|p12|pfx|key|keystore|bak|sql|tsx|mts|cts)$/i;
 const textExt = /\.(?:html?|[cm]?js|css|json|svg|txt|xml|glsl|vert|frag)$/i;
 const signatures = [
@@ -71,6 +71,15 @@ async function selfTest() {
     await rm(join(dir, 'assets', 'leak.js'));
     assert.equal((await audit([dir, '?' + join(dir, 'missing')])).issues.length, 0);
     assert.equal((await audit([join(dir, 'missing')])).issues.length, 2);
+    await writeFile(join(dir, '.aider.chat.history.md'), 'synthetic local chat');
+    await mkdir(join(dir, 'assets', '.aider.tags.cache.v4'));
+    await writeFile(join(dir, 'assets', '.aider.tags.cache.v4', 'cache.db-wal'), 'synthetic cache');
+    result = await audit([dir]);
+    assert.equal(result.issues.length, 2);
+    assert.ok(result.issues.every(([, kind]) => kind === 'private/source artifact'));
+    await rm(join(dir, '.aider.chat.history.md'));
+    await rm(join(dir, 'assets', '.aider.tags.cache.v4'), { recursive: true });
+    assert.equal((await audit([dir])).issues.length, 0);
     console.log('BELENTANI SHIELD: self-test passed');
   } finally { await rm(dir, { recursive: true, force: true }); }
 }
