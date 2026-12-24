@@ -86,12 +86,6 @@
   "engines": {
     "node": ">=20.9.0"
   },
-  "pnpm": {
-    "overrides": {
-      "@tailwindcss/oxide": "4.3.3",
-      "@tailwindcss/node": "4.3.3"
-    }
-  },
   "homepage": "https://belentani.es",
   "license": "SEE LICENSE IN LICENSE",
   "description": "BELENTANI — Universo Artístico, Galáxia WebGL & Consultoria NOIACORE (`belentani.es`)",
