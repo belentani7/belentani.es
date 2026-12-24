@@ -153,19 +153,22 @@ async function run() {
     assert.equal(rootHtml, await hyper.text(), 'Root must serve the original ZION scene without a redirect');
     // Exercise the recovered interior renderer against the current V6 entry.
     await zionPage.goto(origin + '/', { waitUntil: 'domcontentloaded' });
-    // V6 starts silently on desktop; touch devices may still require an explicit entry.
-    // Wait for either actual arrival or a genuinely visible silent-entry control.
-    await zionPage.waitForFunction(() => {
-      const voyage=document.getElementById('voyage'), silent=document.getElementById('silentVoyage');
-      return voyage?.hidden || (silent && silent.getClientRects().length > 0);
-    }, undefined, { timeout: 30000 });
-    if (!(await zionPage.locator('#voyage').isHidden())) {
-      try { await zionPage.locator('#silentVoyage').click({ timeout: 2500 }); }
-      catch (error) {
-        if (!(await zionPage.locator('#voyage').isHidden())) throw error;
-      }
-    }
+    // Reduced motion still prepares the renderer, then arrives without a click.
     await zionPage.locator('#voyage').waitFor({ state: 'hidden', timeout: 30000 });
+    assert.equal(await zionPage.locator('#voyage').getAttribute('data-phase'),'arrived');
+    assert.equal(await zionPage.locator('#voyage').getAttribute('data-ready'),'true');
+    assert.equal(await zionPage.locator('#silentVoyage').count(),0);
+    // Normal motion on an emulated touch device: no entry-menu or user gesture.
+    const entryPage = await browser.newPage({ viewport:{width:390,height:844}, hasTouch:true, isMobile:true });
+    try {
+      await entryPage.goto(origin + '/', { waitUntil:'domcontentloaded' });
+      await entryPage.locator('#voyage[data-phase="flight"][data-ready="true"]').waitFor({timeout:30000});
+      assert.equal(await entryPage.locator('#silentVoyage').count(),0);
+      assert.equal(await entryPage.locator('#ui').isVisible(),false);
+      await entryPage.screenshot({path:path.join(output,'zion-entry-flight-mobile.png')});
+      await entryPage.locator('#voyage').waitFor({state:'hidden',timeout:60000});
+      assert.equal(await entryPage.locator('#ui').isVisible(),true);
+    } finally { await entryPage.close(); }
     const supportsPortalGL = await zionPage.evaluate(() => {
       const probe = document.createElement('canvas'), gl = probe.getContext('webgl');
       if (!gl) return false;

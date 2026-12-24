@@ -508,6 +508,17 @@ function EntryFlight({ reduced, onReady, onComplete, progressRef }: {
   const frames = useRef(0);
   const elapsed = useRef(0);
   const finished = useRef(false);
+  const compiled = useRef(false);
+  const { gl, scene, camera } = useThree();
+  useEffect(() => {
+    let cancelled = false;
+    compiled.current = false;
+    void gl.compileAsync(scene, camera).then(() => { if (!cancelled) compiled.current = true; }).catch(() => {
+      // The regular rendering loop provides the fallback shader compilation path.
+      if (!cancelled) compiled.current = true;
+    });
+    return () => { cancelled = true; };
+  }, [gl, scene, camera]);
   const path = useMemo(() => new THREE.CatmullRomCurve3([
     new THREE.Vector3(0, 8, 118),
     new THREE.Vector3(-15, 7, 75),
@@ -520,8 +531,9 @@ function EntryFlight({ reduced, onReady, onComplete, progressRef }: {
   ], false, 'centripetal'), []);
   const target = useMemo(() => new THREE.Vector3(), []);
   const ahead = useMemo(() => new THREE.Vector3(), []);
+  const origin = useMemo(() => new THREE.Vector3(), []);
   useFrame(({ camera }, delta) => {
-    if (finished.current) return;
+    if (finished.current || !compiled.current) return;
     if (++frames.current < 3) {
       camera.position.copy(path.getPoint(0));
       camera.lookAt(0,0,0);
@@ -535,7 +547,7 @@ function EntryFlight({ reduced, onReady, onComplete, progressRef }: {
     const ease = THREE.MathUtils.smoothstep(progress, 0, 1);
     path.getPointAt(ease, camera.position);
     path.getPointAt(Math.min(1,ease+.075),ahead);
-    target.copy(ahead).lerp(new THREE.Vector3(0,0,0),.55+.45*env.settle);
+    target.copy(ahead).lerp(origin,.55+.45*env.settle);
     camera.lookAt(target);
     camera.rotateZ(Math.sin(progress*Math.PI*2)*.08*env.warp);
     if (camera instanceof THREE.PerspectiveCamera) {
