@@ -106,7 +106,7 @@ uniform vec2 res;uniform vec4 planet;uniform vec4 nodes[3];uniform float time;
  }catch(e){console.warn('Native WebGL fallback:',e);}}
  setTimeout(start,400);
 })();
-</script><script type="module">
+</script><script type="module" async>
     import * as THREE from "three";
     import { EffectComposer } from "three/addons/postprocessing/EffectComposer.js";
     import { RenderPass } from "three/addons/postprocessing/RenderPass.js";
@@ -114,6 +114,11 @@ uniform vec2 res;uniform vec4 planet;uniform vec4 nodes[3];uniform float time;
     import { ShaderPass } from "three/addons/postprocessing/ShaderPass.js";
     import { OutputPass } from "three/addons/postprocessing/OutputPass.js";
     import { RoomEnvironment } from "three/addons/environments/RoomEnvironment.js";
+
+    // The CDN module graph must not block DOM readiness or the local voyage fallback.
+    if (document.readyState === "loading") {
+      await new Promise(resolve => document.addEventListener("DOMContentLoaded", resolve, { once: true }));
+    }
 
     window.__OMEGA_STARTED__ = true;
 
