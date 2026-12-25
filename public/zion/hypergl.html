@@ -120,6 +120,12 @@ uniform vec2 res;uniform vec4 planet;uniform vec4 nodes[3];uniform float time;
       await new Promise(resolve => document.addEventListener("DOMContentLoaded", resolve, { once: true }));
     }
 
+    // The local voyage owns the GPU during entry. Initialize the interior only on arrival.
+    const entryVoyage = document.getElementById("voyage");
+    if (entryVoyage && entryVoyage.dataset.phase !== "arrived") {
+      await new Promise(resolve => document.addEventListener("voyage-arrival", resolve, { once: true }));
+    }
+
     window.__OMEGA_STARTED__ = true;
 
     const canvas = document.getElementById("webgl");
