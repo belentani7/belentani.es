@@ -151,6 +151,11 @@ async function run() {
     assert.match(rootHtml, /id="zionMainMenu"/);
     assert.doesNotMatch(rootHtml, /HUMAN<br/);
     assert.equal(rootHtml, await hyper.text(), 'Root must serve the original ZION scene without a redirect');
+    assert.doesNotMatch(rootHtml, /cdn\.jsdelivr\.net\/npm\/three@/, 'ZION renderer must not depend on a CDN');
+    const rendererModule = await zionPage.request.get(origin + '/zion/vendor/three/0.186.1/build/three.module.js');
+    assert.equal(rendererModule.status(), 200, 'Pinned local Three.js module must be served');
+    assert.match(rendererModule.headers()['content-type'] || '', /javascript/);
+    await zionPage.route('https://cdn.jsdelivr.net/npm/three@*/**', route => route.abort());
     // Exercise the recovered interior renderer against the current V6 entry.
     await zionPage.goto(origin + '/', { waitUntil: 'domcontentloaded' });
     // Reduced motion still prepares the renderer, then arrives without a click.

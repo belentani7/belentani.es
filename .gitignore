@@ -104,3 +104,6 @@ labs/zion-java/out/
 /coverage/
 /playwright-report/
 /test-results/
+
+# Three.js static renderer, generated from the pinned dependency at build/dev time.
+/public/zion/vendor/three/
