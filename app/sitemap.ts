@@ -18,6 +18,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
     '/studio-creativo',
     '/judas',
     '/judas-era',
+    '/omega-living.html',
     '/musica',
     '/prensa',
     ...judasChapters.map((chapter) => `/judas/${chapter.id}`),
