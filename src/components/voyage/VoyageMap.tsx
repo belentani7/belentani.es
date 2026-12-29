@@ -151,7 +151,7 @@ export function VoyageMap({
   return (
     <div ref={containerRef} style={{ width: '100%', height: '100%' }}>
       <Canvas
-        camera={{ position: cinematicEntry ? [0, 8, 118] : [0, 31, 48], fov: 48, near: 0.08, far: 520 }}
+        camera={{ position: cinematicEntry ? [0, 8, 148] : [0, 31, 48], fov: 48, near: 0.08, far: 520 }}
         dpr={[1, limiteDpr]}
         frameloop={modoLoop}
         gl={{
@@ -660,8 +660,8 @@ function EntryFlight({ reduced, onReady, onComplete, progressRef }: {
     return () => { cancelled = true; };
   }, [gl, scene, camera]);
   const path = useMemo(() => new THREE.CatmullRomCurve3([
-    new THREE.Vector3(0, 8, 118),
-    new THREE.Vector3(0, 7, 92),
+    new THREE.Vector3(0, 8, 148),
+    new THREE.Vector3(0, 7, 105),
     new THREE.Vector3(-9, 5, 43),
     new THREE.Vector3(-18, 3.4, 10),
     new THREE.Vector3(-4, 4.2, -8),
@@ -685,16 +685,19 @@ function EntryFlight({ reduced, onReady, onComplete, progressRef }: {
     progressRef.current = progress;
     const env = entryEnvelope(progress);
     // Hold on the singularity, then accelerate into the galaxy and brake into the atlas.
-    const ease = 0.05 * THREE.MathUtils.smoothstep(progress, 0.05, 0.22)
-      + 0.79 * THREE.MathUtils.smoothstep(progress, 0.20, 0.76)
-      + 0.16 * THREE.MathUtils.smoothstep(progress, 0.76, 1);
+    const ease = 0.07 * THREE.MathUtils.smoothstep(progress, 0.035, 0.23)
+      + 0.77 * THREE.MathUtils.smoothstep(progress, 0.16, 0.78)
+      + 0.16 * THREE.MathUtils.smoothstep(progress, 0.71, 1);
     path.getPointAt(Math.min(1, ease), camera.position);
     path.getPointAt(Math.min(1, ease + 0.045 + env.warp * 0.06), ahead);
     target.copy(ahead).lerp(origin, 0.23 + 0.77 * Math.max(env.settle, 1 - THREE.MathUtils.smoothstep(progress, 0.12, 0.29)));
     camera.lookAt(target);
-    camera.rotateZ(Math.sin(progress * Math.PI * 3) * 0.13 * env.warp);
+    camera.rotateZ(Math.sin(progress * Math.PI * 3) * 0.085 * env.warp);
     if (camera instanceof THREE.PerspectiveCamera) {
-      camera.fov = 48 - 19 * THREE.MathUtils.smoothstep(progress, 0.03, 0.16) * (1 - THREE.MathUtils.smoothstep(progress, 0.16, 0.30)) + env.warp * 29;
+      // Optical zoom into ignition, wide-angle acceleration and a smooth 48° landing.
+      const opticalZoom = THREE.MathUtils.smoothstep(progress, 0.025, 0.15)
+        * (1 - THREE.MathUtils.smoothstep(progress, 0.15, 0.32));
+      camera.fov = 48 - 24 * opticalZoom + env.warp * 33;
       camera.updateProjectionMatrix();
     }
     if (progress === 1) {
