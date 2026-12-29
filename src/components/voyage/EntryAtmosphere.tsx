@@ -40,7 +40,19 @@ void main(){
   float disk=exp(-abs(d.y)*7.);
   float grain=pow(noise3(d*125.+n),13.);
   vec3 spiral=vec3(.55,.025,.085)*(arms*disk*(.18+dust*.6)+grain*disk*.74);
-  vec3 col=(red+blue+gold+spiral)*uReveal;
+  // Multi-scale luminous filaments, foreground dust lanes and a warm galactic nucleus.
+  float lane=noise3(p*3.1+vec3(n*3.7,dust*2.,1.4));
+  float absorption=smoothstep(.35,.68,lane)*band;
+  float ridges=pow(max(0.,1.-abs(2.*lane-1.)),8.);
+  float nucleus=exp(-pow(length(vec2(d.x+.12,d.y*3.4)),2.)*13.);
+  vec3 fine=vec3(.40,.035,.15)*ridges*cloud*.48
+    +vec3(.32,.13,.048)*nucleus*band*.45;
+  #ifdef ENTRY_HIGH_DETAIL
+    float wisps=noise3(p*9.+vec3(n*6.,1.,dust*4.));
+    float filament=pow(max(0.,1.-abs(wisps*2.-1.)),12.);
+    fine+=vec3(.36,.095,.15)*filament*cloud*.32;
+  #endif
+  vec3 col=((red+blue+gold+spiral)*(1.-absorption*.58)+fine)*uReveal;
   gl_FragColor=vec4(col,1.);
 }`;
 // Camera-independent, single-pass singularity and expanding shock front.
@@ -100,10 +112,13 @@ uniform float uWarp;
 varying float vAlpha;
 varying float vSeed;
 void main(){
-  float travel=uTime*12.+uTime*uTime*3.4;
-  float z=mod(aOrigin.z-travel,105.)+3.;
-  float length=0.16+uWarp*(3.+aSeed*17.);
-  vec3 pos=vec3(aOrigin.xy,-z-aEnd*length);
+  float travel=uTime*10.+uTime*uTime*3.1;
+  float depthSpeed=mix(.82,1.18,aSeed);
+  float z=mod(aOrigin.z-travel*depthSpeed,105.)+3.;
+  float length=0.16+uWarp*(2.+pow(aSeed,2.)*24.);
+  float drift=.12*sin(uTime*.6+z*.035+aSeed*6.28)*uWarp;
+  mat2 twist=mat2(cos(drift),-sin(drift),sin(drift),cos(drift));
+  vec3 pos=vec3(twist*aOrigin.xy,-z-aEnd*length);
   float nearFade=smoothstep(3.,12.,z);
   float farFade=1.-smoothstep(80.,108.,z);
   vAlpha=nearFade*farFade*uWarp*(1.-aEnd*.92)*(.28+aSeed*.68);
@@ -114,7 +129,8 @@ const streakFragment = `
 varying float vAlpha;
 varying float vSeed;
 void main(){
-  vec3 col=mix(vec3(1.,.15,.28),vec3(.61,.77,1.),smoothstep(.25,.95,vSeed));
+  vec3 col=mix(vec3(1.,.11,.24),vec3(1.,.72,.38),smoothstep(.24,.62,vSeed));
+  col=mix(col,vec3(.70,.84,1.),smoothstep(.68,.98,vSeed));
   gl_FragColor=vec4(col,vAlpha);
 }`;
 export function EntryAtmosphere({ progress, lightweight }: {
@@ -130,14 +146,15 @@ export function EntryAtmosphere({ progress, lightweight }: {
   const tunnel = useRef<THREE.LineSegments>(null);
   const skyMaterial=useMemo(()=>new THREE.ShaderMaterial({
     vertexShader:skyVertex,fragmentShader:skyFragment,side:THREE.BackSide,
-    depthWrite:false,uniforms:{uTime:{value:0},uReveal:{value:0}},
-  }),[]);
+    depthWrite:false,defines:lightweight?{}:{ENTRY_HIGH_DETAIL:1},
+    uniforms:{uTime:{value:0},uReveal:{value:0}},
+  }),[lightweight]);
   const streakMaterial=useMemo(()=>new THREE.ShaderMaterial({
     vertexShader:streakVertex,fragmentShader:streakFragment,transparent:true,
     depthWrite:false,blending:THREE.AdditiveBlending,uniforms:{uTime:{value:0},uWarp:{value:0}},
   }),[]);
   const geometry=useMemo(()=>{
-    const count=lightweight?400:1500;
+    const count=lightweight?600:2600;
     const origin=new Float32Array(count*6),seed=new Float32Array(count*2),end=new Float32Array(count*2);
     let s=817;const random=()=>{s=(Math.imul(s,1664525)+1013904223)>>>0;return s/4294967296;};
     for(let i=0;i<count;i++){
@@ -152,7 +169,8 @@ export function EntryAtmosphere({ progress, lightweight }: {
     return g;
   },[lightweight]);
   useEffect(()=>()=>{geometry.dispose();},[geometry]);
-  useEffect(()=>()=>{skyMaterial.dispose();streakMaterial.dispose();bangMaterial.dispose();},[skyMaterial,streakMaterial,bangMaterial]);
+  useEffect(()=>()=>{skyMaterial.dispose();},[skyMaterial]);
+  useEffect(()=>()=>{streakMaterial.dispose();bangMaterial.dispose();},[streakMaterial,bangMaterial]);
   useFrame(({camera,size})=>{
     const p=progress.current;
     const env=entryEnvelope(p);
@@ -161,7 +179,7 @@ export function EntryAtmosphere({ progress, lightweight }: {
     bangMaterial.uniforms.uAspect.value=size.width/Math.max(1,size.height);
     if(bang.current)bang.current.visible=p<.34;
     skyMaterial.uniforms.uTime.value=time;
-    skyMaterial.uniforms.uReveal.value=env.reveal;
+    skyMaterial.uniforms.uReveal.value=env.reveal*(1-env.settle);
     streakMaterial.uniforms.uTime.value=time;
     streakMaterial.uniforms.uWarp.value=env.warp;
     if(sky.current)sky.current.position.copy(camera.position);
