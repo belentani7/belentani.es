@@ -5,8 +5,8 @@
   "scripts": {
     "prebuild": "node scripts/check-boundaries.mjs && node scripts/check-renderer-stack.mjs",
     "check:boundaries": "node scripts/check-boundaries.mjs",
-    "dev": "next dev",
-    "build": "next build && node scripts/shield-audit.mjs --self-test .next/static public",
+    "dev": "node scripts/prepare-zion-vendor.mjs && next dev",
+    "build": "node scripts/prepare-zion-vendor.mjs && next build && node scripts/shield-audit.mjs --self-test .next/static public",
     "start": "next start",
     "lint": "eslint .",
     "typecheck": "tsc --noEmit -p tsconfig.typecheck.json",
