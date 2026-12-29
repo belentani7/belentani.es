@@ -1016,7 +1016,7 @@
       <div class="brand">
         <div class="brand-mark"></div>
         <div class="brand-copy">
-          <strong>OMEGA // NOIACORE</strong>
+          <strong><a style="color:inherit;pointer-events:auto" href="/judas-era">← Judas</a> / Ω</strong>
           <span>LIVING UNIVERSE VISUAL ENGINE · R185</span>
         </div>
       </div>
@@ -1040,14 +1040,13 @@
     </header>
 
     <section class="hero" aria-labelledby="hero-title">
-      <p class="eyebrow">Synthetic cosmos // biological signal</p>
+      <p class="eyebrow">Era V · Después de Judas</p>
       <h1 id="hero-title">
         <span class="solid">Living</span>
         <span class="outline">Universe</span>
       </h1>
       <p class="hero-description">
-        Un sistema visual en tiempo real donde <strong>la materia respira</strong>: planeta procedural,
-        máquina orgánica, diamante refractivo y llave dorada PBR dentro de un vacío de neón rojo.
+        La primera nota hizo vibrar la llave. A su alrededor, el polvo tomó la forma de un planeta. Ahora <strong>la materia respira</strong> al ritmo de su voz.
       </p>
       <div class="hero-actions">
         <button class="pill-btn primary" type="button" data-focus="planet">
@@ -1117,8 +1116,8 @@
   <div id="fatal" role="alert">
     <h2>El motor 3D no pudo iniciar</h2>
     <p>
-      Abre esta página mediante el lanzador PowerShell incluido o con un servidor local.
-      Comprueba también que la aceleración por hardware esté activada en el navegador.
+      La llave de Judas vibra con la primera nota y la materia toma forma. <a style="color:inherit" href="/judas-era">Volver a Judas</a>
+      Para explorar el planeta, comprueba que la aceleración por hardware esté activada en el navegador.
     </p>
     <code id="fatalMessage">Error desconocido</code>
   </div>
@@ -1135,7 +1134,7 @@
         var message = document.getElementById("fatalMessage");
         if (fatal && message) {
           message.textContent = window.__OMEGA_BOOT_ERROR__ ||
-            "No se cargaron los módulos remotos de Three.js. Usa INICIAR_OMEGA.ps1 y verifica la conexión.";
+            "No se pudo cargar el universo 3D. Comprueba tu conexión o vuelve a Judas.";
           fatal.classList.add("show");
           document.getElementById("boot")?.classList.add("done");
         }
@@ -2130,7 +2129,7 @@
           diamond: ["Spectral Diamond", "Transmisión física, IOR 2.417 y dispersión cromática."],
           planet: ["Living Planet", "Superficie procedural, respiración y venas bioeléctricas."],
           machine: ["Alive Machine", "Iris, anillos y placas metálicas con pulso orgánico."],
-          key: ["Golden Key", "Metal PBR, microarañazos y energía ritual dorada."]
+          key: ["Golden Key", "Cada arañazo guarda una mañana que volvió a ser suya."]
         };
 
         const [title, subtitle] = titles[name];

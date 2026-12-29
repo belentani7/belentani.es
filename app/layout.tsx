@@ -6,16 +6,16 @@ import BelentaniI18nProvider from '@/components/I18nProvider';
 
 export const metadata: Metadata = {
   metadataBase: new URL('https://belentani.es'),
-  title: 'BELENTANI OS | Sistema operativo web WebGL',
-  description: 'BELENTANI OS: sistema operativo web WebGL para música, galaxias interactivas, educación y herramientas creativas.',
+  title: 'BELENTANI · Música y universo JUDAS',
+  description: 'Pedro Belentani. Música, cine y mundos interactivos de JUDAS y OMEGA.',
   authors: [{ name: 'Belentani' }],
   robots: { index: true, follow: true },
   openGraph: {
-    title: 'BELENTANI OS — Sistema operativo web WebGL',
-    description: 'Música, imagen, educación y galaxias interactivas de BELENTANI.',
+    title: 'BELENTANI · Música y universo JUDAS',
+    description: 'Pedro Belentani. Música, cine y mundos interactivos de JUDAS y OMEGA.',
     type: 'website',
     locale: 'es_ES',
-    siteName: 'BELENTANI OS',
+    siteName: 'BELENTANI',
     images: [{ url: '/media/artist/pedro-2024-portrait.jpg', alt: 'Retrato artístico de BELENTANI' }],
   },
   twitter: {

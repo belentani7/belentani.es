@@ -188,7 +188,7 @@ async function run() {
     assert.deepEqual(destinations, [
       '/artista', '/musica', '/discografia', '/judas', '/omega-living.html', '/galaxia',
       '/galeria', '/zion/studio.html', '/zion/lab.html', '/prensa',
-      '/ecosistema#proyectos', '/school#education-dock',
+      '/tour', '/eras.html',
     ].sort());
     if (supportsPortalGL) await rootMenu.locator('nav[data-portal-renderer="ready"]').waitFor({ timeout: 15000 });
     await zionPage.screenshot({path:path.join(output,'zion-webgl-main-menu.png')});
