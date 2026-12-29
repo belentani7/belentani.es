@@ -28,7 +28,6 @@ export const PLATFORM_NAV_UTILITY = [
   { label: 'Antigravity', href: '/maquina' },
   { label: 'Futuro', href: '/future-era' },
   { label: 'AI Lab', href: '/ai-lab' },
-  { label: 'Academia', href: '/school' },
   { label: 'Estudio', href: '/studio-creativo' },
 ] as const;
 

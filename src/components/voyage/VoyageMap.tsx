@@ -110,6 +110,15 @@ export function VoyageMap({
 }) {
   const reduced = useReducedMotion();
   const entryProgress = useRef(0);
+  // FLY (higher) — temporary home-only visual, automatically expires at midnight CET.
+  const [flyFeather, setFlyFeather] = useState(false);
+  useEffect(() => {
+    const end = Date.parse('2026-12-31T23:00:00Z');
+    if (window.location.pathname !== '/' || Date.now() >= end) return;
+    setFlyFeather(true);
+    const timer = window.setTimeout(() => setFlyFeather(false), end - Date.now());
+    return () => window.clearTimeout(timer);
+  }, []);
   const containerRef = useRef<HTMLDivElement>(null);
   const cenaVisivel = usePausaCenaInvisivel(containerRef);
   const [orcamento, setOrcamento] = useState<OrcamentoWebGlUhd620>(() => detectarPerfilGpuIntegrada());
@@ -142,7 +151,7 @@ export function VoyageMap({
   return (
     <div ref={containerRef} style={{ width: '100%', height: '100%' }}>
       <Canvas
-        camera={{ position: cinematicEntry ? [0, 8, 118] : [0, 31, 48], fov: 48, near: 0.08, far: 520 }}
+        camera={{ position: cinematicEntry ? [0, 8, 148] : [0, 31, 48], fov: 48, near: 0.08, far: 520 }}
         dpr={[1, limiteDpr]}
         frameloop={modoLoop}
         gl={{
@@ -204,11 +213,122 @@ export function VoyageMap({
           currentId={currentId}
           reduced={reduced}
           permitirTransmissaoFbo={orcamento.permitirTransmissaoFbo}
+          cinematicProgress={cinematicEntry ? entryProgress : undefined}
         />
         {cinematicEntry && <><EntryFlight progressRef={entryProgress} reduced={reduced} onReady={onEntryReady} onComplete={onEntryComplete} /><EntryAtmosphere progress={entryProgress} lightweight={orcamento.gpuIntegrada} /></>}
+        {flyFeather && <FlyWhiteFeather lightweight={orcamento.gpuIntegrada} reduced={reduced} progress={cinematicEntry ? entryProgress : undefined} />}
         {interactive && <CameraFlight places={places} focusId={focusId} resetToken={resetToken} reduced={reduced} />}
       </Canvas>
     </div>
+  );
+}
+
+/** FLY (higher): sculpted rachis and individual curved, tapered barb ribbons.
+ * One indexed mesh for all barbs, one for the quill; no textures or external assets.
+ */
+function FlyWhiteFeather({ lightweight, reduced, progress }: {
+  lightweight: boolean; reduced: boolean; progress?: { current: number };
+}) {
+  const group = useRef<THREE.Group>(null);
+  const sculpture = useRef<THREE.Group>(null);
+  const offset = useMemo(() => new THREE.Vector3(), []);
+  const geometry = useMemo(() => {
+    const positions: number[] = [], colors: number[] = [], indices: number[] = [];
+    const count = lightweight ? 150 : 260;
+    const steps = lightweight ? 6 : 9;
+    const spineX = (t: number) => .14 * Math.sin(t * Math.PI) - .055 * t * t;
+    const spineZ = (t: number) => .11 * Math.sin(t * Math.PI * .83);
+    for (const side of [-1, 1]) {
+      for (let i = 0; i < count; i++) {
+        const t = .075 + .90 * i / (count - 1);
+        const width = Math.pow(Math.sin(Math.PI * t), .77) * (side === 1 ? .57 : .43);
+        const variation = 1 + .024 * Math.sin(i * 2.39996) + .014 * Math.cos(i * .83);
+        const split = 1 - .12 * Math.pow(Math.max(0, Math.sin(i * .127 + side)), 22);
+        const base = positions.length / 3;
+        for (let j = 0; j <= steps; j++) {
+          const u = j / steps;
+          const x = spineX(t) + side * width * variation * split * Math.pow(u, 1.08);
+          const y = -1.32 + t * 2.65 + (.24 + width * .72) * u * (1 - .25 * t);
+          const z = spineZ(t) + .19 * Math.sin(Math.PI * u) * width + side * .06 * u * u;
+          const thickness = (lightweight ? .008 : .0055) * (1 - .86 * u);
+          const shade = .72 + .26 * (1 - u * .38) + .035 * Math.sin(i * 1.7);
+          for (const edge of [-1, 1]) {
+            positions.push(x, y + edge * thickness, z + edge * thickness * .3);
+            colors.push(shade, shade * .993, Math.min(1, shade * 1.015));
+          }
+          if (j < steps) {
+            const k = base + j * 2;
+            if (side > 0) indices.push(k, k + 1, k + 2, k + 1, k + 3, k + 2);
+            else indices.push(k, k + 2, k + 1, k + 1, k + 2, k + 3);
+          }
+        }
+      }
+    }
+    const vanes = new THREE.BufferGeometry();
+    vanes.setAttribute('position', new THREE.Float32BufferAttribute(positions, 3));
+    vanes.setAttribute('color', new THREE.Float32BufferAttribute(colors, 3));
+    vanes.setIndex(indices);
+    vanes.computeVertexNormals();
+    const points = Array.from({ length: 28 }, (_, i) => {
+      const t = i / 27;
+      return new THREE.Vector3(spineX(t), -1.58 + 2.89 * t, spineZ(t));
+    });
+    const rachis = new THREE.TubeGeometry(new THREE.CatmullRomCurve3(points), 48, .016, 8, false);
+    return { vanes, rachis };
+  }, [lightweight]);
+  const material = useMemo(() => new THREE.ShaderMaterial({
+    side: THREE.DoubleSide,
+    vertexColors: true,
+    vertexShader: `
+      varying vec3 vNormal; varying vec3 vView; varying vec3 vTint;
+      void main(){
+        vec4 mv=modelViewMatrix*vec4(position,1.);
+        vNormal=normalize(normalMatrix*normal); vView=normalize(-mv.xyz); vTint=color;
+        gl_Position=projectionMatrix*mv;
+      }`,
+    fragmentShader: `
+      varying vec3 vNormal; varying vec3 vView; varying vec3 vTint;
+      void main(){
+        vec3 n=normalize(vNormal); if(!gl_FrontFacing)n=-n;
+        float rim=pow(1.-clamp(abs(dot(n,normalize(vView))),0.,1.),2.);
+        float key=max(0.,dot(n,normalize(vec3(-.6,.7,1.))));
+        float silk=pow(max(0.,dot(n,normalize(vec3(.4,.1,1.)))),12.);
+        vec3 col=vTint*(.52+.42*key)+vec3(.30,.34,.40)*rim+vec3(.12)*silk;
+        gl_FragColor=vec4(clamp(col,0.,1.),1.);
+        #include <colorspace_fragment>
+      }`,
+  }), []);
+  useEffect(() => () => {
+    geometry.vanes.dispose(); geometry.rachis.dispose();
+  }, [geometry]);
+  useEffect(() => () => material.dispose(), [material]);
+  useFrame(({ camera, size, clock }) => {
+    if (!group.current || !sculpture.current) return;
+    const p = progress?.current ?? 1;
+    group.current.visible = p >= .83;
+    const t = reduced ? 0 : clock.elapsedTime;
+    const distance = 8;
+    const halfHeight = camera instanceof THREE.PerspectiveCamera
+      ? Math.tan(THREE.MathUtils.degToRad(camera.fov * .5)) * distance : 3.5;
+    const aspect = size.width / Math.max(1, size.height);
+    offset.set(halfHeight * aspect * (aspect < .8 ? .42 : .48),
+      halfHeight * (.13 + .045 * Math.sin(t * .7)), -distance);
+    group.current.position.copy(offset.applyQuaternion(camera.quaternion).add(camera.position));
+    group.current.quaternion.copy(camera.quaternion);
+    const scale = halfHeight * Math.min(.38, aspect * .52) * (.65 + .35 * THREE.MathUtils.smoothstep(p,.83,1));
+    group.current.scale.setScalar(scale);
+    sculpture.current.rotation.set(.16 + Math.sin(t * .43) * .17,
+      .26 + Math.sin(t * .51) * .58, -.37 + Math.sin(t * .37) * .13);
+  });
+  return (
+    <group ref={group} visible={false}>
+      <group ref={sculpture}>
+        <mesh geometry={geometry.vanes} material={material} raycast={() => undefined} />
+        <mesh geometry={geometry.rachis} raycast={() => undefined}>
+          <meshBasicMaterial color="#f4f2e9" />
+        </mesh>
+      </group>
+    </group>
   );
 }
 
@@ -437,12 +557,13 @@ function GalaxyRoutes({ places, currentId }: { places: VoyagePlace[]; currentId:
 }
 
 function VoyageShip({
-  places, currentId, reduced, permitirTransmissaoFbo,
+  places, currentId, reduced, permitirTransmissaoFbo, cinematicProgress,
 }: {
   places: VoyagePlace[];
   currentId: string;
   reduced: boolean;
   permitirTransmissaoFbo: boolean;
+  cinematicProgress?: { current: number };
 }) {
   const group = useRef<THREE.Group>(null);
   const engine = useRef<THREE.Mesh>(null);
@@ -451,11 +572,30 @@ function VoyageShip({
     [index, places.length]);
   const alvoOlhar = useMemo(() => destination.clone().add(new THREE.Vector3(0.3, 0.1, -2)), [destination]);
 
+  const chaseOffset = useMemo(() => new THREE.Vector3(), []);
+  const chaseRotation = useMemo(() => new THREE.Quaternion(), []);
+  const forwardRotation = useMemo(() => new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0, 1, 0), Math.PI), []);
   useFrame((state, delta) => {
     if (!group.current) return;
-    if (reduced) group.current.position.copy(destination);
-    else group.current.position.lerp(destination, 1 - Math.exp(-Math.min(delta, 0.05) * 1.6));
-    group.current.lookAt(alvoOlhar);
+    if (cinematicProgress) {
+      const p = cinematicProgress.current;
+      const env = entryEnvelope(p);
+      const reveal = THREE.MathUtils.smoothstep(p, 0.16, 0.27);
+      group.current.visible = p >= 0.16;
+      chaseOffset.set(Math.sin(p * 18) * 0.22 * env.warp, -1.05 - env.warp * 0.3, -6.5 + env.warp * 1.25);
+      chaseOffset.applyQuaternion(state.camera.quaternion).add(state.camera.position);
+      group.current.position.copy(chaseOffset).lerp(destination, env.settle);
+      group.current.lookAt(alvoOlhar);
+      chaseRotation.copy(state.camera.quaternion).multiply(forwardRotation);
+      group.current.quaternion.slerp(chaseRotation, 1 - env.settle);
+      group.current.scale.setScalar(0.62 * Math.max(0.01, reveal));
+    } else {
+      group.current.visible = true;
+      group.current.scale.setScalar(0.62);
+      if (reduced) group.current.position.copy(destination);
+      else group.current.position.lerp(destination, 1 - Math.exp(-Math.min(delta, 0.05) * 1.6));
+      group.current.lookAt(alvoOlhar);
+    }
     if (engine.current && !reduced) {
       const pulse = 1 + Math.sin(state.clock.elapsedTime * 11) * 0.18;
       engine.current.scale.setScalar(pulse);
@@ -508,20 +648,32 @@ function EntryFlight({ reduced, onReady, onComplete, progressRef }: {
   const frames = useRef(0);
   const elapsed = useRef(0);
   const finished = useRef(false);
+  const compiled = useRef(false);
+  const { gl, scene, camera } = useThree();
+  useEffect(() => {
+    let cancelled = false;
+    compiled.current = false;
+    void gl.compileAsync(scene, camera).then(() => { if (!cancelled) compiled.current = true; }).catch(() => {
+      // The regular rendering loop provides the fallback shader compilation path.
+      if (!cancelled) compiled.current = true;
+    });
+    return () => { cancelled = true; };
+  }, [gl, scene, camera]);
   const path = useMemo(() => new THREE.CatmullRomCurve3([
-    new THREE.Vector3(0, 8, 118),
-    new THREE.Vector3(-15, 7, 75),
-    new THREE.Vector3(-32, 6, 32),
-    new THREE.Vector3(-16, 5, 6),
-    new THREE.Vector3(4, 3.8, -9),
-    new THREE.Vector3(24, 8, -18),
-    new THREE.Vector3(42, 16, 12),
+    new THREE.Vector3(0, 8, 148),
+    new THREE.Vector3(0, 7, 105),
+    new THREE.Vector3(-9, 5, 43),
+    new THREE.Vector3(-18, 3.4, 10),
+    new THREE.Vector3(-4, 4.2, -8),
+    new THREE.Vector3(19, 5.5, -24),
+    new THREE.Vector3(38, 15, 7),
     new THREE.Vector3(0, 31, 48),
   ], false, 'centripetal'), []);
   const target = useMemo(() => new THREE.Vector3(), []);
   const ahead = useMemo(() => new THREE.Vector3(), []);
+  const origin = useMemo(() => new THREE.Vector3(), []);
   useFrame(({ camera }, delta) => {
-    if (finished.current) return;
+    if (finished.current || !compiled.current) return;
     if (++frames.current < 3) {
       camera.position.copy(path.getPoint(0));
       camera.lookAt(0,0,0);
@@ -532,14 +684,20 @@ function EntryFlight({ reduced, onReady, onComplete, progressRef }: {
     const progress = elapsed.current / ENTRY_SECONDS;
     progressRef.current = progress;
     const env = entryEnvelope(progress);
-    const ease = THREE.MathUtils.smoothstep(progress, 0, 1);
-    path.getPointAt(ease, camera.position);
-    path.getPointAt(Math.min(1,ease+.075),ahead);
-    target.copy(ahead).lerp(new THREE.Vector3(0,0,0),.55+.45*env.settle);
+    // Hold on the singularity, then accelerate into the galaxy and brake into the atlas.
+    const ease = 0.07 * THREE.MathUtils.smoothstep(progress, 0.035, 0.23)
+      + 0.77 * THREE.MathUtils.smoothstep(progress, 0.16, 0.78)
+      + 0.16 * THREE.MathUtils.smoothstep(progress, 0.71, 1);
+    path.getPointAt(Math.min(1, ease), camera.position);
+    path.getPointAt(Math.min(1, ease + 0.045 + env.warp * 0.06), ahead);
+    target.copy(ahead).lerp(origin, 0.23 + 0.77 * Math.max(env.settle, 1 - THREE.MathUtils.smoothstep(progress, 0.12, 0.29)));
     camera.lookAt(target);
-    camera.rotateZ(Math.sin(progress*Math.PI*2)*.08*env.warp);
+    camera.rotateZ(Math.sin(progress * Math.PI * 3) * 0.085 * env.warp);
     if (camera instanceof THREE.PerspectiveCamera) {
-      camera.fov=48+env.warp*13;
+      // Optical zoom into ignition, wide-angle acceleration and a smooth 48° landing.
+      const opticalZoom = THREE.MathUtils.smoothstep(progress, 0.025, 0.15)
+        * (1 - THREE.MathUtils.smoothstep(progress, 0.15, 0.32));
+      camera.fov = 48 - 24 * opticalZoom + env.warp * 33;
       camera.updateProjectionMatrix();
     }
     if (progress === 1) {

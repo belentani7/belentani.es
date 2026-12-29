@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Escenas WebGL en tiempo real · BELENTANI</title>
+  <meta name="description" content="Galería WebGL2 sin librerías externas: océano procedural, galaxia espiral de partículas y un catamarán low-poly. Motor propio en JavaScript ESM con control de calidad, pausa y descripciones textuales accesibles.">
+  <meta name="theme-color" content="#070b14">
+  <meta name="color-scheme" content="dark light">
+  <link rel="canonical" href="https://belentani.es/webgl/">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="BELENTANI">
+  <meta property="og:locale" content="es_ES">
+  <meta property="og:title" content="Escenas WebGL en tiempo real · BELENTANI">
+  <meta property="og:description" content="Océano procedural, galaxia de partículas y un catamarán low-poly renderizados con un motor WebGL2 propio, sin dependencias ni CDN.">
+  <meta property="og:url" content="https://belentani.es/webgl/">
+  <meta name="twitter:card" content="summary">
+  <link rel="stylesheet" href="./styles.css">
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "WebApplication",
+    "name": "Escenas WebGL de BELENTANI",
+    "url": "https://belentani.es/webgl/",
+    "applicationCategory": "DesignApplication",
+    "operatingSystem": "Navegador web con WebGL2",
+    "inLanguage": "es",
+    "description": "Galería de tres escenas WebGL2 —océano procedural, galaxia espiral y catamarán low-poly— renderizadas con un motor propio en JavaScript ESM, sin dependencias externas.",
+    "isPartOf": {
+      "@type": "WebSite",
+      "name": "BELENTANI",
+      "url": "https://belentani.es/"
+    },
+    "author": {
+      "@type": "Person",
+      "name": "Pedro Marcos Santos Belentani"
+    },
+    "featureList": [
+      "Océano procedural con ondas en el vertex shader",
+      "Galaxia espiral de hasta 64 000 partículas",
+      "Catamarán low-poly con geometría generada en CPU",
+      "Selector de calidad Auto, Alto, Balanceado y ECO",
+      "Pausa y respeto a prefers-reduced-motion"
+    ]
+  }
+  </script>
+</head>
+<body>
+  <a class="skip-link" href="#contenido">Saltar al contenido</a>
+
+  <header class="site-header">
+    <p class="site-header__brand">
+      <a class="site-header__link" href="../">BELENTANI</a>
+      <span aria-hidden="true">·</span>
+      <span>WebGL</span>
+    </p>
+    <h1>Escenas WebGL en tiempo real</h1>
+    <p class="site-header__lead">
+      Tres escenas dibujadas con un motor WebGL2 propio de unas pocas centenas de líneas: sin Three.js,
+      sin CDN y sin peticiones de red más allá de este HTML, la hoja de estilos y los módulos ESM.
+      Arrastra sobre el visor para orbitar y usa la rueda para acercar.
+    </p>
+  </header>
+
+  <main id="contenido" class="layout">
+    <section class="stage" aria-label="Visor 3D interactivo">
+      <div class="stage__viewport">
+        <canvas
+          id="scene-canvas"
+          class="stage__canvas"
+          width="1280"
+          height="720"
+          tabindex="0"
+          role="img"
+          aria-label="Visor 3D. Arrastra con el puntero para orbitar la cámara y usa la rueda para acercar. Con el teclado: flechas para girar, más y menos para la distancia, R para centrar."
+        >
+          Tu navegador no puede mostrar el visor 3D. Abajo tienes la descripción textual de la escena.
+        </canvas>
+        <p class="stage__badge" aria-hidden="true">
+          <span id="fps-value">—</span> FPS · <span id="quality-badge">Auto</span>
+        </p>
+      </div>
+
+      <div id="fallback-host" class="fallback-host" hidden></div>
+
+      <div class="controls">
+        <div class="controls__group" role="group" aria-label="Escenas">
+          <button type="button" class="chip" data-scene="ocean" aria-pressed="false">1 · Océano</button>
+          <button type="button" class="chip" data-scene="galaxy" aria-pressed="false">2 · Galaxia</button>
+          <button type="button" class="chip" data-scene="catamaran" aria-pressed="false">3 · Catamarán</button>
+        </div>
+        <div class="controls__group" role="group" aria-label="Calidad gráfica">
+          <button type="button" class="chip" data-quality="auto" aria-pressed="true">Auto</button>
+          <button type="button" class="chip" data-quality="alto" aria-pressed="false">Alto</button>
+          <button type="button" class="chip" data-quality="balanceado" aria-pressed="false">Balanceado</button>
+          <button type="button" class="chip" data-quality="eco" aria-pressed="false">ECO</button>
+        </div>
+        <div class="controls__group" role="group" aria-label="Reproducción y cámara">
+          <button type="button" class="chip" id="toggle-pause" aria-pressed="false">Pausar</button>
+          <button type="button" class="chip" id="reset-camera">Centrar cámara</button>
+        </div>
+      </div>
+
+      <p class="hint">
+        Atajos: <kbd>Espacio</kbd> pausa o reanuda · <kbd>1</kbd> <kbd>2</kbd> <kbd>3</kbd> cambian de escena ·
+        <kbd>←</kbd> <kbd>→</kbd> <kbd>↑</kbd> <kbd>↓</kbd> orbitan · <kbd>R</kbd> centra la cámara.
+      </p>
+
+      <noscript>
+        <p class="noscript">
+          Este visor necesita JavaScript para dibujar las escenas 3D. Sin JavaScript puedes leer la
+          descripción textual de la escena más abajo o volver al <a href="../">sitio principal</a>.
+        </p>
+      </noscript>
+    </section>
+
+    <section class="panel" aria-labelledby="scene-title">
+      <h2 id="scene-title">Océano procedural</h2>
+      <p id="scene-description">
+        Una malla plana se deforma en el vertex shader con cuatro trenes de onda superpuestos; la normal
+        se calcula con la derivada de cada onda, así que la iluminación y el brillo especular reaccionan
+        al relieve sin trabajo en CPU.
+      </p>
+      <h3>Descripción textual de la escena</h3>
+      <p id="scene-alt">
+        Superficie de agua azul oscuro con crestas suaves que se desplazan; el sol produce brillos
+        especulares alargados sobre las olas más altas y el horizonte se pierde en un fondo negro azulado.
+      </p>
+      <p id="scene-status" class="status" role="status" aria-live="polite"></p>
+      <h3>Cómo se dibuja</h3>
+      <ul class="panel__list">
+        <li>Motor propio en módulos ESM: matemáticas, contexto WebGL2, bucle de render, cámara orbital y shaders como cadenas de texto.</li>
+        <li>Calidad Auto: si la media baja de 45 FPS se reduce la densidad de píxeles hasta el 60 % en lugar de bajar de fotogramas.</li>
+        <li>Pausa manual, pausa automática al ocultar la pestaña y respeto a <code>prefers-reduced-motion</code>.</li>
+      </ul>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <p>
+      <a href="../">Volver al sitio de BELENTANI</a>
+      <span aria-hidden="true">·</span>
+      <span>Escenas WebGL estáticas servidas desde <code>/webgl/</code></span>
+    </p>
+  </footer>
+
+  <script type="module" src="./app.js"></script>
+</body>
+</html>
