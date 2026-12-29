@@ -1,5 +1,6 @@
 'use client';
 
+import Link from 'next/link';
 import { useTranslation } from '@/lib/i18n';
 import GalaxyVoyage from '@/components/voyage/GalaxyVoyage';
 import WebGLMenuField from '@/components/canvas/WebGLMenuField';
@@ -31,7 +32,7 @@ export default function HomeClient() {
             <a className="webgl-menu-node" data-webgl-node href="/artista"><span>03 / PERSONA</span><strong>Conocer al artista</strong><b aria-hidden="true">↗</b></a>
             <a className="webgl-menu-node" data-webgl-node href="/omega-living.html"><span>04 / ERA V</span><strong>Entrar en OMEGA Living</strong><b aria-hidden="true">↗</b></a>
             <a className="webgl-menu-node" data-webgl-node href="/galeria"><span>05 / IMAGEN</span><strong>Explorar los mundos</strong><b aria-hidden="true">↗</b></a>
-            <a className="webgl-menu-node" data-webgl-node href="/judas"><span>06 / ERA IV</span><strong>The Judas Experience</strong><b aria-hidden="true">↗</b></a>
+            <Link prefetch={false} className="webgl-menu-node" data-webgl-node href="/judas"><span>06 / ERA IV</span><strong>The Judas Experience</strong><b aria-hidden="true">↗</b></Link>
             <a className="webgl-menu-node" data-webgl-node href="/zion/index.html"><span>07 / ERA III</span><strong>Entrar en ZION</strong><b aria-hidden="true">↗</b></a>
             <a className="webgl-menu-node" data-webgl-node href="/eras.html"><span>08 / TRILOGÍA</span><strong>Recorrer las tres eras</strong><b aria-hidden="true">↗</b></a>
           </nav>
