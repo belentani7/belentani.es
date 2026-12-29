@@ -13,7 +13,7 @@ import WebGLMenuField from '@/components/canvas/WebGLMenuField';
 import styles from './GalaxyVoyage.module.css';
 
 const VoyageMap = dynamic(() => import('./VoyageMap').then((module) => module.VoyageMap), { ssr: false });
-const FEATURED_IDS = ['origen', 'sonic-archive', 'judas-web', 'school'] as const;
+const FEATURED_IDS = ['origen', 'sonic-archive', 'judas-web', 'diamond'] as const;
 const featuredPlaces = FEATURED_IDS.flatMap((id) => VOYAGE_PLACES.filter((place) => place.id === id));
 const otherPlaces = VOYAGE_PLACES.filter((place) => !FEATURED_IDS.some((id) => id === place.id));
 const HEADER_LINKS = PLATFORM_NAVIGATION.filter((item) => ['/artista', '/musica', '/judas'].includes(item.href));
@@ -134,7 +134,7 @@ export default function GalaxyVoyage({ embedded = false, cinematicEntry = false 
       <div className={styles.vignette} aria-hidden="true" />
       <header className={styles.header}>
         <Link href="/artista" className={styles.brand} aria-label="B7 · Página del artista">B<span>7</span>.</Link>
-        <span className={styles.headerName}>BELENTANI OS / WEBGL ATLAS</span>
+        <span className={styles.headerName}>BELENTANI</span>
         <nav className={styles.headerLinks} aria-label="Accesos principales">
           {HEADER_LINKS.map((item) => (
             <Link key={item.href} href={item.href}>
@@ -168,15 +168,15 @@ export default function GalaxyVoyage({ embedded = false, cinematicEntry = false 
         </details>
       </header>
       <div className={styles.intro}>
-        <p className={styles.kicker}>BELENTANI OS / WEBGL · MÚSICA · EDUCACIÓN</p>
+        <p className={styles.kicker}>BELENTANI · MÚSICA Y ERAS</p>
         <h1 id="voyage-title">UNA VOZ.<br /><em>MUCHOS MUNDOS.</em></h1>
-        <p>De São Paulo a Barcelona. Entra por la música de Belentani y recorre los mundos que nacen de ella: JUDAS, la galaxia y sus proyectos creativos.</p>
+        <p>São Paulo · Barcelona</p>
         <div className={styles.actions}>
           <button type="button" onClick={toggleMap} aria-controls="galaxy-cosmos-map" aria-pressed={webgl}>
             {webgl ? 'VOLVER A MODO LIGERO' : 'EXPLORAR EN 3D'} <span aria-hidden="true">{webgl ? '◌' : '✦'}</span>
           </button>
           {webgl && <button type="button" onClick={overview}>VISTA GENERAL <span aria-hidden="true">◎</span></button>}
-          <span>{webgl ? 'ARRASTRA · ACERCA · SELECCIONA · VIAJA' : 'ELIGE UN DESTINO O ACTIVA EL MAPA INMERSIVO'}</span>
+          <span>{webgl ? 'ARRASTRA PARA EXPLORAR' : 'ELIGE UN DESTINO'}</span>
         </div>
         {webglError && <p className={styles.mapStatus} role="status">{webglError}</p>}
         <div className={styles.portalActions}>

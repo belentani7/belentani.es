@@ -1,6 +1,7 @@
 import { fireEvent, render, screen } from '@testing-library/react';
 import { afterEach, expect, test, vi } from 'vitest';
 import { cleanup } from '@testing-library/react';
+import EducationModuleDock from '@/components/education/EducationModuleDock';
 import HomeClient from './home-client';
 
 vi.mock('@/components/voyage/GalaxyVoyage', () => ({
@@ -30,8 +31,15 @@ test('la tercera era se puede abrir desde la portada', () => {
   expect(screen.getByRole('link', { name: /entrar en zion/i }).getAttribute('href')).toBe('/zion/index.html');
 });
 
-test('el catálogo filtra por varias palabras sin tildes y recupera el foco', () => {
+test('la portada artística no mezcla cursos con las eras', () => {
   render(<HomeClient />);
+  expect(screen.queryByRole('searchbox')).toBeNull();
+  expect(screen.queryByText(/buscar cursos|lingua aberta|open school/i)).toBeNull();
+  expect(screen.getByRole('link', {name: /the judas experience/i}).getAttribute('href')).toBe('/judas');
+});
+
+test('el catálogo filtra por varias palabras sin tildes y recupera el foco', () => {
+  render(<EducationModuleDock />);
   const input = screen.getByRole('searchbox');
   fireEvent.change(input, { target: { value: 'lingua idiomas' } });
   expect(screen.getByRole('link', { name: /abrir língua aberta/i }).getAttribute('href')).toBe('https://www.belentani.es/lingua-aberta/lectura/');
@@ -44,7 +52,7 @@ test('el catálogo filtra por varias palabras sin tildes y recupera el foco', ()
 });
 
 test('los filtros de tema se pueden activar y desactivar', () => {
-  render(<HomeClient />);
+  render(<EducationModuleDock />);
   for (const name of ['Idiomas', 'IA', 'UX', 'Python', 'CV']) {
     const topic = screen.getByRole('button', { name });
     fireEvent.click(topic);

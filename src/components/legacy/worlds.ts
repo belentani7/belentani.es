@@ -1,5 +1,5 @@
 export interface World {
-  readonly id: 'judas' | 'agency' | 'school';
+  readonly id: 'judas' | 'galeria' | 'musica';
   readonly title: string;
   readonly category: string;
   readonly subtitle: string;
@@ -16,14 +16,13 @@ export const WORLDS: readonly World[] = [
     accent: '#ff174d', coordinates: [0, 1.15, 0],
   },
   {
-    id: 'agency', title: 'NOIACORE AGENCY', category: 'IA / SAAS / TRUST',
-    subtitle: 'Consultoría de IA, terminales y sistemas con presencia.',
-    href: '/consultoria',
+    id: 'galeria', title: 'GALERÍA', category: 'IMAGEN',
+    subtitle: 'El archivo visual de las eras.', href: '/galeria',
     accent: '#e3b96a', coordinates: [-3.8, -0.85, -0.5],
   },
   {
-    id: 'school', title: 'OPEN SCHOOL', category: 'EDUCACIÓN ABIERTA',
-    subtitle: 'Aprendizaje y herramientas multilingües.', href: '/school',
+    id: 'musica', title: 'ARCHIVO SONORO', category: 'MÚSICA',
+    subtitle: 'Canciones de Belentani.', href: '/musica',
     accent: '#77c9d0', coordinates: [0, -2.65, -1.1],
   },
 ] as const;

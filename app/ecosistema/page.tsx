@@ -2,7 +2,7 @@ import type { Metadata } from 'next';
 import HomeClient from '../home-client';
 
 export const metadata: Metadata = {
-  title: 'Ecosistema BELENTANI · Arte, educación y tecnología',
+  title: 'BELENTANI · Música y eras',
   alternates: { canonical: '/ecosistema' },
 };
 
