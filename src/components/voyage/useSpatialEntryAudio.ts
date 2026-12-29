@@ -26,7 +26,8 @@ export function useSpatialEntryAudio(phase: Phase) {
         const ctx = context.current ?? (context.current = new AudioContext());
         const play = () => {
           if (context.current !== ctx || phaseRef.current !== 'flight' || started.current || ctx.state !== 'running') return;
-          const duration = Math.max(0, ENTRY_SECONDS - 0.2 - (performance.now() - flightStart.current) / 1000);
+          const elapsed = Math.max(0, (performance.now() - flightStart.current) / 1000);
+          const duration = Math.max(0, ENTRY_SECONDS - 0.2 - elapsed);
           if (duration < 0.5) return;
           started.current = true;
           const now = ctx.currentTime;
@@ -37,6 +38,22 @@ export function useSpatialEntryAudio(phase: Phase) {
           const compressor=ctx.createDynamicsCompressor();
           compressor.threshold.value=-16;compressor.ratio.value=3;
           master.connect(compressor).connect(ctx.destination);
+          // Original, decorrelated stereo room response: moving details only.
+          const space=ctx.createConvolver();
+          const impulse=ctx.createBuffer(2,Math.ceil(ctx.sampleRate*1.35),ctx.sampleRate);
+          for(let channel=0;channel<2;channel++){
+            let randomSeed=7919+channel*104729, low=0;
+            const samples=impulse.getChannelData(channel);
+            for(let i=0;i<samples.length;i++){
+              randomSeed=(Math.imul(randomSeed,1664525)+1013904223)>>>0;
+              low=.45*low+.55*(randomSeed/2147483648-1);
+              const t=i/samples.length;
+              samples[i]=low*Math.pow(1-t,3)*Math.min(1,i/Math.max(1,ctx.sampleRate*.018));
+            }
+          }
+          space.buffer=impulse;
+          const wet=ctx.createGain();wet.gain.value=.18;
+          space.connect(wet).connect(master);
           // A diffuse, filtered original noise bed, kept centered beneath moving details.
           const noise=ctx.createBuffer(1,Math.ceil(ctx.sampleRate*2),ctx.sampleRate);
           const data=noise.getChannelData(0);let seed=1977,previous=0;
@@ -61,18 +78,28 @@ export function useSpatialEntryAudio(phase: Phase) {
               panner.panningModel = 'HRTF';
               panner.distanceModel = 'inverse';
               panner.refDistance = 1;
-              const x = new Float32Array(64), z = new Float32Array(64), y = new Float32Array(64);
+              panner.rolloffFactor = .65;
+              const x = new Float32Array(96), z = new Float32Array(96), y = new Float32Array(96);
+              const level = new Float32Array(96);
+              // Stagger independent front-to-back flybys. The bass and wind stay centered.
+              const pass = [.0,.30,.51,.72][index];
               for (let i = 0; i < x.length; i++) {
-                const angle = i / (x.length - 1) * Math.PI * (index === 1 ? 2 : 3) + index * Math.PI;
-                x[i] = Math.sin(angle) * 1.4;
-                z[i] = Math.cos(angle) * 1.4;
-                y[i] = 0.35 * Math.sin(angle * 0.5);
+                const p = (elapsed + duration * i / (x.length - 1)) / ENTRY_SECONDS;
+                const t = (p-pass)*5.2;
+                const sweep = Math.tanh(t);
+                const direction = index % 2 ? -1 : 1;
+                x[i] = direction * (1.7 * sweep + .4);
+                z[i] = 3.2 * sweep;
+                y[i] = .25 + .65 * Math.exp(-t*t);
+                level[i] = .025 + .24 * Math.exp(-t*t*.8);
               }
+              gain.gain.setValueCurveAtTime(level,now,duration);
               panner.positionX.setValueCurveAtTime(x, now, duration);
               panner.positionY.setValueCurveAtTime(y, now, duration);
               panner.positionZ.setValueCurveAtTime(z, now, duration);
               gain.connect(panner);
               panner.connect(master);
+              panner.connect(space);
             }
             voice.start(now);
             voice.stop(now + duration);
