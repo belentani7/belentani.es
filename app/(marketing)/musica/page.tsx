@@ -18,6 +18,7 @@ export const metadata: Metadata = {
 export const dynamic = 'force-dynamic';
 
 import Link from 'next/link';
+import MusicProductionIdent from './MusicProductionIdent';
 
 const CANCIONES = [
   'Mon Amour',
@@ -50,6 +51,7 @@ const HERRAMIENTAS = [
 export default function MusicaPage() {
   return (
     <main className="relative mx-auto min-h-screen max-w-7xl overflow-hidden bg-[#0a0709] px-6 pb-24 pt-16 text-[#f4eee9] sm:px-10 lg:px-14 lg:pt-24">
+      <MusicProductionIdent />
       <p className="font-mono text-xs uppercase tracking-[.32em] text-[#ff9aa8]">BELENTANI / OBRA MUSICAL</p>
       <h1 className="mt-5 max-w-4xl font-serif text-[clamp(3.7rem,9vw,7.8rem)] font-normal leading-[.95] tracking-[-.065em]">La voz es el <em className="font-normal text-[#ef7184]">origen.</em></h1>
       <p className="mt-8 max-w-2xl text-xl leading-9 text-[#d5c8cd]">
