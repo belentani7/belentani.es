@@ -35,3 +35,9 @@ package-lock.json
 !public/*.json
 !public/**/*.json
 !public/assets/judas-canon/manifest.json
+
+# Local development artifacts (not product files)
+/.cursor/
+/.cursorrules
+/AGENTS.md
+/RECOVERY_SOURCE.json
