@@ -1,40 +1,18 @@
-<!-- Plantilla de Pull Request · revisa antes de enviar -->
-
-## Qué cambia
-
-<!-- Una frase. Si el PR hace varias cosas, separalo en varios PRs. -->
-
-## Por qué
-
-<!-- El problema concreto que resuelve. Referencia la issue si existe: Closes #123 -->
+## Resumen
 
 ## Tipo de cambio
 
-- [ ] Corrección de bug
-- [ ] Funcionalidad nueva
+- [ ] Corrección
+- [ ] Nueva funcionalidad
 - [ ] Documentación
-- [ ] Refactor / deuda técnica
-- [ ] Dependencias
-- [ ] CI / infraestructura
+- [ ] Mantenimiento
+- [ ] Seguridad
 
-## Verificación
+## Validación
 
-- [ ] Los checks de CI están en verde
-- [ ] `lint` / `typecheck` pasan
-- [ ] Los tests afectados pasan (nuevos tests si es bug)
-- [ ] Lo probé en local
+- [ ] Ejecuté las comprobaciones disponibles.
+- [ ] Añadí o actualicé pruebas cuando corresponde.
+- [ ] No incluí secretos ni archivos generados.
 
-## Capturas (si toca UI)
+## Riesgos y notas de despliegue
 
-<!-- Antes / Después -->
-
-## Checklist de calidad
-
-- [ ] No he introducido secretos, tokens ni claves (ni en código, ni en logs, ni en tests)
-- [ ] No he añadido ficheros generados, builds ni `.env`
-- [ ] La documentación afectada está actualizada
-- [ ] Los cambios son reversibles y el PR es pequeño
-
-## Seguridad
-
-<!-- Si toca auth, datos personales, pagos o/uploads: describe el análisis. Si no aplica, borra esta sección. -->
