@@ -1,13 +1,11 @@
 import type { Metadata } from 'next';
-import DarkGospelUniverse from '@/components/dark-gospel/DarkGospelUniverse';
+import Link from 'next/link';
 
 export const metadata: Metadata = {
-  title: 'THE DARK GOSPEL — Galáxia Interativa & Áudio Binaural 432 Hz | BELENTANI',
-  description:
-    'Experiência interativa de 14 mundos, linha temporal de 7 atos (4:20), teatro espacial binaural HRTF (O Perdido Que Trouxe A Palavra) e reatividade vocal em tempo real.',
-  alternates: { canonical: '/dark-gospel' },
+  title: 'BELENTANI — Archivo artístico',
+  robots: { index: false, follow: true },
 };
 
-export default function DarkGospelPage() {
-  return <DarkGospelUniverse />;
+export default function ArchivePage() {
+  return <main className="min-h-screen flex flex-col items-center justify-center gap-6 p-8 text-center"><h1>BELENTANI</h1><p>Esta experiencia ya no forma parte del catálogo público.</p><Link href="/judas-era">Explorar JUDAS</Link><Link href="/">Inicio</Link></main>;
 }
