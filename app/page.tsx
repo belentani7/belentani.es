@@ -9,6 +9,8 @@ export const metadata: Metadata = {
 
 export const dynamic = 'force-dynamic';
 
+export const metadata: Metadata = { alternates: { canonical: '/' } };
+
 export default function Home() {
   redirect('/artist-os/index.html');
 }
