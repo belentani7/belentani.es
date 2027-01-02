@@ -16,11 +16,9 @@ export const metadata: Metadata = {
     type: 'website',
     locale: 'es_ES',
     siteName: 'Belentani: The Experience',
-    images: [{ url: '/media/artist/pedro-2024-portrait.jpg', alt: 'Retrato artístico de BELENTANI' }],
   },
   twitter: {
-    card: 'summary_large_image',
-    images: ['/media/artist/pedro-2024-portrait.jpg'],
+    card: 'summary',
   },
 };
 
@@ -31,7 +29,6 @@ const musicGroupSchema = {
   url: 'https://belentani.es',
   description: 'Artista y compositor de pop alternativo, R&B y electrónica experimental.',
   genre: ['Pop alternativo', 'R&B', 'Electrónica experimental'],
-  image: 'https://belentani.es/media/artist/pedro-2024-portrait.jpg',
   sameAs: [
     'https://open.spotify.com/artist/2bU5Ir70YHHuUnq2f3WCYl',
     'https://www.youtube.com/@belentani',

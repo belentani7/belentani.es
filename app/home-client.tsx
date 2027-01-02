@@ -6,7 +6,6 @@ import GalaxyVoyage from '@/components/voyage/GalaxyVoyage';
 import styles from './HumanBecoming.module.css';
 
 export default function HomeClient() {
-  const { t } = useTranslation();
   return (
     <>
       <GalaxyVoyage />
@@ -34,6 +33,15 @@ export default function HomeClient() {
           <p className={styles.signature}>{t('home.hero.title')} <span aria-hidden="true">·</span> {t('home.hero.sub')}</p>
         </div>
       </section>
-    </>
+      <section className={styles.feature} aria-labelledby="judas-era-title">
+        <div><p className={styles.kicker}>ERA NARRATIVA</p><h2 id="judas-era-title">The Judas Experience</h2></div>
+        <div><p>El espejo, la traición y el retorno. Una obra de ficción que conecta música, símbolos y relatos.</p><Link href="/judas-era">Descubrir la era ↗</Link></div>
+      </section>
+      <section className={styles.feature} aria-labelledby="world-title">
+        <div><p className={styles.kicker}>ARTE DIGITAL</p><h2 id="world-title">Universos</h2></div>
+        <div><p>Recorre las escenas de la obra cuando quieras, sin interrumpir la música.</p><Link href="/galaxia">Entrar en la galaxia ↗</Link><Link href="/lore">Leer el relato ↗</Link></div>
+      </section>
+      <footer className={styles.header}><span>BELENTANI</span><nav aria-label="Redes oficiales"><a href="https://www.youtube.com/@belentani">YouTube</a><a href="https://www.instagram.com/belentani_/">Instagram</a></nav></footer>
+    </main>
   );
 }

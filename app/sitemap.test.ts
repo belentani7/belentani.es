@@ -27,17 +27,16 @@ describe('artist site indexability', () => {
   });
 });
 
-describe('real artist sharing and identity', () => {
-  it('publishes a real portrait for the artist, music and press preview cards', () => {
-    const image = resolve(process.cwd(), 'public/media/artist/pedro-2024-portrait.jpg');
-    expect(existsSync(image)).toBe(true);
+describe('artist identity without unapproved images', () => {
+  it('uses official channels and excludes the retired portrait from public pages', () => {
     const layout = readFileSync(resolve(process.cwd(), 'app/layout.tsx'), 'utf8');
-    expect(layout).toContain("card: 'summary_large_image'");
-    expect(layout).toContain("'https://www.instagram.com/belentani_/'");
-    expect(layout).toContain("image: 'https://belentani.es/media/artist/pedro-2024-portrait.jpg'");
+    expect(layout).toContain("card: 'summary'");
+    expect(layout).toContain("https://www.instagram.com/belentani_/");
+    expect(layout).not.toContain('pedro-2024-portrait.jpg');
+    expect(existsSync(resolve(process.cwd(), 'public/media/artist/pedro-2024-portrait.jpg'))).toBe(false);
     for (const route of ['artista', 'musica', 'prensa']) {
       const source = readFileSync(resolve(process.cwd(), 'app/(marketing)', route, 'page.tsx'), 'utf8');
-      expect(source).toContain("images: [{ url: '/media/artist/pedro-2024-portrait.jpg'");
+      expect(source).not.toContain('pedro-2024-portrait.jpg');
     }
   });
 });

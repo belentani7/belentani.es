@@ -11,13 +11,11 @@ export const metadata: Metadata = {
     locale: 'es_ES',
     siteName: 'Belentani: The Experience',
     url: "/artista",
-    images: [{ url: '/media/artist/pedro-2024-portrait.jpg', alt: 'Retrato artístico de BELENTANI' }],
   },
 };
 
 export const dynamic = 'force-dynamic';
 
-import Image from 'next/image';
 import Link from 'next/link';
 
 const selectedSongs = ['Mon Amour', 'Apaga a Luz', 'Heart Breaking'] as const;
@@ -36,8 +34,8 @@ export default function ArtistaPage() {
     <main className="min-h-screen bg-[#11100f] text-[#f2eee8]">
       <section className="relative overflow-hidden border-b border-[#71665b]/35" aria-labelledby="artist-name">
         <div aria-hidden="true" className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_at_0%_0%,rgba(121,80,56,.15),transparent_55%)]" />
-        <div className="relative mx-auto grid max-w-7xl items-stretch lg:grid-cols-[1.05fr_.95fr]">
-          <div className="flex flex-col justify-center px-6 pb-16 pt-14 sm:px-10 lg:py-28 lg:pl-14 lg:pr-12">
+        <div className="relative mx-auto grid max-w-7xl items-stretch">
+          <div className="flex flex-col justify-center px-6 pb-16 pt-14 sm:px-10 lg:py-28 lg:pl-14 lg:pr-14">
             <p className="text-xs font-semibold uppercase tracking-[.3em] text-[#d6bca0]">
               Música independiente / São Paulo — Barcelona
             </p>
@@ -61,20 +59,7 @@ export default function ArtistaPage() {
               </Link>
             </div>
           </div>
-          <figure className="relative min-h-[420px] border-t border-[#71665b]/35 lg:min-h-[720px] lg:border-l lg:border-t-0">
-            <Image
-              src="/media/artist/pedro-2024-portrait.jpg"
-              alt="Retrato artístico de Belentani"
-              fill
-              priority
-              sizes="(max-width: 1023px) 100vw, 48vw"
-              className="object-cover object-center"
-            />
-            <div aria-hidden="true" className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#11100f]/75 via-transparent to-[#11100f]/10" />
-            <figcaption className="absolute bottom-7 left-7 right-7 border-t border-white/45 pt-4 text-xs uppercase tracking-[.24em] text-white sm:left-10 sm:right-10">
-              Belentani / Artist portrait
-            </figcaption>
-          </figure>
+          
         </div>
       </section>
 
