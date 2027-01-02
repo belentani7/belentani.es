@@ -103,7 +103,6 @@ export default function ArtistaPage() {
           </p>
           <div className="mt-9 flex flex-wrap gap-x-8 gap-y-4">
             <Link href="/judas-era" className="text-sm font-semibold uppercase tracking-[.12em] text-[#e8c7aa] underline decoration-[#88715b] underline-offset-8 hover:text-white">Explorar Judas Era ↗</Link>
-            <Link href="/dark-gospel" className="text-sm font-semibold uppercase tracking-[.12em] text-[#e8c7aa] underline decoration-[#88715b] underline-offset-8 hover:text-white">Abrir The Dark Gospel (14 Mundos · 432 Hz) ↗</Link>
             <Link href="/galaxia" className="text-sm font-semibold uppercase tracking-[.12em] text-[#e8c7aa] underline decoration-[#88715b] underline-offset-8 hover:text-white">Visitar la galaxia ↗</Link>
           </div>
         </div>
