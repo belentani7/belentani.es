@@ -18,7 +18,7 @@ describe('artist site indexability', () => {
   it('indexes public artist routes without duplicate, archived, or alias URLs', () => {
     const urls = sitemap().map(({ url }) => url);
     expect(new Set(urls).size).toBe(urls.length);
-    for (const path of ['/', '/artista', '/galaxia', '/judas', '/judas-era', '/musica', '/prensa']) {
+    for (const path of ['/', '/artista', '/galaxia', '/galactica', '/estudio-alien', '/judas', '/judas-era', '/musica', '/prensa']) {
       expect(urls).toContain(new URL(path, 'https://belentani.es').toString());
     }
     expect(urls).not.toContain('https://belentani.es/artist');
