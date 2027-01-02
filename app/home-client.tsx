@@ -1,5 +1,6 @@
 'use client';
 
+import Link from 'next/link';
 import { useTranslation } from '@/lib/i18n';
 import GalaxyVoyage from '@/components/voyage/GalaxyVoyage';
 import styles from './HumanBecoming.module.css';
