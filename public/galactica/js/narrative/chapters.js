@@ -108,4 +108,13 @@ export const CHAPTERS = {
       'Escribe un prompt, genera un arreglo, mezcla las pistas y exporta tu mezcla. Todo lo que escuches fue construido dentro de tu navegador, nota por nota, en tiempo real.',
     ],
   },
+
+  zion: {
+    quote: 'El planeta bioeléctrico late a 432 Hz mientras la estrella traidora brilla al fondo. Ninguno pide canonización; ambos solo transmiten.',
+    paras: [
+      'ZION es el Protocolo Omega del universo: el planeta bioeléctrico que se unifica con GALÁCTICA como duodécimo sector. Su señal no predica ni acusa — transmite, y quien la recibe decide qué hacer con ella.',
+      'Este sector une el ecosistema ZION (Living Universe, HyperGL V5, escape room, estudio y laboratorio procedural) con la órbita de The Judas Experience: afinación a 432 Hz, sonido 8D orbital y el mismo respeto por lo local — nada sale de tu dispositivo.',
+      'La unificación no es una fusión: es una órbita compartida. Cada mundo conserva su gravedad propia; la galaxia solo añade el camino entre ellos.',
+    ],
+  },
 };

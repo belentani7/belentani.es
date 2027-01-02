@@ -8,6 +8,7 @@
 import { CONFIG } from '../config.js';
 import * as inst from './instruments.js';
 import { Sequencer } from './sequencer.js';
+import { create8DBus } from './spatial8d.js';
 
 export class AudioEngine {
   constructor() {
@@ -20,6 +21,8 @@ export class AudioEngine {
     this._smooth = { bass: 0, mid: 0, treble: 0, level: 0 };
     this.muted = false;
     this.drone = null;
+    this.spatial = null;
+    this.eightD = false;
     this._volumeDb = CONFIG.MUSIC.MASTER_GAIN_DB;
   }
 
@@ -127,9 +130,40 @@ export class AudioEngine {
     }
   }
 
+  /**
+   * Sonido 8D: inserta (o retira) el bus HRTF orbital entre el compresor
+   * maestro y la salida. El analizador se reconecta tras el reencaminado.
+   */
+  async set8D(on) {
+    const ok = await this.unlock();
+    if (!ok || !this.buses) return false;
+    if (on && !this.spatial) {
+      this.spatial = create8DBus(this.ctx);
+    }
+    this.eightD = !!on;
+    const comp = this.buses.comp;
+    comp.disconnect();
+    if (this.eightD && this.spatial) {
+      comp.connect(this.spatial.node);
+      try {
+        this.spatial.node.connect(this.ctx.destination);
+      } catch {
+        /* ya conectado */
+      }
+    } else {
+      comp.connect(this.ctx.destination);
+    }
+    if (this.analyser) comp.connect(this.analyser);
+    return this.eightD;
+  }
+
   dispose() {
     if (this.sequencer) this.sequencer.dispose();
     if (this.drone) this.stopDrone();
+    if (this.spatial) {
+      this.spatial.dispose();
+      this.spatial = null;
+    }
     if (this.ctx) this.ctx.close().catch(() => {});
     this.ctx = null;
     this.buses = null;

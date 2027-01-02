@@ -102,10 +102,8 @@ export function seededProgression(rand, alien) {
   return { key: k, degrees: PROGRESSIONS[k] };
 }
 
-/** Hz desde MIDI. */
-export function midiToHz(midi) {
-  return 440 * Math.pow(2, (midi - 69) / 12);
-}
+/** Hz desde MIDI — delega en mathx para respetar la afinación global (432/440). */
+export { midiToHz, setTuningRatio, getTuningRatio } from '../mathx.js';
 
 /** Nombres de acorde para la UI, p. ej. "Fa#m". */
 const NOTE_NAMES = ['C', 'C#', 'D', 'D#', 'E', 'F', 'F#', 'G', 'G#', 'A', 'A#', 'B'];

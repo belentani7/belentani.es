@@ -384,6 +384,66 @@ void main() {
 }
 `);
 
+/* ---------- 11 · ZION — Protocolo Omega · planeta bioeléctrico 432 Hz ---------- */
+const ZION = S(`
+void main() {
+  vec2 uv = aspectUV();
+  float r = length(uv - vec2(0.06, -0.05));
+
+  // espacio profundo con la estrella roja de Judas al fondo
+  vec3 col = vec3(0.012, 0.018, 0.020);
+  float stars = pow(hash21(vUV * uRes / 3.2), 55.0);
+  col += vec3(0.8, 0.85, 1.0) * stars * 0.7;
+  vec2 sunC = vec2(-0.55, 0.42);
+  float sd = length(uv - sunC);
+  col += vec3(1.0, 0.4, 0.3) * exp(-sd * sd * 16.0) * 0.9;
+  col += vec3(1.0, 0.9, 0.8) * smoothstep(0.05, 0.045, sd);
+
+  // planeta bioeléctrico: esfera con venas vivas pulsando a 432/528
+  vec2 pr = (uv - vec2(0.06, -0.05)) / 0.34;
+  float r2 = dot(pr, pr);
+  float inside = smoothstep(1.0, 0.985, r2);
+  if (inside > 0.0) {
+    float nz = sqrt(max(1.0 - r2, 0.0));
+    vec3 n = vec3(pr, nz);
+    vec3 L = normalize(vec3(-0.6, 0.55, 0.58));
+    float diff = max(dot(n, L), 0.0);
+
+    vec2 sp = pr * 4.2 + 17.0;
+    float land = fbm(sp + vec2(uTime * 0.02, 0.0));
+    float veins = pow(vnoise(sp * 2.6 - uTime * 0.08), 4.0);
+    float beat = 0.5 + 0.5 * sin(uTime * 6.8); // ~65 latidos/min del cánon ×2
+    vec3 ocean = vec3(0.02, 0.09, 0.10);
+    vec3 bio = vec3(0.08, 0.5, 0.38);
+    vec3 surf = mix(ocean, bio, smoothstep(0.42, 0.66, land));
+    surf += vec3(0.45, 1.0, 0.75) * veins * beat * (0.5 + uAudio.x * 0.9);
+
+    float fres = pow(1.0 - nz, 3.2);
+    vec3 lit = surf * (0.14 + diff * 0.9);
+    lit += vec3(1.0, 0.5, 0.42) * fres * diff;        // limbo cálido del sol rojo
+    lit += vec3(0.4, 1.0, 0.8) * fres * 0.4;          // atmósfera bioeléctrica
+    vec3 H = normalize(L + vec3(0.0, 0.0, 1.0));
+    lit += vec3(1.0) * pow(max(dot(n, H), 0.0), 70.0) * 0.55; // specular glass
+
+    // anillo omega orbital
+    float ringAng = uTime * 0.5;
+    vec2 rp = vec2(cos(ringAng), sin(ringAng) * 0.28) * 0.62;
+    float ring = smoothstep(0.02, 0.004, abs(length(pr - rp) - 0.06));
+    lit += vec3(0.7, 1.0, 0.85) * ring * 0.8 * step(r2, 1.0);
+
+    col = mix(col, lit, inside);
+    col += vec3(0.30, 0.9, 0.65) * exp(-abs(r2 - 1.0) * 24.0) * (0.35 + diff * 0.5 + uAudio.w * 0.4);
+  }
+
+  // onda omega: 432 Hz dibujada como anillos concéntricos que emanan
+  float omega = fract(uTime * 0.09);
+  float oring = smoothstep(0.02, 0.0, abs(r - omega * 1.2)) * smoothstep(1.2, 0.4, omega * 1.2);
+  col += vec3(0.4, 0.95, 0.7) * oring * 0.5;
+
+  gl_FragColor = vec4(finalize(col), 1.0);
+}
+`);
+
 /* ---------- registro ---------- */
 const SHADERS = {
   mediodia: MEDIODIA,
@@ -397,6 +457,7 @@ const SHADERS = {
   ultima: ULTIMA,
   estudio: ESTUDIO,
   epilogo: EPILOGO,
+  zion: ZION,
 };
 
 export class Vignettes {

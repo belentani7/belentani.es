@@ -106,8 +106,20 @@ export function noteName(midi) {
   return names[((midi % 12) + 12) % 12] + (Math.floor(midi / 12) - 1);
 }
 
+/** Ratio de afinación global: 1 = 440 Hz; 432/440 = Protocolo Omega ZION. */
+let tuningRatio = 1;
+
+export function setTuningRatio(ratio) {
+  tuningRatio = ratio;
+}
+
+export function getTuningRatio() {
+  return tuningRatio;
+}
+
+/** Hz desde MIDI (respeta la afinación global). */
 export function midiToHz(midi) {
-  return 440 * Math.pow(2, (midi - 69) / 12);
+  return 440 * tuningRatio * Math.pow(2, (midi - 69) / 12);
 }
 
 /** Formatea segundos como m:ss */
