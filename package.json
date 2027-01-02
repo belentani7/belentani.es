@@ -44,7 +44,7 @@
     "lucide-react": "^1.67.0",
     "next": "15.5.31",
     "openrouter-client": "1.9.0",
-    "postcss": "8.5.31",
+    "postcss": "8.5.32",
     "react": "19.3.1",
     "react-dom": "19.3.1",
     "react-use": "17.6.1",
@@ -70,7 +70,7 @@
     "@types/three": "0.186.0",
     "@typescript-eslint/parser": "^8.72.0",
     "@vitejs/plugin-react": "^5.0.0",
-    "@vitest/ui": "2.0.0",
+    "@vitest/ui": "4.1.11",
     "eslint": "8.57.0",
     "eslint-plugin-react-hooks": "^5.2.0",
     "jest-axe": "11.0.0",
@@ -81,7 +81,8 @@
     "prettier": "3.9.10",
     "stylelint": "16.0.0",
     "typescript": "5.5.4",
-    "vitest": "2.0.0"
+    "vite": "6.4.6",
+    "vitest": "4.1.11"
   },
   "engines": {
     "node": ">=20.9.0"
