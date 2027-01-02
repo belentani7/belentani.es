@@ -33,8 +33,8 @@ export const CONFIG = Object.freeze({
     MAX_DELTA_S: 0.05,
   }),
 
-  /** Los 11 sectores del universo (índices alineados con narrative/chapters.js). */
-  SECTOR_COUNT: 11,
+  /** Los 12 sectores del universo (índices alineados con world/sectors.js). */
+  SECTOR_COUNT: 12,
 
   /** WebAudio */
   AUDIO: Object.freeze({

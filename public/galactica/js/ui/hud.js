@@ -33,8 +33,8 @@ export class UniverseUI {
     hud.className = 'galactica-hud';
     hud.innerHTML = `
       <div class="galactica-topbar">
-        <a class="galactica-brand" href="/" data-interactive="true">B<b>·</b>BELENTANI</a>
-        <span>GALÁCTICA</span>
+        <a class="belentani-milky belentani-milky--small" href="/" data-interactive="true" style="text-decoration:none">BELENTANI</a>
+        <span class="galactica-brand" style="letter-spacing:.14em">GALÁCTICA</span>
         <span class="galactica-sector-name" data-sector-name>—</span>
         <span class="galactica-fps" data-fps></span>
       </div>
@@ -42,12 +42,15 @@ export class UniverseUI {
         <div class="galactica-navrow" data-dots data-interactive="true"></div>
         <div class="galactica-navrow">
           <button class="galactica-btn galactica-btn--ghost" data-action="map" data-interactive="true">◉ Al mapa</button>
-          <button class="galactica-btn galactica-btn--ghost" data-action="prev" data-interactive="true">‹ Anterior</button>
-          <button class="galactica-btn galactica-btn--ghost" data-action="next" data-interactive="true">Siguiente ›</button>
-          <button class="galactica-btn galactica-btn--alien" data-action="studio" data-interactive="true">◈ Estudio Alien</button>
+          <button class="galactica-btn galactica-btn--ghost" data-action="prev" data-interactive="true">‹</button>
+          <button class="galactica-btn galactica-btn--ghost" data-action="next" data-interactive="true">›</button>
+          <button class="galactica-btn galactica-btn--alien" data-action="studio" data-interactive="true">◈ Estudio</button>
+          <button class="galactica-btn galactica-btn--red" data-action="game" data-interactive="true">▤ Jugar</button>
+          <button class="galactica-btn galactica-btn--ghost" data-action="lore" data-interactive="true">✦ Lore</button>
+          <button class="galactica-btn galactica-btn--ghost" data-action="ailab" data-interactive="true">⚙ AI Lab</button>
           <button class="galactica-btn galactica-btn--ghost" data-action="mute" data-interactive="true">♪ Sonido</button>
           <span style="margin-left:auto;font-family:'JetBrains Mono',monospace;font-size:9.5px;letter-spacing:.14em;color:#9a97a3" data-hint>
-            arrastra para orbitar · clic en un sector para saltar · ESC vuelve
+            arrastra · clic en sector para saltar · G juega · ESC vuelve
           </span>
         </div>
       </div>
@@ -88,6 +91,9 @@ export class UniverseUI {
       if (act === 'prev') this.hooks.onPrev && this.hooks.onPrev();
       if (act === 'next') this.hooks.onNext && this.hooks.onNext();
       if (act === 'studio') this.hooks.onStudio && this.hooks.onStudio();
+      if (act === 'game') this.hooks.onGame && this.hooks.onGame();
+      if (act === 'lore') this.hooks.onLore && this.hooks.onLore();
+      if (act === 'ailab') this.hooks.onAiLab && this.hooks.onAiLab();
       if (act === 'mute') this.hooks.onMute && this.hooks.onMute(btn);
     });
     chapter.addEventListener('click', (e) => {
@@ -122,10 +128,11 @@ export class UniverseUI {
     boot.className = 'galactica-boot';
     boot.innerHTML = `
       <div class="galactica-boot__inner">
-        <h1 class="galactica-boot__title">GALÁ<span>CTICA</span></h1>
+        <div class="belentani-milky belentani-milky--hero" style="text-align:center">BELENTANI</div>
+        <h1 class="galactica-boot__title" style="text-align:center;font-size:1.1rem;letter-spacing:.5em;color:#9a97a3">GALÁCTICA</h1>
         <p class="galactica-boot__sub">
-          ${esc(CONFIG.ARTIST)} · una galaxia que se recorre · once sectores narrativos NO bíblicos
-          y un estudio musical alienígena. ${esc(MOTTO)}
+          Una galaxia que se recorre · 12 sectores narrativos NO bíblicos
+          · estudio musical alienígena · sonido 8D · juego de vuelo. ${esc(MOTTO)}
         </p>
         <div class="galactica-boot__log" data-log aria-live="polite"></div>
         <div class="galactica-boot__actions">

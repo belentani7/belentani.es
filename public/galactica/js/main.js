@@ -16,13 +16,17 @@ import { QuadPass } from './engine/quad.js';
 import { Nebula } from './world/nebula.js';
 import { Galaxy } from './world/galaxy.js';
 import { Warp } from './world/warp.js';
+import { Intro } from './world/intro.js';
 import { Vignettes } from './world/vignettes.js';
 import { ScenePoints } from './world/pointclouds.js';
 import { SECTORS, markerList } from './world/sectors.js';
 import { CHAPTERS } from './narrative/chapters.js';
+import { GateGame } from './game/gates.js';
+import { LorePanel, AiLabPanel, ZionPanel } from './ui/panels.js';
 import { UniverseUI } from './ui/hud.js';
 import { StudioUI } from './ui/studio-ui.js';
 import { AudioEngine } from './audio/audio-engine.js';
+import { setTuningRatio, getTuningRatio } from './mathx.js';
 
 function detectMode() {
   if (window.__GALACTICA_MODE__) return window.__GALACTICA_MODE__;
@@ -122,20 +126,20 @@ function bootExperience(root) {
       soundWanted = withSound;
       if (withSound) {
         const ok = await engine.unlock();
-        if (ok) {
+        if (ok && !engine.drone) {
           engine.startDrone();
-          ui.toast('sonido local activo · Fa# · drone ambiental');
-        } else {
-          ui.toast('Web Audio no disponible — modo silencio');
         }
       }
-      ui.announce('Universo Galáctica activo. Arrastra para orbitar, elige un sector.');
+      startIntro();
     },
     onMap: () => goMap(),
     onPrev: () => step(-1),
     onNext: () => step(1),
     onGoto: (i) => goTo(i),
     onStudio: () => openStudio(),
+    onGame: () => startGame(),
+    onLore: () => openLore(),
+    onAiLab: () => openAiLab(),
     onMute: (btn) => {
       const muted = engine.toggleMute();
       btn.textContent = muted ? '♪ Silenciado' : '♪ Sonido';
@@ -160,6 +164,172 @@ function bootExperience(root) {
   }
 
   let soundWanted = false;
+
+  /* ---------- intro cinematográfica (puntito rojo → galaxia) ---------- */
+  let intro = null;
+  function startIntro() {
+    if (!intro) {
+      intro = new Intro(core, core.unsupported ? null : quad, {
+        reduced: core.unsupported || governor.reducedMotion,
+        audioLevels: () => (engine.ctx ? engine.levelsVec() : [0, 0, 0, 0]),
+        onFinish: () => {
+          // llegada: la cámara parte lejos y se acerca como una nave
+          camera.flyTo(0.6, 0.9, 96, true);
+          camera.flyTo(0.6, 0.9, 42);
+          ui.announce('Inmersión completada: mapa galáctico activo.');
+        },
+      });
+      intro.init();
+    }
+    intro.start();
+  }
+
+  /* ---------- paneles glass: lore · ai lab · zion ---------- */
+  let lorePanel = null;
+  let aiPanel = null;
+  let zionPanel = null;
+
+  const onTune432 = () => {
+    const next = getTuningRatio() === 1 ? 432 / 440 : 1;
+    setTuningRatio(next);
+    const on = next !== 1;
+    ui.toast(on ? 'afinación 432 Hz — Protocolo Omega ZION' : 'afinación 440 Hz estándar');
+    return on;
+  };
+
+  const onToggle8D = async () => {
+    const on = await engine.set8D(!engine.eightD);
+    ui.toast(on ? 'sonido 8D orbital activo — HRTF alrededor del oyente' : 'sonido 8D apagado');
+    return on;
+  };
+
+  function ensurePanels() {
+    if (lorePanel) return;
+    lorePanel = new LorePanel(root, {
+      sectors: SECTORS,
+      chapters: CHAPTERS,
+      onGoto: (i) => goTo(i),
+      onClose: () => {},
+    });
+    aiPanel = new AiLabPanel(root, {
+      onUsePrompt: (p) => {
+        openStudio();
+        if (studio) {
+          studio.prompt = p;
+          studio.nodes.prompt.value = p;
+          studio._generate();
+        }
+      },
+      onTune432,
+      onToggle8D,
+    });
+    zionPanel = new ZionPanel(root, {
+      onTune432,
+      onToggle8D,
+      onGame: () => startGame(),
+    });
+  }
+
+  function openLore() {
+    ui.closeChapter();
+    ensurePanels();
+    lorePanel.open();
+  }
+
+  function openAiLab() {
+    ui.closeChapter();
+    ensurePanels();
+    aiPanel.open();
+  }
+
+  function openZion() {
+    ensurePanels();
+    zionPanel.open();
+  }
+
+  /* ---------- mini-juego: ÓRBITA DE LA INOCENCIA ---------- */
+  let game = null;
+  const gameHudEl = document.createElement('div');
+  gameHudEl.className = 'galactica-gamehud';
+  gameHudEl.style.display = 'none';
+  gameHudEl.innerHTML = `
+    <span class="galactica-gamehud__chip">PUNTOS <b data-g-score>0</b></span>
+    <span class="galactica-gamehud__chip" data-g-combo>COMBO ×1</span>
+    <span class="galactica-gamehud__chip">ANILLOS <b data-g-rings>0/30</b></span>
+    <span class="galactica-gamehud__chip">VEL <b data-g-speed>16</b></span>
+    <span class="galactica-gamehud__chip">RÉCORD <b data-g-best>0</b></span>
+  `;
+  root.appendChild(gameHudEl);
+
+  const gameEndEl = document.createElement('div');
+  gameEndEl.className = 'galactica-gameend';
+  gameEndEl.innerHTML = `
+    <div class="galactica-gameend__card g-glass" data-card>
+      <h3>ÓRBITA DE LA INOCENCIA</h3>
+      <div class="galactica-gameend__score" data-score>0</div>
+      <div class="galactica-gameend__meta" data-meta></div>
+      <div class="galactica-links" style="justify-content:center">
+        <button class="galactica-btn galactica-btn--red" data-retry>⟳ Otra órbita</button>
+        <button class="galactica-btn galactica-btn--ghost" data-exit>◉ Volver al mapa</button>
+      </div>
+    </div>
+  `;
+  root.appendChild(gameEndEl);
+  gameEndEl.querySelector('[data-retry]').addEventListener('click', () => {
+    gameEndEl.dataset.open = 'false';
+    exitGame();
+    startGame();
+  });
+  gameEndEl.querySelector('[data-exit]').addEventListener('click', () => {
+    gameEndEl.dataset.open = 'false';
+    exitGame();
+  });
+
+  function renderGameHud(h) {
+    gameHudEl.querySelector('[data-g-score]').textContent = String(h.score);
+    const comboChip = gameHudEl.querySelector('[data-g-combo]');
+    comboChip.innerHTML = `COMBO ×${h.combo}`;
+    comboChip.dataset.hot = h.combo >= 4 ? 'true' : 'false';
+    gameHudEl.querySelector('[data-g-rings]').textContent = `${h.passed}/${h.total}`;
+    gameHudEl.querySelector('[data-g-speed]').textContent = String(Math.round(h.speed));
+    gameHudEl.querySelector('[data-g-best]').textContent = String(h.best);
+  }
+
+  function endGame(result) {
+    const card = gameEndEl.querySelector('[data-card]');
+    card.dataset.record = result.isRecord ? 'true' : 'false';
+    gameEndEl.querySelector('[data-score]').textContent = String(result.score);
+    gameEndEl.querySelector('[data-meta]').textContent =
+      `${result.passed}/${result.total} anillos · récord: ${result.best}${result.isRecord ? ' · ¡NUEVO RÉCORD!' : ''}`;
+    gameEndEl.dataset.open = 'true';
+    ui.announce(`Juego terminado: ${result.score} puntos.`);
+  }
+
+  function startGame() {
+    if (core.unsupported) {
+      ui.toast('el juego necesita WebGL — sin GPU no hay órbita');
+      return;
+    }
+    ui.closeChapter();
+    if (studio && studio.isOpen) studio.close();
+    [lorePanel, aiPanel, zionPanel].forEach((p) => p && p.isOpen && p.close());
+    if (!game) {
+      game = new GateGame(core, engine, { onHud: renderGameHud, onEnd: endGame });
+    }
+    game.start();
+    gameHudEl.style.display = 'flex';
+    gameEndEl.dataset.open = 'false';
+    ui.toast('ÓRBITA DE LA INOCENCIA — guía la nave con el cursor · ESC sale');
+    ui.announce('Modo juego: atraviesa los anillos.');
+  }
+
+  function exitGame() {
+    if (!game) return;
+    game.dispose();
+    game = null;
+    gameHudEl.style.display = 'none';
+    gameEndEl.dataset.open = 'false';
+  }
 
   function rebuildWorld() {
     if (core.unsupported) return;
@@ -217,6 +387,9 @@ function bootExperience(root) {
     if (s.studio) {
       openStudio();
       ui.toast('Laboratorio abierto: genera tu primer arreglo ◈');
+    } else if (s.zion) {
+      openZion();
+      ui.toast('Protocolo Omega: ecosistema ZION unificado · 432 Hz');
     } else {
       const chapter = CHAPTERS[s.key];
       if (chapter) ui.openChapter(s, chapter);
@@ -279,15 +452,31 @@ function bootExperience(root) {
 
   input.on('key', ({ key, event }) => {
     if (key === 'escape') {
+      if (game) {
+        exitGame();
+        return;
+      }
+      if (intro && intro.active) {
+        intro.finish();
+        return;
+      }
       if (studio && studio.isOpen) studio.close();
+      else if (lorePanel && lorePanel.isOpen) lorePanel.close();
+      else if (aiPanel && aiPanel.isOpen) aiPanel.close();
+      else if (zionPanel && zionPanel.isOpen) zionPanel.close();
       else if (ui.chapterOpen) ui.closeChapter();
       else goMap();
       return;
     }
+    if (game) return; // en juego, las teclas pilotan (updateGame las consulta)
+    if (intro && intro.active) return;
     if (key === 'arrowright' || key === 'd') step(1);
     if (key === 'arrowleft' || key === 'a') step(-1);
     if (key === 'm') goMap();
     if (key === 's') openStudio();
+    if (key === 'g') startGame();
+    if (key === 'l') openLore();
+    if (key === 'k') openAiLab();
     if (key === ' ') {
       event && event.preventDefault && event.preventDefault();
       if (studio && studio.isOpen) studio._togglePlay();
@@ -350,6 +539,43 @@ function bootExperience(root) {
   };
 
   function frame(dt, time) {
+    // IMERSIÓN: la intro tiene prioridad total
+    if (intro && intro.active) {
+      intro.update(dt);
+      if (!core.unsupported) {
+        size = core.resize(canvas.clientWidth || window.innerWidth, canvas.clientHeight || window.innerHeight, window.devicePixelRatio || 1);
+        core.gl.clear(core.gl.COLOR_BUFFER_BIT | core.gl.DEPTH_BUFFER_BIT);
+        intro.draw({ time, w: size.w, h: size.h, mouse, audio: engine.ctx ? engine.levelsVec() : [0, 0, 0, 0], enter: 1, seed: 3 });
+      }
+      ui.setFps(governor.label());
+      return;
+    }
+
+    // JUEGO: cámara en la nave, anillos delante
+    if (game && game.active) {
+      updateGame(dt, time);
+      if (!core.unsupported) {
+        size = core.resize(canvas.clientWidth || window.innerWidth, canvas.clientHeight || window.innerHeight, window.devicePixelRatio || 1);
+        const gl = core.gl;
+        gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
+        const env = {
+          time,
+          w: size.w,
+          h: size.h,
+          mouse,
+          audio: engine.ctx ? engine.levelsVec() : [0, 0, 0, 0],
+          enter: 1,
+          seed: 11,
+        };
+        multiply(vp, camera.projection(), game.viewMatrix(gameView));
+        nebula.draw(env);
+        game.draw(env, vp);
+        warp.draw(env);
+      }
+      ui.setFps(governor.label());
+      return;
+    }
+
     warp.update(dt);
     camera.update(dt);
     enterT = Math.min(1, enterT + dt / 1.2);
@@ -393,6 +619,21 @@ function bootExperience(root) {
     ui.setFps(governor.label());
   }
 
+  /* ---------- juego: pilotaje ---------- */
+  const gameView = new Float32Array(16);
+
+  function updateGame(dt, time) {
+    let nx = mouse[0] * 2 - 1;
+    let ny = mouse[1] * 2 - 1;
+    const keys = input.keys;
+    if (keys.has('arrowleft') || keys.has('a')) nx = -0.75;
+    if (keys.has('arrowright') || keys.has('d')) nx = 0.75;
+    if (keys.has('arrowup') || keys.has('w')) ny = 0.75;
+    if (keys.has('arrowdown') || keys.has('x')) ny = -0.75;
+    game.steer(nx, ny, dt);
+    game.update(dt, time);
+  }
+
   /* ---------- arranque ---------- */
   rebuildWorld();
   resize();
@@ -413,6 +654,10 @@ function bootExperience(root) {
     goTo,
     goMap,
     openStudio,
+    startGame,
+    openLore,
+    openAiLab,
+    openZion,
     get sectorIndex() {
       return current;
     },
@@ -422,6 +667,8 @@ function bootExperience(root) {
       input.dispose();
       window.removeEventListener('resize', resize);
       document.removeEventListener('visibilitychange', onVis);
+      intro && intro.dispose();
+      exitGame();
       nebula && nebula.dispose();
       galaxy && galaxy.dispose();
       vignettes && vignettes.dispose();
@@ -431,6 +678,9 @@ function bootExperience(root) {
       core.dispose();
       engine.dispose();
       studio && studio.dispose();
+      lorePanel && lorePanel.dispose();
+      aiPanel && aiPanel.dispose();
+      zionPanel && zionPanel.dispose();
       ui.dispose();
       canvas.remove();
       delete window.GALACTICA;

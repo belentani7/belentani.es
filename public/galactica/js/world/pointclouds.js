@@ -93,6 +93,14 @@ void main() {
     float rr = 0.5 + aSeed.z * 0.35 + sin(uTime * 1.4 + aSeed.x * 8.0) * 0.1;
     P = vec3(cos(ang) * R, sin(ang) * rr * 1.8, sin(ang) * R);
     tw *= 0.7 + uAudio.y * 0.8;
+  } else if (uPattern == 11) {
+    // electrones bioeléctricos orbitando el planeta ZION
+    float ang = aSeed.x * 6.2831 + uTime * (0.4 + aSeed.y * 0.7);
+    float rad = 1.7 + aSeed.z * 3.4;
+    P = vec3(cos(ang) * rad * 1.15, sin(ang * 2.0 + aSeed.y * 9.0) * 0.7, sin(ang) * rad);
+    float spark = step(0.86, fract(aSeed.z * 7.0 + uTime * (2.0 + aSeed.y * 6.0)));
+    tw *= 0.4 + spark * 1.6 + uAudio.z * 0.8;
+    fade = spark > 0.0 ? 1.0 : 0.75;
   }
 
   vec4 clip = uVP * vec4(P, 1.0);
@@ -134,6 +142,7 @@ const BUILDERS = {
   8: (n, rand) => sphereDistributed(n, rand, 3, 0.8),
   9: (n, rand) => sphereDistributed(n, rand, 10, 3.4),
   10: (n, rand) => sphereDistributed(n, rand, 5, 1.4),
+  11: (n, rand) => sphereDistributed(n, rand, 6, 1.8),
 };
 
 function sphereDistributed(n, rand, radius, spread) {
@@ -205,6 +214,7 @@ const PALETTES = {
   8: [0.95, 0.8, 0.5],
   9: [1.0, 0.9, 0.7],
   10: [0.486, 0.949, 0.769],
+  11: [0.45, 1.0, 0.78],
 };
 
 export class ScenePoints {

@@ -1,6 +1,6 @@
 /**
  * BELENTANI · GALÁCTICA — world/sectors.js
- * Registro canónico de los 11 sectores del universo.
+ * Registro canónico de los 12 sectores del universo.
  * Ningún sector es bíblico: JUDAS se reinterpreta como parábola cósmica
  * (la estrella traidora, la economía de la inocencia, el tiempo recuperado),
  * conforme al protocolo del CONTEXTO MESTRE: no usar metáforas religiosas
@@ -21,6 +21,8 @@ const mk = (key, num, kicker, title, color, vignette, pattern, arm, t, opts = {}
   position: armPosition(arm % 3, t, parseInt(num, 36) || 1),
   studio: !!opts.studio,
   studioRoute: opts.studioRoute || null,
+  zion: !!opts.zion,
+  zionRoute: opts.zionRoute || null,
 });
 
 export const SECTORS = [
@@ -37,6 +39,10 @@ export const SECTORS = [
   mk('estudio', 'ES', 'LABORATORIO', 'Estudio Alien — sin clave API', PALETTE.alien, 'estudio', 10, 1, 0.55, {
     studio: true,
     studioRoute: '/estudio-alien',
+  }),
+  mk('zion', 'ZΩ', 'PROTOCOLO OMEGA', 'ZION — planeta bioeléctrico 432 Hz', [0.45, 1.0, 0.78], 'zion', 11, 2, 0.4, {
+    zion: true,
+    zionRoute: '/zion/',
   }),
 ];
 

@@ -55,6 +55,7 @@ async function run() {
       assert.equal(response.status(), 200);
       await page.waitForLoadState('networkidle', { timeout: 15000 }).catch(() => {});
       await page.locator('main').waitFor();
+      await page.getByRole('heading', { level: 1 }).first().waitFor({ state: 'visible' });
       assert.equal(await page.locator('main').count(), 1);
       assert.equal(await page.getByRole('heading', { level: 1 }).count(), 1);
       checks.push('one main and one h1');
@@ -156,13 +157,7 @@ async function run() {
     assert.equal(rendererModule.status(), 200, 'Pinned local Three.js module must be served');
     assert.match(rendererModule.headers()['content-type'] || '', /javascript/);
     await zionPage.route('https://cdn.jsdelivr.net/npm/three@*/**', route => route.abort());
-    // Exercise the recovered interior renderer against the current V6 entry.
-    await zionPage.goto(origin + '/', { waitUntil: 'domcontentloaded' });
-    // Reduced motion still prepares the renderer, then arrives without a click.
-    await zionPage.locator('#voyage').waitFor({ state: 'hidden', timeout: 30000 });
-    assert.equal(await zionPage.locator('#voyage').getAttribute('data-phase'),'arrived');
-    assert.equal(await zionPage.locator('#voyage').getAttribute('data-ready'),'true');
-    assert.equal(await zionPage.locator('#silentVoyage').count(),0);
+    // Run the two GPU-heavy journeys sequentially on software-rendered CI.
     // Normal motion on an emulated touch device: no entry-menu or user gesture.
     const entryPage = await browser.newPage({ viewport:{width:390,height:844}, hasTouch:true, isMobile:true });
     try {
@@ -174,6 +169,13 @@ async function run() {
       await entryPage.locator('#voyage').waitFor({state:'hidden',timeout:60000});
       assert.equal(await entryPage.locator('#ui').isVisible(),true);
     } finally { await entryPage.close(); }
+    // Exercise the recovered interior renderer against the current V6 entry.
+    await zionPage.goto(origin + '/', { waitUntil: 'domcontentloaded' });
+    // Reduced motion still prepares the renderer, then arrives without a click.
+    await zionPage.locator('#voyage').waitFor({ state: 'hidden', timeout: 30000 });
+    assert.equal(await zionPage.locator('#voyage').getAttribute('data-phase'),'arrived');
+    assert.equal(await zionPage.locator('#voyage').getAttribute('data-ready'),'true');
+    assert.equal(await zionPage.locator('#silentVoyage').count(),0);
     const supportsPortalGL = await zionPage.evaluate(() => {
       const probe = document.createElement('canvas'), gl = probe.getContext('webgl');
       if (!gl) return false;

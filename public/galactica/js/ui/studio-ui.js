@@ -7,7 +7,7 @@
 
 import { CONFIG } from '../config.js';
 import { generateArrangement, PROMPT_CHIPS, analyzePrompt } from '../audio/prompts.js';
-import { SCALES, SCALE_KEYS, chordLabel } from '../audio/theory.js';
+import { SCALES, SCALE_KEYS, chordLabel, setTuningRatio, getTuningRatio } from '../audio/theory.js';
 import { bufferToWavBlob, downloadBlob, fileNameFor } from '../audio/exporter.js';
 import { Visualizer } from '../audio/visualizer.js';
 import { TRACKS } from '../audio/sequencer.js';
@@ -105,6 +105,8 @@ export class StudioUI {
               <button class="galactica-btn" data-export>⤓ Exportar mezcla</button>
               <button class="galactica-btn galactica-btn--ghost" data-save>Guardar</button>
               <button class="galactica-btn galactica-btn--ghost" data-load>Cargar</button>
+              <button class="galactica-btn galactica-btn--alien" data-t8d title="Sonido 8D orbital HRTF">◉ 8D</button>
+              <button class="galactica-btn galactica-btn--alien" data-t432 title="Afinación 432 Hz — Protocolo Omega ZION">♪ 432</button>
             </div>
             <p class="galactica-boot__note" data-status>genera un arreglo para empezar · cánon: Fa# menor · 76 BPM</p>
           </div>
@@ -207,6 +209,25 @@ export class StudioUI {
     el.querySelector('[data-close]').addEventListener('click', () => this.close());
     el.querySelector('[data-save]').addEventListener('click', () => this._save());
     el.querySelector('[data-load]').addEventListener('click', () => this._restore(true));
+
+    // 8D orbital + afinación 432 Hz (Protocolo Omega ZION)
+    const t8d = el.querySelector('[data-t8d]');
+    t8d.addEventListener('click', async () => {
+      const on = await this.engine.set8D(!this.engine.eightD);
+      t8d.textContent = on ? '◉ 8D ✓' : '◉ 8D';
+      t8d.classList.toggle('galactica-btn--red', on);
+      this.nodes.status.textContent = on ? 'sonido 8D orbital: la mezcla gira alrededor del oyente (HRTF)' : '8D apagado';
+    });
+    const t432 = el.querySelector('[data-t432]');
+    t432.addEventListener('click', () => {
+      const on = getTuningRatio() === 1;
+      setTuningRatio(on ? 432 / 440 : 1);
+      t432.textContent = on ? '♪ 432 ✓' : '♪ 432';
+      t432.classList.toggle('galactica-btn--red', on);
+      this.nodes.status.textContent = on
+        ? 'afinación 432 Hz — Protocolo Omega ZION (afecta a las próximas notas programadas)'
+        : 'afinación 440 Hz estándar';
+    });
 
     this.visualizer = new Visualizer(this.nodes.viz, this.engine);
   }

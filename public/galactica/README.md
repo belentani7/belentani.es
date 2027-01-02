@@ -5,7 +5,7 @@ nuevas). Se sirve desde `public/` y se monta en el shell Next en dos rutas:
 
 | Ruta | Modo | Contenido |
 |---|---|---|
-| `/galactica` | `experience` | Universo WebGL completo: mapa galáctico, 11 sectores narrativos NO bíblicos y estudio integrado. |
+| `/galactica` | `experience` | Universo WebGL completo: mapa galáctico, 12 sectores narrativos NO bíblicos y estudio integrado. |
 | `/estudio-alien` | `studio` | Solo el laboratorio musical (Web Audio), sin escena 3D. |
 | `/galactica/index.html` | — | Entrada standalone para abrir sin Next. |
 
@@ -29,7 +29,7 @@ nuevas). Se sirve desde `public/` y se monta en el shell Next en dos rutas:
 ```
 js/
 ├── main.js               # orquestador (modos experience/studio, API window.GALACTICA)
-├── config.js             # constantes y cánon (Fa# menor · 76 BPM · 11 sectores)
+├── config.js             # constantes y cánon (Fa# menor · 76 BPM · 12 sectores)
 ├── mathx.js              # PRNG mulberry32, fbm, midi↔Hz, easings
 ├── engine/
 │   ├── gl-core.js        # contexto WebGL1, caché de programas, pérdida de contexto
@@ -41,12 +41,12 @@ js/
 ├── world/
 │   ├── nebula.js         # fondo fbm violeta/rojo Judas
 │   ├── galaxy.js         # galaxia espiral procedural (30k→7k partículas por tier)
-│   ├── sectors.js        # registro canónico de los 11 sectores
+│   ├── sectors.js        # registro canónico de los 12 sectores
 │   ├── vignettes.js      # 11 shaders de sector (uno por capítulo del ensayo)
 │   ├── pointclouds.js    # nubes temáticas por patrón uniforme (1 programa)
 │   └── warp.js           # salto hiperespacial entre sectores
 ├── narrative/
-│   ├── chapters.js       # textos ES no bíblicos (11 sectores + lema)
+│   ├── chapters.js       # textos ES no bíblicos (12 sectores + lema)
 │   └── (el HUD de capítulos vive en ui/hud.js)
 ├── audio/
 │   ├── theory.js         # escalas (Fa#m, tonos enteros, octatónica…), acordes
@@ -80,3 +80,17 @@ El shell llama `dispose()` al desmontar la ruta (limpieza de VRAM y listeners).
 `check-boundaries.mjs` (sin referencias de audio privado — el literal de
 extensión se compone por partes a propósito), `check-renderer-stack.mjs`,
 typecheck, vitest, lint y build de producción con SHIELD audit.
+
+## v2 — calidad videojuego · unificación ZION
+
+- **Intro cinematográfica** (`world/intro.js`): puntito rojo → estrella →
+  planeta bioeléctrico ZION (432 Hz) → galaxia → warp al mapa. Wordmark
+  **BELENTANI milky-neon** (glow multicapa, bordes disueltos).
+- **Glass v2**: vidrio blur+saturate, borde-gradiente, esquinas HUD.
+- **Sonido 8D** (`audio/spatial8d.js`): bus HRTF orbital real.
+- **Afinación 432 Hz**: ratio global (`mathx.setTuningRatio`), toggle ♪432.
+- **Juego** (`game/gates.js`): «Órbita de la Inocencia», 30 anillos,
+  combo y récord en localStorage. Tecla **G**.
+- **Paneles** (`ui/panels.js`): ARCHIVO LORE (era Judas Experience sin
+  biblia), AI LAB (generadores locales) y ZION (unificación con `/zion`:
+  living universe, hypergl V5, escape room, studio, lab). Teclas **L/K**.
