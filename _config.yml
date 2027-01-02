@@ -1,0 +1,14 @@
+# Internal engineering and personal working files are not publication artifacts.
+# Retained in source history; excluded only from GitHub Pages.
+exclude:
+  - "AGENTS.md"
+  - "CHANGELOG.md"
+  - "DESIGN.md"
+  - "PURPOSE.md"
+  - "RECOVERY_SOURCE.json"
+  - "hygiene.yml"
+  - "scripts/*"
+  - "tools/*"
+  - "eslint.config.mjs"
+  - "vitest.config.mjs"
+  - "tsconfig.typecheck.json"
