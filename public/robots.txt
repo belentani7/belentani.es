@@ -1,8 +1,2 @@
 User-agent: *
 Allow: /
-Allow: /api/artist$
-Allow: /api/discography$
-Disallow: /api/
-Disallow: /mundos/
-Disallow: /duck
-Sitemap: https://belentani.es/sitemap.xml

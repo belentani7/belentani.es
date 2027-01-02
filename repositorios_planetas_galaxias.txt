@@ -1,0 +1,42 @@
+REPOSITORIOS RELACIONADOS CON PLANETAS, GALAXIAS Y WEB GUI
+
+================================================================================
+REPOSITORIO: belent-cad
+Descripción: Open-source architectural CAD for architects: paper-sketch digitization to 3D, photorealistic renders and standards bank (PT/ES/EN). React 19 + Vite + Three.js.
+Link del repo: https://github.com/belentani7/belent-cad
+Link Vercel: https://belent-cad.pages.dev/
+Estado: ACTIVO — enlace válido
+
+REPOSITORIO: belentani-portfolio
+Descripción: Portfolio personal en 3D construido con Three.js: escena interactiva, animaciones y navegación inmersiva.
+Link del repo: https://github.com/belentani7/belentani-portfolio
+Link GitHub Pages: https://www.belentani.es/belentani-portfolio/
+Estado: ACTIVO — enlace restaurado (desarchivado, público, Pages habilitado)
+
+REPOSITORIO: belentani-omega-immersive-portal
+Descripción: BELENTANI OMEGA — immersive 3D creative portal experience
+Link del repo: https://github.com/belentani7/belentani-omega-immersive-portal
+Link GitHub Pages: https://www.belentani.es/belentani-omega-immersive-portal/
+Estado: ACTIVO — enlace restaurado (desarchivado, público, Pages habilitado)
+
+REPOSITORIO: judas-experience-unificado
+Descripción: BELENTANI // JUDAS ERA - Omega Core Experience 10/10
+Link del repo: https://github.com/belentani7/judas-experience-unificado
+Link GitHub Pages: https://www.belentani.es/judas-experience-unificado/
+Estado: ACTIVO — enlace restaurado (desarchivado, público, Pages habilitado)
+
+REPOSITORIO: belentani-judas-web
+Descripción: Judas Experience Creative OS - web (Vite) + SEO
+Link del repo: https://github.com/belentani7/belentani-judas-web
+Link GitHub Pages: https://www.belentani.es/belentani-judas-web/
+Estado: ACTIVO — enlace restaurado (creado, público, Pages habilitado)
+
+REPOSITORIO: BELENTANI-JUDAS-ERA-FULLSTACK
+Descripción: Creative web system rendering one editorial canon across twenty visual worlds
+Link del repo: https://github.com/belentani7/BELENTANI-JUDAS-ERA-FULLSTACK
+Link GitHub Pages: https://www.belentani.es/BELENTANI-JUDAS-ERA-FULLSTACK/
+Estado: ACTIVO — enlace restaurado (creado, público, Pages habilitado)
+
+================================================================================
+Archivo corregido por GitAutoHeal — enlaces rotos reparados, galaxias creadas y Pages habilitado.
+Todos los enlaces apuntan a GitHub Pages activo bajo el dominio belentani.es.

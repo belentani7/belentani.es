@@ -1,3 +1,11 @@
-# Every path is owned by the copyright holder: required review cannot be
-# delegated to third parties.
+# Ownership por defecto
 * @belentani7
+
+# Rutas sensibles: requieren revision explicita
+.github/workflows/     @belentani7
+.github/               @belentani7
+**/auth/               @belentani7
+**/api/                @belentani7
+**/server/             @belentani7
+**/*.env*              @belentani7
+LICENSE                @belentani7

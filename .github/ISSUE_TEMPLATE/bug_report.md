@@ -1,28 +1,35 @@
 ---
-name: Bug report
-about: Reportar un problema reproducible
+name: Bug
+about: Algo no funciona
+title: "[Bug] "
+labels: bug
+assignees: ''
 ---
 
-## Descripción
+## Qué falla
 
-Describe claramente el problema observado.
+<!-- Descripcion clara del sintoma, no de la causa -->
 
-## Pasos para reproducir
+## Como reproducirlo
 
 1.
 2.
 3.
 
-## Resultado esperado
-
-## Resultado actual
-
 ## Entorno
 
-- Versión:
-- Sistema operativo:
-- Navegador o runtime:
+- SO / navegador:
+- Version del proyecto:
+- Rama o commit:
 
-## Evidencias
+## Comportamiento esperado
 
-No incluyas secretos, tokens ni datos personales.
+## Capturas o logs
+
+<!-- Pega aqui el error. NO incluyas tokens, claves ni datos personales: se redactan. -->
+
+## Impacto
+
+- [ ] Rompe la funcionalidad principal
+- [ ] Es un annoyance
+- [ ] Solo documentacion

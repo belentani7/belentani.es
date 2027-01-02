@@ -1,6 +1,5 @@
 'use client';
 
-import WebGLMenuField from '@/components/canvas/WebGLMenuField';
 import Link from 'next/link';
 import dynamic from 'next/dynamic';
 import { useCallback, useMemo, useState } from 'react';
@@ -101,7 +100,7 @@ export default function ConsciousMachine() {
       </header>
 
       <div className={styles.modesRow}>
-        <div className={`${styles.modes} webgl-menu-surface webgl-menu-nodes`} role="tablist" aria-label="Modos de la máquina"><WebGLMenuField tint="#ff315b" variant={15} enabled={webgl && !paused} />
+        <div className={styles.modes} role="tablist" aria-label="Modos de la máquina">
           {(
             [
               ['mythos', 'MITO'],
@@ -112,7 +111,7 @@ export default function ConsciousMachine() {
             <button
               key={id}
               type="button"
-              role="tab" className="webgl-menu-node" data-webgl-node
+              role="tab"
               id={`mode-tab-${id}`}
               aria-controls={`mode-panel-${id}`}
               aria-selected={mode === id}
@@ -134,13 +133,13 @@ export default function ConsciousMachine() {
       </div>
 
       <div className={styles.grid}>
-        <aside className={`${styles.stations} webgl-menu-surface webgl-menu-open`} aria-label="Estaciones del romance"><WebGLMenuField tint="#d4af37" variant={16} enabled={webgl && !paused} />
+        <aside className={styles.stations} aria-label="Estaciones del romance">
           <p className={styles.kicker}>ROMANCE · PEDRO ↔ JUDAS</p>
           {MYTH_STATIONS.map((s) => (
             <button
               key={s.id}
               type="button"
-              className={`${styles.station} webgl-menu-node`} data-webgl-node
+              className={styles.station}
               aria-pressed={stationId === s.id}
               onClick={() => {
                 setStationId(s.id);
@@ -220,14 +219,14 @@ export default function ConsciousMachine() {
               <p className={styles.lead}>
                 Cada mundo conserva su URL y su identidad. Esta máquina los ata al mito — no los fusiona a martillazos.
               </p>
-              <div className={`${styles.atlas} webgl-menu-surface webgl-menu-nodes`}><WebGLMenuField tint="#b9a4ff" variant={17} enabled={webgl && !paused} />
+              <div className={styles.atlas}>
                 {WORLD_NODES.map((w) => {
                   const href = worldHref(w);
                   const external = isExternalWorld(w);
                   return (
                     <a
                       key={w.id}
-                      className={`${styles.worldCard} webgl-content-node`} data-webgl-node data-webgl-accent={w.accent}
+                      className={styles.worldCard}
                       href={href}
                       {...(external ? { target: '_blank', rel: 'noopener noreferrer' } : {})}
                       style={{ ['--accent' as string]: w.accent }}

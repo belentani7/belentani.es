@@ -1,22 +1,14 @@
 'use client';
 
 import dynamic from 'next/dynamic';
-import Image from 'next/image';
 import Link from 'next/link';
-import { Component, useCallback, useEffect, useRef, useState, type ReactNode } from 'react';
-import { useSpatialEntryAudio } from './useSpatialEntryAudio';
+import { useEffect, useRef, useState } from 'react';
 import { VOYAGE_PLACES } from '@/lib/voyage-places';
 import { PLATFORM_NAVIGATION, PLATFORM_NAV_UTILITY } from '@/lib/platform-navigation';
 import { useReducedMotion } from '@/hooks/useReducedMotion';
-import { detectarPerfilGpuIntegrada } from '@/lib/webgl-uhd620-governor';
-import WebGLMenuField from '@/components/canvas/WebGLMenuField';
 import styles from './GalaxyVoyage.module.css';
 
 const VoyageMap = dynamic(() => import('./VoyageMap').then((module) => module.VoyageMap), { ssr: false });
-const FEATURED_IDS = ['origen', 'sonic-archive', 'judas-web', 'diamond'] as const;
-const featuredPlaces = FEATURED_IDS.flatMap((id) => VOYAGE_PLACES.filter((place) => place.id === id));
-const otherPlaces = VOYAGE_PLACES.filter((place) => !FEATURED_IDS.some((id) => id === place.id));
-const HEADER_LINKS = PLATFORM_NAVIGATION.filter((item) => ['/artista', '/musica', '/judas'].includes(item.href));
 
 function supportsWebGL() {
   try {
@@ -30,63 +22,13 @@ function supportsWebGL() {
   }
 }
 
-type EntryPhase = 'loading' | 'flight' | 'done';
-
-class AtlasBoundary extends Component<{ children: ReactNode; onFailure: () => void }, { failed: boolean }> {
-  state = { failed: false };
-  static getDerivedStateFromError() { return { failed: true }; }
-  componentDidCatch() { this.props.onFailure(); }
-  render() { return this.state.failed ? null : this.props.children; }
-}
-
 /** Navegación libre y rutas publicables; cada planeta es un destino interno. */
-export default function GalaxyVoyage({ embedded = false, cinematicEntry = false }: { embedded?: boolean; cinematicEntry?: boolean } = {}) {
-  const Landmark = embedded ? 'section' : 'main';
-  // The home entry waits for actual rendered frames; other atlases remain opt-in.
+export default function GalaxyVoyage() {
+  // WebGL remains opt-in: mounting WebGL on first paint held the main thread
+  // for ~17s in Lighthouse, even though the scene is decorative until selected.
   const [webgl, setWebgl] = useState(false);
-  const [entry, setEntry] = useState<EntryPhase>(cinematicEntry ? 'loading' : 'done');
-  const entering = entry !== 'done';
-  useSpatialEntryAudio(entry);
-  const ready = useCallback(() => setEntry((phase) => phase === 'loading' ? 'flight' : phase), []);
-  const finish = useCallback(() => setEntry('done'), []);
-  const fail = useCallback(() => {
-    setWebgl(false);
-    setWebglError('El mapa 3D no está disponible. Puedes recorrer todos los destinos.');
-    setEntry('done');
-  }, []);
-  useEffect(() => {
-    if (!cinematicEntry) return;
-    if (window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) {
-      finish();
-      return;
-    }
-    if (supportsWebGL()) setWebgl(true);
-    else fail();
-  }, [cinematicEntry, fail, finish]);
-  useEffect(() => {
-    if (entry === 'done') return;
-    // Failure escape hatch, never a timer-based start.
-    const timer = window.setTimeout(fail, entry === 'loading' ? 30000 : 45000);
-    return () => window.clearTimeout(timer);
-  }, [entry, fail]);
-  useEffect(() => {
-    if (!entering) return;
-    const previous = document.body.style.overflow;
-    document.body.style.overflow = 'hidden';
-    const escape = (event: KeyboardEvent) => {
-      if (event.key === 'Escape') {
-        if (entry === 'loading') setWebgl(false);
-        finish();
-      }
-    };
-    window.addEventListener('keydown', escape);
-    return () => {
-      document.body.style.overflow = previous;
-      window.removeEventListener('keydown', escape);
-    };
-  }, [entering, entry, finish]);
   const [webglError, setWebglError] = useState('');
-  const [selectedId, setSelectedId] = useState('origen');
+  const [selectedId, setSelectedId] = useState(VOYAGE_PLACES[0].id);
   const [focusId, setFocusId] = useState<string | null>(null);
   const [resetToken, setResetToken] = useState(0);
   const selected = VOYAGE_PLACES.find((place) => place.id === selectedId) ?? VOYAGE_PLACES[0];
@@ -102,41 +44,49 @@ export default function GalaxyVoyage({ embedded = false, cinematicEntry = false 
       setWebglError('Este navegador no ofrece WebGL. Puedes recorrer todos los destinos usando la lista.');
     }
   };
+  useEffect(() => {
+    const onKey = (event: KeyboardEvent) => {
+      if (event.altKey || event.ctrlKey || event.metaKey || (event.target instanceof HTMLElement && event.target.closest('input, textarea, select, button, a, [contenteditable="true"]'))) return;
+      if (event.key === 'Escape') {
+        setFocusId(null);
+        setResetToken((value) => value + 1);
+      }
+      if (event.key !== 'ArrowRight' && event.key !== 'ArrowLeft') return;
+      event.preventDefault();
+      const index = VOYAGE_PLACES.findIndex((place) => place.id === selectedId);
+      const next = (index + (event.key === 'ArrowRight' ? 1 : -1) + VOYAGE_PLACES.length) % VOYAGE_PLACES.length;
+      setSelectedId(VOYAGE_PLACES[next].id);
+      setFocusId(VOYAGE_PLACES[next].id);
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [selectedId]);
 
-  const select = useCallback((id: string) => {
+  const select = (id: string) => {
     setSelectedId(id);
     setFocusId(id);
-  }, []);
+  };
   const overview = () => {
     setFocusId(null);
     setResetToken((value) => value + 1);
   };
 
   return (
-    <Landmark className={styles.voyage} data-entry={entering ? entry : undefined} aria-labelledby="voyage-title">
+    <main className={styles.voyage}>
       <a className={styles.skip} href="#destinos">Saltar a la lista de destinos</a>
       <div id="galaxy-cosmos-map" data-testid="galaxy-3d-scene" className={styles.scene} aria-hidden="true">
         {webgl
-          ? <AtlasBoundary onFailure={fail}><VoyageMap places={VOYAGE_PLACES} currentId={selectedId} onSelect={select}
-              interactive={!entering} focusId={focusId} resetToken={resetToken}
-              cinematicEntry={entering} onEntryReady={ready} onEntryComplete={finish} /></AtlasBoundary>
+          ? <VoyageMap places={VOYAGE_PLACES} currentId={selectedId} onSelect={select}
+              interactive focusId={focusId} resetToken={resetToken} />
           : <div className={styles.fallback} />}
       </div>
-      {entry === 'loading' && <div className={styles.entryVoid} role="status" aria-label="Preparando la galaxia">
-        <button type="button" className={styles.entrySignal} aria-label="Activar sonido espacial" />
-      </div>}
-      {entering && <button className={styles.entrySkip} type="button" onClick={() => {
-        if (entry === 'loading') setWebgl(false);
-        finish();
-      }}>Saltar introducción</button>}
-      {entry === 'flight' && <div className={styles.cinematicVeil} aria-hidden="true" />}
-      {!entering && <ShipTrailCanvas />}
+      <ShipTrailCanvas />
       <div className={styles.vignette} aria-hidden="true" />
       <header className={styles.header}>
-        <Link href="/artista" className={styles.brand} aria-label="B7 · Página del artista">B<span>7</span>.</Link>
-        <span className={styles.headerName}>BELENTANI</span>
+        <Link href="/artista" className={styles.brand} aria-label="B7. · Página del artista">B<span>7</span>.</Link>
+        <span className={styles.headerName}>BELENTANI / ATLAS VIVO</span>
         <nav className={styles.headerLinks} aria-label="Accesos principales">
-          {HEADER_LINKS.map((item) => (
+          {PLATFORM_NAVIGATION.map((item) => (
             <Link key={item.href} href={item.href}>
               {item.label.toUpperCase()}
             </Link>
@@ -145,92 +95,69 @@ export default function GalaxyVoyage({ embedded = false, cinematicEntry = false 
         <details className={styles.mobileMenu} onKeyDown={(event) => {
           if (event.key === 'Escape') {
             event.currentTarget.open = false;
-            event.currentTarget.querySelector('summary')?.focus();
             event.preventDefault();
-            event.stopPropagation();
           }
         }}>
           <summary aria-label="Abrir menú">MENÚ <span aria-hidden="true">＋</span></summary>
-          <nav className="webgl-menu-surface webgl-menu-open webgl-menu-nodes" aria-label="Navegación móvil" onClick={(event) => {
-            if (event.target instanceof Element && event.target.closest('a')) {
+          <nav aria-label="Navegación móvil" onClick={(event) => {
+            if (event.target instanceof HTMLAnchorElement) {
               const menu = event.currentTarget.closest('details');
               if (menu) menu.open = false;
             }
           }}>
-            <WebGLMenuField tint="#ff315b" variant={1} /><Link className="webgl-menu-node" data-webgl-node href="#destinos">PLANETAS</Link>
+            <Link href="#destinos">PLANETAS</Link>
             {PLATFORM_NAVIGATION.map((item) => (
-              <Link key={item.href} className="webgl-menu-node" data-webgl-node href={item.href}>{item.label.toUpperCase()}</Link>
+              <Link key={item.href} href={item.href}>{item.label.toUpperCase()}</Link>
             ))}
             {PLATFORM_NAV_UTILITY.map((item) => (
-              <Link key={item.href} className="webgl-menu-node" data-webgl-node href={item.href}>{item.label.toUpperCase()}</Link>
+              <Link key={item.href} href={item.href}>{item.label.toUpperCase()}</Link>
             ))}
           </nav>
         </details>
       </header>
-      <div className={styles.intro}>
-        <p className={styles.kicker}>BELENTANI · MÚSICA Y ERAS</p>
-        <h1 id="voyage-title">UNA VOZ.<br /><em>MUCHOS MUNDOS.</em></h1>
-        <p>São Paulo · Barcelona</p>
+      <section className={styles.intro} aria-labelledby="voyage-title">
+        <p className={styles.kicker}>01 / UNIVERSO NAVEGABLE · {String(VOYAGE_PLACES.length).padStart(2, '0')} SISTEMAS</p>
+        <h1 id="voyage-title">ATRAVIESA<br /><em>LA GALAXIA.</em></h1>
+        <p>Belentani: artista y compositor de São Paulo, establecido en Barcelona. Pop oscuro, R&amp;B, electrónica y JUDAS EXPERIENCE. Un universo de música, imagen y mundos creativos que puedes recorrer.</p>
         <div className={styles.actions}>
           <button type="button" onClick={toggleMap} aria-controls="galaxy-cosmos-map" aria-pressed={webgl}>
             {webgl ? 'VOLVER A MODO LIGERO' : 'EXPLORAR EN 3D'} <span aria-hidden="true">{webgl ? '◌' : '✦'}</span>
           </button>
           {webgl && <button type="button" onClick={overview}>VISTA GENERAL <span aria-hidden="true">◎</span></button>}
-          <span>{webgl ? 'ARRASTRA PARA EXPLORAR' : 'ELIGE UN DESTINO'}</span>
+          <span>{webgl ? 'ARRASTRA · ACERCA · SELECCIONA · VIAJA' : 'ELIGE UN DESTINO O ACTIVA EL MAPA INMERSIVO'}</span>
         </div>
         {webglError && <p className={styles.mapStatus} role="status">{webglError}</p>}
         <div className={styles.portalActions}>
-          <Link href="/musica">ESCUCHAR LA MÚSICA <span aria-hidden="true">↗</span></Link>
+          <Link href="/studio-creativo">✦ ESTUDIO GENERATIVO <span aria-hidden="true">↗</span></Link>
+          <Link href="/lore">ENTRAR EN JUDAS / LORE <span aria-hidden="true">↗</span></Link>
+          <Link href="/musica">ESCUCHAR LA OBRA <span aria-hidden="true">↗</span></Link>
           <Link href="/artista">CONOCER AL ARTISTA <span aria-hidden="true">↗</span></Link>
-          <Link href="/judas">EXPLORAR JUDAS <span aria-hidden="true">↗</span></Link>
+          <Link href="/maquina">ANTIGRAVITY · ALIVE MACHINE <span aria-hidden="true">↗</span></Link>
+          <Link href="/ai-lab">AI LAB · HERRAMIENTAS CREATIVAS <span aria-hidden="true">↗</span></Link>
+          <Link href="/noiacore">NOIACORE · SATÉLITE TÉCNICO <span aria-hidden="true">↗</span></Link>
         </div>
-      </div>
-      <aside className={`${styles.active} webgl-menu-surface webgl-menu-open`} aria-live="polite" style={{ ['--system-color' as string]: selected.accent }}>
-        <WebGLMenuField tint={selected.accent} variant={2} /><Image className={styles.artistPortrait} src="/media/artist/pedro-2024-portrait.jpg" alt="" width={64} height={64} sizes="64px" />
+      </section>
+      <aside className={styles.active} aria-live="polite" style={{ ['--system-color' as string]: selected.accent }}>
         <span className={styles.activeLabel}>TRANSMISIÓN / {String(VOYAGE_PLACES.indexOf(selected) + 1).padStart(2, '0')}</span>
         <strong>{selected.title}</strong>
         <p>{selected.tagline}</p>
-        <Link href={selected.url ?? "/"} className="webgl-menu-node" data-webgl-node data-webgl-accent={selected.accent}>ENTRAR EN ESTE MUNDO <span aria-hidden="true">↗</span></Link>
+        {selected.sourceRepo && <small>{selected.sourceRepo}</small>}
+        <Link href={selected.url ?? "/"}>ENTRAR EN ESTE MUNDO <span aria-hidden="true">↗</span></Link>
       </aside>
-      <nav id="destinos" tabIndex={-1} className={`${styles.destinations} webgl-menu-surface webgl-menu-open`} aria-label="Sistemas de la galaxia" onKeyDown={(event) => {
-        if (event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return;
-        if (event.key === 'Escape' && webgl) { overview(); return; }
-        if (!['ArrowLeft', 'ArrowRight', 'Home', 'End'].includes(event.key)) return;
-        if (!(event.target instanceof HTMLButtonElement)) return;
-        const buttons = Array.from(event.currentTarget.querySelectorAll<HTMLButtonElement>('button:not(:disabled)'))
-          .filter((button) => !button.closest('details:not([open])'));
-        const index = buttons.indexOf(event.target);
-        if (index < 0 || buttons.length === 0) return;
-        event.preventDefault();
-        const next = event.key === 'Home' ? 0 : event.key === 'End' ? buttons.length - 1
-          : (index + (event.key === 'ArrowRight' ? 1 : -1) + buttons.length) % buttons.length;
-        buttons[next].focus();
-        buttons[next].click();
-      }}>
-        <WebGLMenuField tint="#ff315b" variant={3} /><span className={styles.destinationsHeading}>EMPIEZA AQUÍ / SELECCIONA UN MUNDO</span>
-        <div className={`${styles.destinationList} webgl-menu-nodes`}>
-          {featuredPlaces.map((place) => (
-            <button key={place.id} type="button" className="webgl-menu-node" data-webgl-node data-webgl-accent={place.accent} aria-pressed={selectedId === place.id}
+      <nav id="destinos" className={styles.destinations} aria-label="Sistemas de la galaxia">
+        <span className={styles.destinationsHeading}>DESTINOS / SELECCIONA UN PLANETA</span>
+        <div className={styles.destinationList}>
+          {VOYAGE_PLACES.map((place, index) => (
+            <button key={place.id} type="button" aria-pressed={selectedId === place.id}
               onClick={() => select(place.id)} style={{ ['--system-color' as string]: place.accent }}>
-              <i aria-hidden="true" />{place.title}
+              <span>{String(index + 1).padStart(2, '0')}</span><i aria-hidden="true" />{place.title}
             </button>
           ))}
         </div>
-        <details className={styles.moreDestinations}>
-          <summary>EXPLORAR LOS OTROS {otherPlaces.length} MUNDOS <span aria-hidden="true">＋</span></summary>
-          <div className={`${styles.destinationList} webgl-menu-nodes`}>
-            {otherPlaces.map((place) => (
-              <button key={place.id} type="button" className="webgl-menu-node" data-webgl-node data-webgl-accent={place.accent} aria-pressed={selectedId === place.id}
-                onClick={() => select(place.id)} style={{ ['--system-color' as string]: place.accent }}>
-                <i aria-hidden="true" />{place.title}
-              </button>
-            ))}
-          </div>
-        </details>
       </nav>
-      <div className={styles.coordinates} aria-hidden="true">B7 // SÃO PAULO ↔ BARCELONA <span>✦</span> LA VOZ ES EL ORIGEN</div>
-      <div className={styles.reactiveStatus} role="status" aria-live="polite"><span aria-hidden="true">◉</span> {focusId ? "MUNDO SELECCIONADO" : "EXPLORA EL UNIVERSO"} · {selected.title}</div>
-    </Landmark>
+      <div className={styles.coordinates} aria-hidden="true">B7 // SÃO PAULO ↔ BARCELONA <span>✦</span> EL LORE MANDA</div>
+      <div className={styles.reactiveStatus} role="status" aria-live="polite"><span aria-hidden="true">◉</span> SISTEMA REACTIVO · {focusId ? "TRAYECTORIA FIJADA" : "ÓRBITA LIBRE"} · {selected.title}</div>
+    </main>
   );
 }
 
@@ -264,23 +191,12 @@ function ShipTrailCanvas() {
     const ctx = canvas.getContext('2d');
     if (!ctx) return;
 
-    const perfilGpu = detectarPerfilGpuIntegrada();
-    const limiteTrilhas = perfilGpu.gpuIntegrada ? 16 : 28;
-    const dprMaximoCanvas = perfilGpu.gpuIntegrada ? 1.15 : 1.5;
-
-    let viewportWidth = 0;
-    let viewportHeight = 0;
-    let previousPixelRatio = 0;
     const resize = () => {
-      viewportWidth = window.innerWidth;
-      viewportHeight = window.innerHeight;
-      const pixelRatio = Math.min(window.devicePixelRatio || 1, dprMaximoCanvas);
-      const width = Math.floor(viewportWidth * pixelRatio);
-      const height = Math.floor(viewportHeight * pixelRatio);
-      if (canvas.width === width && canvas.height === height && previousPixelRatio === pixelRatio) return;
-      canvas.width = width;
-      canvas.height = height;
-      previousPixelRatio = pixelRatio;
+      const pixelRatio = Math.min(window.devicePixelRatio || 1, 1.5);
+      canvas.width = Math.floor(window.innerWidth * pixelRatio);
+      canvas.height = Math.floor(window.innerHeight * pixelRatio);
+      canvas.style.width = '100%';
+      canvas.style.height = '100%';
       ctx.setTransform(pixelRatio, 0, 0, pixelRatio, 0, 0);
     };
     resize();
@@ -292,27 +208,24 @@ function ShipTrailCanvas() {
       return seed / 4294967296;
     };
 
-    // 25 fps is sufficient for subtle light trails; avoid CPU shadowBlur on Intel UHD 620.
+    // 25 fps is sufficient for subtle light trails; avoid a perpetual
+    // 60 fps full-viewport translucent repaint on the main thread.
     let previousFrame = -Infinity;
-    let inViewport = true;
-    let disposed = false;
     const draw = (now: number) => {
-      animationRef.current = null;
-      if (disposed || document.hidden || !inViewport) return;
-      if (now - previousFrame < 40) {
+      if (document.hidden || now - previousFrame < 40) {
         animationRef.current = requestAnimationFrame(draw);
         return;
       }
       previousFrame = now;
       ctx.fillStyle = 'rgba(3, 2, 8, 0.035)';
-      ctx.fillRect(0, 0, viewportWidth, viewportHeight);
+      ctx.fillRect(0, 0, window.innerWidth, window.innerHeight);
 
-      if (random() < 0.045 && trails.length < limiteTrilhas) {
+      if (random() < 0.045 && trails.length < 28) {
         const angle = -0.35 + random() * 0.95;
         const speed = random() * 2.6 + 1.4;
         trails.push({
-          x: -60 + random() * viewportWidth * 0.18,
-          y: random() * viewportHeight,
+          x: -60 + random() * window.innerWidth * 0.18,
+          y: random() * window.innerHeight,
           vx: Math.cos(angle) * speed,
           vy: Math.sin(angle) * speed,
           life: 0,
@@ -336,23 +249,19 @@ function ShipTrailCanvas() {
         ctx.strokeStyle = gradient;
         ctx.lineWidth = 1.4 + alpha * 1.7;
         ctx.lineCap = 'round';
-        if (perfilGpu.permitirSombraCanvas2d) {
-          ctx.shadowBlur = 18;
-          ctx.shadowColor = trail.color;
-        }
+        ctx.shadowBlur = 22;
+        ctx.shadowColor = trail.color;
         ctx.beginPath();
         ctx.moveTo(trail.x, trail.y);
         ctx.lineTo(trail.x - trail.vx * 42, trail.y - trail.vy * 42);
         ctx.stroke();
-        if (perfilGpu.permitirSombraCanvas2d) {
-          ctx.shadowBlur = 0;
-        }
+        ctx.shadowBlur = 0;
 
         trail.x += trail.vx;
         trail.y += trail.vy;
         trail.life += 1;
 
-        if (trail.life >= trail.maxLife || trail.x > viewportWidth + 120 || trail.y < -120 || trail.y > viewportHeight + 120) {
+        if (trail.life >= trail.maxLife || trail.x > window.innerWidth + 120 || trail.y < -120 || trail.y > window.innerHeight + 120) {
           trails.splice(i, 1);
         }
       }
@@ -360,34 +269,12 @@ function ShipTrailCanvas() {
       animationRef.current = requestAnimationFrame(draw);
     };
 
-    const syncAnimation = () => {
-      const shouldRun = !disposed && !document.hidden && inViewport;
-      if (!shouldRun && animationRef.current !== null) {
-        cancelAnimationFrame(animationRef.current);
-        animationRef.current = null;
-      } else if (shouldRun && animationRef.current === null) {
-        previousFrame = -Infinity;
-        animationRef.current = requestAnimationFrame(draw);
-      }
-    };
-    const observer = typeof IntersectionObserver !== 'undefined'
-      ? new IntersectionObserver(([entry]) => {
-          inViewport = entry.isIntersecting;
-          syncAnimation();
-        })
-      : null;
-    observer?.observe(canvas);
     window.addEventListener('resize', resize);
-    document.addEventListener('visibilitychange', syncAnimation);
-    syncAnimation();
+    animationRef.current = requestAnimationFrame(draw);
 
     return () => {
-      disposed = true;
-      observer?.disconnect();
       if (animationRef.current !== null) cancelAnimationFrame(animationRef.current);
-      animationRef.current = null;
       window.removeEventListener('resize', resize);
-      document.removeEventListener('visibilitychange', syncAnimation);
     };
   }, [reduced]);
 

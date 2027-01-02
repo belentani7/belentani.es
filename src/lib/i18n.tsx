@@ -57,7 +57,7 @@ export const createI18n = (locales: Record<Lang, LocaleMap>) => {
         }
         return value;
       },
-      [lang]
+      [lang, locales]
     );
 
     const setLang = useCallback((next: Lang) => {

@@ -1,7 +1,6 @@
 'use client';
 import { forwardRef, HTMLAttributes } from 'react';
 import { cn } from '@/lib/utils';
-import WebGLMenuField from '@/components/canvas/WebGLMenuField';
 import { Button } from './Button';
 import { galaxySystems } from '@/lib/galaxy-data';
 
@@ -51,7 +50,7 @@ export function DockPanel({ systemId, onAction, onClose }: DockPanelProps) {
       className={cn(
         'fixed right-0 top-0 h-full w-full md:w-[420px] bg-voidElevated/95 backdrop-blur-2xl border-l border-border',
         'z-[20] flex flex-col overflow-hidden transition-transform duration-base',
-        'webgl-menu-surface webgl-menu-open'
+        'ng-redglass'
       )}
       role="complementary"
       aria-label={`Panel ${system.name}`}
@@ -63,16 +62,16 @@ export function DockPanel({ systemId, onAction, onClose }: DockPanelProps) {
         </div>
         <button onClick={onClose} className="w-8 h-8 border border-border text-red hover:bg-red hover:text-void transition-all" aria-label="Cerrar panel">×</button>
       </div>
-      <div className="flex-1 overflow-y-auto p-4 space-y-4 webgl-menu-surface"><WebGLMenuField tint="#ff315b" variant={5} />
+      <div className="flex-1 overflow-y-auto p-4 space-y-4">
         <p className="text-mute font-mono text-sm leading-relaxed">{system.blurb}</p>
         <div dangerouslySetInnerHTML={{ __html: panel.html }} />
-        <div className="webgl-menu-nodes">
+        <div className="flex flex-wrap gap-2 pt-2">
           {panel.actions.map((a, i) => (
             <Button
               key={i}
               variant={a.variant}
               onClick={() => onAction(a.action, system.url)}
-              data-webgl-node className="webgl-menu-node w-full md:w-auto"
+              className="w-full md:w-auto"
             >
               {a.label}
             </Button>
@@ -81,12 +80,12 @@ export function DockPanel({ systemId, onAction, onClose }: DockPanelProps) {
         {system.kind !== 'artist' && system.kind !== 'duck' && (
           <div className="pt-4 border-t border-border">
             <p className="font-mono text-xs tracking-widest uppercase text-gold mb-2">Sistemas cercanos</p>
-            <div className="webgl-menu-nodes">
+            <div className="flex flex-wrap gap-2">
               {galaxySystems
                 .filter((s) => s.id !== systemId)
                 .slice(0, 4)
                 .map((n) => (
-                  <Button key={n.id} variant="ghost" onClick={() => onAction('navigate', n.id)} data-webgl-node className="webgl-menu-node text-xs">
+                  <Button key={n.id} variant="ghost" onClick={() => onAction('navigate', n.id)} className="text-xs">
                     → {n.name}
                   </Button>
                 ))}

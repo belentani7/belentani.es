@@ -1,7 +1,6 @@
 <!doctype html>
 <html lang="es">
 <head>
-<style>:root { --bg: #090D16; --accent: #00FF9D; --accent2: #FF0055; } body { background-color: var(--bg) !important; color: #f0f0f0 !important; font-family: system-ui, -apple-system, sans-serif; }</style><!-- BELENTANI HYPERGL -->
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
   <meta name="theme-color" content="#030104" />
@@ -975,33 +974,8 @@
 <meta name="robots" content="index,follow">
 <meta property="og:type" content="website">
 <meta name="twitter:card" content="summary_large_image">
-
-  <link rel="canonical" href="https://belentani.es/omega-living.html" />
-<meta property="og:url" content="https://belentani.es/omega-living.html" />
-<meta property="og:locale" content="es_ES" />
-<meta name="twitter:title" content="OMEGA — Living Universe MAX" />
-<meta name="twitter:description" content="OMEGA Living Universe — espacio procedural, planeta vivo, máquina orgánica, llave dorada y diamante físico en Three.js." />
-<style>
-.skip-link {
-  position: absolute;
-  left: -9999px;
-  top: 0;
-  z-index: 1000;
-  padding: 0.75rem 1rem;
-  background: #000;
-  color: #fff;
-  text-decoration: none;
-}
-
-.skip-link:focus {
-  left: 0;
-  outline: 2px solid currentColor;
-  outline-offset: 2px;
-}
-</style>
 </head>
 <body>
-<a class="skip-link" href="#ui">Saltar al contenido</a>
   <div id="scene" aria-hidden="true">
     <div class="css-fallback"></div>
     <canvas id="webgl"></canvas>
@@ -1016,7 +990,7 @@
       <div class="brand">
         <div class="brand-mark"></div>
         <div class="brand-copy">
-          <strong><a style="color:inherit;pointer-events:auto" href="/judas-era">← Judas</a> / Ω</strong>
+          <strong>OMEGA // NOIACORE</strong>
           <span>LIVING UNIVERSE VISUAL ENGINE · R185</span>
         </div>
       </div>
@@ -1040,13 +1014,14 @@
     </header>
 
     <section class="hero" aria-labelledby="hero-title">
-      <p class="eyebrow">Era V · Después de Judas</p>
+      <p class="eyebrow">Synthetic cosmos // biological signal</p>
       <h1 id="hero-title">
         <span class="solid">Living</span>
         <span class="outline">Universe</span>
       </h1>
       <p class="hero-description">
-        La primera nota hizo vibrar la llave. A su alrededor, el polvo tomó la forma de un planeta. Ahora <strong>la materia respira</strong> al ritmo de su voz.
+        Un sistema visual en tiempo real donde <strong>la materia respira</strong>: planeta procedural,
+        máquina orgánica, diamante refractivo y llave dorada PBR dentro de un vacío de neón rojo.
       </p>
       <div class="hero-actions">
         <button class="pill-btn primary" type="button" data-focus="planet">
@@ -1116,8 +1091,8 @@
   <div id="fatal" role="alert">
     <h2>El motor 3D no pudo iniciar</h2>
     <p>
-      La llave de Judas vibra con la primera nota y la materia toma forma. <a style="color:inherit" href="/judas-era">Volver a Judas</a>
-      Para explorar el planeta, comprueba que la aceleración por hardware esté activada en el navegador.
+      Abre esta página mediante el lanzador PowerShell incluido o con un servidor local.
+      Comprueba también que la aceleración por hardware esté activada en el navegador.
     </p>
     <code id="fatalMessage">Error desconocido</code>
   </div>
@@ -1134,7 +1109,7 @@
         var message = document.getElementById("fatalMessage");
         if (fatal && message) {
           message.textContent = window.__OMEGA_BOOT_ERROR__ ||
-            "No se pudo cargar el universo 3D. Comprueba tu conexión o vuelve a Judas.";
+            "No se cargaron los módulos remotos de Three.js. Usa INICIAR_OMEGA.ps1 y verifica la conexión.";
           fatal.classList.add("show");
           document.getElementById("boot")?.classList.add("done");
         }
@@ -2129,7 +2104,7 @@
           diamond: ["Spectral Diamond", "Transmisión física, IOR 2.417 y dispersión cromática."],
           planet: ["Living Planet", "Superficie procedural, respiración y venas bioeléctricas."],
           machine: ["Alive Machine", "Iris, anillos y placas metálicas con pulso orgánico."],
-          key: ["Golden Key", "Cada arañazo guarda una mañana que volvió a ser suya."]
+          key: ["Golden Key", "Metal PBR, microarañazos y energía ritual dorada."]
         };
 
         const [title, subtitle] = titles[name];
@@ -2468,8 +2443,6 @@
     }
   </script>
 
-<script data-belentani-os="ruby-v1" data-belentani-os-theme="ruby" src="artist-os/bridge.js" defer></script>
-
-<div style="position:fixed;bottom:20px;right:20px;background:#090D16;border:1px solid #00FF9D;color:#f0f0f0;padding:12px 18px;border-radius:12px;font-family:system-ui,sans-serif;z-index:99999;box-shadow:0 8px 32px rgba(0,255,157,0.2);display:flex;align-items:center;gap:12px;"><div style="width:10px;height:10px;background:#00FF9D;border-radius:50%;box-shadow:0 0 10px #00FF9D;"></div><span style="font-size:13px;font-weight:600;">BELENTANI MAX+ | Tutor IA & Terminal</span></div>
+<script data-belentani-os="ruby-v1" data-belentani-os-theme="ruby" src="../artist-os/bridge.js" defer></script>
 </body>
 </html>

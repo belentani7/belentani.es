@@ -1,12 +1,16 @@
 ---
-name: Feature request
-about: Proponer una mejora
+name: Propuesta de funcionalidad
+about: Sugerir una idea para el proyecto
+title: "[feature] "
+labels: enhancement
+assignees: ''
 ---
 
-## Problema que resuelve
+**¿Está tu propuesta relacionada con un problema?**
+Descripción del problema o contexto.
 
-## Solución propuesta
+**Describe la solución que te gustaría**
+Qué quieres que ocurra.
 
-## Alternativas consideradas
-
-## Impacto o compatibilidad
+**Describe alternativas que hayas considerado**
+Otras opciones posibles.

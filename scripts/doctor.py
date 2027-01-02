@@ -11,7 +11,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 REQUIRED = [
     "README.md", "LICENSE", "BIBLIA.md", "CONTRIBUTING.md", "CODE_OF_CONDUCT.md",
-    "SECURITY.md", "CHANGELOG.md", "package.json", ".editorconfig", ".gitattributes",
+    "SECURITY.md", "CHANGELOG.md", "AGENTS.md", ".editorconfig", ".gitattributes",
     "data/catalogo.json", "brand/tokens.json", "plataforma/FICHA.md",
     "plataforma/PLATAFORMA.md", "plataforma/PAYWALL.md", "plataforma/RECURSOS.md",
 ]

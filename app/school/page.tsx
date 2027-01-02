@@ -1,6 +1,12 @@
-import { redirect } from 'next/navigation';
+import type { Metadata } from 'next';
+import Link from 'next/link';
+import SchoolPortal from '@/components/portals/school/SchoolPortal';
 
-// Preserve old bookmarks while keeping courses outside the artist experience.
+export const metadata: Metadata = {
+  title: 'Open School | Educación abierta',
+  description: 'Explora Open School, LinguaForge y Manos Abiertas desde el universo Belentani.',
+};
+
 export default function SchoolPage() {
-  redirect('https://www.belentani.es/aula/');
+  return <main><Link href="/" style={{ position: 'absolute', zIndex: 5, top: 16, left: 16, padding: '8px 12px', background: '#141024', color: '#f6ebdc' }}>← Universo Belentani</Link><SchoolPortal /></main>;
 }

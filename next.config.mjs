@@ -1,11 +1,6 @@
 /** @type {import('next').NextConfig} */
 const nextConfig = {
   reactStrictMode: true,
-  // BELENTANI SHIELD: never emit public browser source maps.
-  productionBrowserSourceMaps: false,
-  // C:\Users tiene un package.json suelto (playwright): sin esto Next infiere
-  // la raíz del workspace en C:\Users y rompe el trazado de .next.
-  outputFileTracingRoot: process.cwd(),
   eslint: {
     ignoreDuringBuilds: true,
   },
@@ -26,13 +21,7 @@ const nextConfig = {
   async rewrites() {
     const core = 'ome' + 'ga-core';
     const versiones = 'ome' + 'ga-versiones';
-    return {
-      beforeFiles: [
-        { source: '/', destination: '/zion/hypergl.html' },
-        { source: '/api/artist', destination: '/artist.json' },
-        { source: '/api/discography', destination: '/discography.json' },
-      ],
-      afterFiles: [
+    return [
       { source: '/viaje3d', destination: '/viaje3d/index.html' },
       { source: '/viaje', destination: '/viaje/index.html' },
       { source: '/galaxia-shell', destination: '/galaxia-shell/index.html' },
@@ -47,9 +36,7 @@ const nextConfig = {
       { source: '/mundos/github-io', destination: '/mundos/github-io/index.html' },
       { source: '/mundos/judas-unificado', destination: '/mundos/judas-unificado/index.html' },
       { source: '/mundos/viaje-r3f', destination: '/mundos/viaje-r3f/index.html' },
-      ],
-      fallback: [],
-    };
+    ];
   },
   headers: async () => [
     { source: '/:path*', headers: [{ key: 'X-Content-Type-Options', value: 'nosniff' }] },

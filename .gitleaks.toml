@@ -1,83 +1,31 @@
-# gitleaks.toml — Configuración estándar BELENTANI/NOIACORE
-# Copiar a la raíz de cada repositorio: REPO_ROOT/.gitleaks.toml
+# Gitleaks configuration for Belentani flagships
+# Extends default rules and adds custom patterns
 
-title = "BELENTANI Standard Gitleaks Config"
-disable = false
+title = "Belentani Flagship"
 
+[extend]
+useDefault = true
+
+# Custom rule: DeepSeek API keys (sk- + 32 hex)
+[[rules]]
+id = "deepseek-api-key"
+description = "Clave de API de DeepSeek (formato sk- + 32 hex)."
+regex = '''\bsk-[a-f0-9]{32}\b'''
+keywords = ["sk-"]
+
+# Custom rule: Vercel tokens
+[[rules]]
+id = "vercel-token"
+description = "Token de Vercel"
+regex = '''\bvercel_[a-zA-Z0-9]{20,}\b'''
+keywords = ["vercel_"]
+
+# No global path allowlists: they suppress entire directories by default.
+# Add only narrowly scoped per-rule exceptions after verifying a false positive.
+
+# Narrow exact allowlist for this audited NON-secret state namespace.
+# Match only the literal extracted by generic-api-key; all other keys remain scanned.
 [allowlist]
-description = "Allowlisted paths and patterns for BELENTANI repos"
-paths = [
-    '''(?i).*\.md$''',
-    '''(?i).*\.txt$''',
-    '''(?i).*\.json$''',
-    '''(?i)package.*\.json$''',
-    '''(?i)pnpm-lock\.yaml$''',
-    '''(?i)yarn\.lock$''',
-    '''(?i)uv\.lock$''',
-    '''(?i)Cargo\.lock$''',
-    '''(?i).*\.lock$''',
-    '''(?i)(^|/)dist/.*''',
-    '''(?i)(^|/)build/.*''',
-    '''(?i)(^|/)\.next/.*''',
-    '''(?i)(^|/)out/.*''',
-    '''(?i)(^|/)coverage/.*''',
-    '''(?i)(^|/)node_modules/.*''',
-    '''(?i)(^|/)\.vercel/.*''',
-    '''(?i).*\.min\.js$''',
-    '''(?i).*\.min\.css$''',
-]
-commits = []  # Add specific commit SHAs if needed
-stopwords = [
-    "example",
-    "sample",
-    "template",
-    "test",
-    "mock",
-    "fake",
-    "dummy",
-    "placeholder",
-    "your_key_here",
-    "your_token_here",
-    "CHANGE_ME",
-    "REPLACE_ME",
-    "INSERT_KEY",
-]
-
-# Custom rules for BELENTANI-specific patterns
-[[rules]]
-id = "belentani-vercel-oidc"
-description = "Vercel OIDC JWT tokens"
-regex = '''eyJhbGciOiJSUzI1NiIsInR5cCI6IkpXVCIsImtpZCI6Im1yay00MzAyZWMxYjY3MGY0OGE5OGFkNjFkYWRlNGEyM2JlNyJ9\.[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+'''
-tags = ["vercel", "jwt", "oidc"]
-entropy = 4.5
-
-[[rules]]
-id = "belentani-gcp-api-key"
-description = "Google Cloud API keys"
-regex = '''AIzaSy[A-Za-z0-9_-]{33}'''
-tags = ["gcp", "firebase", "api-key"]
-entropy = 4.5
-
-[[rules]]
-id = "belentani-internal-api-keys"
-description = "BELENTANI internal API key patterns"
-regex = '''belentani\.(omega|gems|judas-ritual)\.v\d+|manosabiertas\.ruta\.v\d+'''
-tags = ["internal", "api-key", "belentani"]
-entropy = 3.0
-
-[[rules]]
-id = "generic-jwt"
-description = "Generic JWT tokens (HS256/RS256)"
-regex = '''eyJ[A-Za-z0-9_-]*\.eyJ[A-Za-z0-9_-]*\.[A-Za-z0-9_-]*'''
-tags = ["jwt", "token"]
-entropy = 4.5
-
-[[rules]]
-id = "generic-api-key"
-description = "Generic API key patterns"
-regex = '''(?i)(api[_-]?key|apikey|secret[_-]?key|access[_-]?token)['"\s:=]+[A-Za-z0-9_\-]{20,}'''
-tags = ["api-key", "secret"]
-entropy = 4.0
-
-# Standard rules (included by default in gitleaks)
-# No need to redefine: aws, azure, github, gitlab, npm, pypi, slack, etc.
+# Gitleaks 8.24 uses a singular top-level allowlist table.
+regexTarget = "secret"
+regexes = ['''^belentani_omega_cosmos_v2$''']

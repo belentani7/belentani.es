@@ -9,23 +9,16 @@ export const metadata: Metadata = {
     description: "Belentani, artista y compositor nacido en São Paulo y basado en Barcelona. Descubre su música, identidad artística y el universo narrativo JUDAS.",
     type: 'website',
     locale: 'es_ES',
-    siteName: 'BELENTANI — Artist Universe',
+    siteName: 'Belentani: The Experience',
     url: "/artista",
     images: [{ url: '/media/artist/pedro-2024-portrait.jpg', alt: 'Retrato artístico de BELENTANI' }],
   },
 };
 
-export const dynamic = 'force-dynamic';
-
 import Image from 'next/image';
 import Link from 'next/link';
 
-const selectedSongs = [
-  { title: 'Judas (Sacred Heresy / Faria Mil Vezes / Zion Orchestral)', note: '2938680 Records DK · 432 Hz · -14 LUFS' },
-  { title: 'Mon Amour', note: 'Single oficial · Pop alternativo & R&B' },
-  { title: 'Apaga a Luz', note: 'Single oficial · Close-mic & eletrónica íntima' },
-  { title: 'Heart Breaking', note: 'Single oficial · Expressão vocal orgânica' },
-] as const;
+const selectedSongs = ['Mon Amour', 'Apaga a Luz', 'Heart Breaking'] as const;
 
 const listeningLinks = [
   { title: 'Spotify', url: 'https://open.spotify.com/artist/2bU5Ir70YHHuUnq2f3WCYl' },
@@ -53,10 +46,9 @@ export default function ArtistaPage() {
               La voz como origen. La música como lugar donde quedarse.
             </p>
             <p className="mt-7 max-w-lg text-lg leading-8 text-[#c6c0b8]">
-              Artista, compositor e engenheiro criativo nascido em São Paulo e
-              baseado em Barcelona. Pop alternativo, R&amp;B contemporâneo,
-              eletrónica experimental e arquitetura interativa 3D WebGL sob o
-              selo independente 2938680 Records DK.
+              Artista y compositor nacido en São Paulo, basado en Barcelona.
+              Pop alternativo, R&amp;B y electrónica experimental en un proyecto
+              donde cada canción puede abrir una nueva historia.
             </p>
             <div className="mt-10 flex flex-wrap items-center gap-4">
               <Link href="/musica" className="inline-flex min-h-12 items-center border border-[#dec5a6] bg-[#dec5a6] px-6 text-sm font-semibold uppercase tracking-[.12em] text-[#17120e] transition-colors hover:bg-[#f4e6d1] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#f4e6d1]">
@@ -120,13 +112,10 @@ export default function ArtistaPage() {
         </div>
         <ol className="mt-12 border-t border-[#71665b]/55">
           {selectedSongs.map((song, index) => (
-            <li key={song.title} className="flex flex-wrap items-center justify-between gap-4 border-b border-[#71665b]/35 py-7">
+            <li key={song} className="flex flex-wrap items-center justify-between gap-4 border-b border-[#71665b]/35 py-7">
               <div className="flex items-center gap-6 sm:gap-10">
                 <span className="w-8 text-sm tabular-nums text-[#c6a789]">{String(index + 1).padStart(2, '0')}</span>
-                <div>
-                  <h3 className="font-serif text-2xl leading-tight text-[#f2eee8] sm:text-4xl">{song.title}</h3>
-                  <p className="mt-1 text-xs uppercase tracking-[.14em] text-[#bfb7ad]">{song.note}</p>
-                </div>
+                <h3 className="font-serif text-2xl leading-tight text-[#f2eee8] sm:text-4xl">{song}</h3>
               </div>
               <span className="text-xs uppercase tracking-[.16em] text-[#bfb7ad]">Belentani</span>
             </li>

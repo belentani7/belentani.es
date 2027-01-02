@@ -151,7 +151,8 @@ export default function LegacyHub() {
           <Link href="/ai-lab">AI LAB</Link>
           <Link href="/consultoria">NOIACORE</Link>
           <Link href="/agency">AGENCY</Link>
-          <Link href="/musica">MÚSICA</Link>
+          <Link href="/duck">DUCK</Link>
+          <Link href="/school">SCHOOL</Link>
         </nav>
         <details ref={mobileNavRef} className={styles.mobileNav} onKeyDown={(event) => {
           if (event.key === 'Escape') {
@@ -174,7 +175,8 @@ export default function LegacyHub() {
           <Link href="/ai-lab">AI LAB</Link>
             <Link href="/consultoria">NOIACORE</Link>
             <Link href="/agency">AGENCY</Link>
-            <Link href="/musica">MÚSICA</Link>
+            <Link href="/duck">DUCK</Link>
+            <Link href="/school">SCHOOL</Link>
           </nav>
         </details>
         <span className={styles.headerIndex}>UNIVERSO / 001</span>
@@ -287,15 +289,15 @@ export default function LegacyHub() {
 
       <section id="worlds" className={styles.worlds} aria-labelledby="worlds-title">
         <div className={styles.worldsHeading}>
-          <span className={styles.overline}>OBRA / 003 DESTINOS</span>
+          <span className={styles.overline}>ECOSISTEMA / 004 DESTINOS</span>
           <h2 id="worlds-title">LA OBRA TAMBIÉN<br /><em>CONSTRUYE MUNDOS.</em></h2>
-          <p>Una canción, un escenario y una historia.</p>
+          <p>Del sonido al estudio, de los sistemas a la educación: cuatro puertas con identidad propia.</p>
         </div>
         <div className={styles.worldGrid}>
           {WORLDS.map((item, index) => (
             <article key={item.id} className={`${styles.worldCard} ${selected === item.id ? styles.active : ''}`} style={{ ['--accent' as string]: item.accent }}>
               <button type="button" className={styles.selectWorld} onClick={() => setSelected(item.id)} aria-pressed={selected === item.id} aria-label={`Seleccionar ${item.title}`}>
-                <span className={styles.cardNumber}>0{index + 1} / 03</span>
+                <span className={styles.cardNumber}>0{index + 1} / 04</span>
                 <span className={styles.planetGlyph} aria-hidden="true"><i /></span>
                 <span className={styles.cardCategory}>{item.category}</span>
                 <strong>{item.title}</strong>
@@ -319,7 +321,7 @@ export default function LegacyHub() {
           <small>El master de JUDAS es privado. Cárgalo aquí solo si tienes permiso de uso. No se envía al servidor.</small>
         </div>
       </section>
-      <footer className={styles.footer}><strong>BELENTANI<span>.</span></strong><p>MÚSICA · IMAGEN · RELATO</p><Link href="/viaje-clasico">EXPLORAR EL VIAJE ORIGINAL ↗</Link></footer>
+      <footer className={styles.footer}><strong>BELENTANI<span>.</span></strong><p>MÚSICA · IA · EDUCACIÓN</p><Link href="/viaje-clasico">EXPLORAR EL VIAJE ORIGINAL ↗</Link></footer>
       <NaveCompanion archetypeId={archetype} unlocked={visitedArchetypes.length === ARCHETYPES.length} />
     </main>
   );

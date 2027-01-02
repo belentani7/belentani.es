@@ -1,5 +1,4 @@
 'use client';
-import WebGLMenuField from '@/components/canvas/WebGLMenuField';
 import Link from 'next/link';
 import { useEffect, useRef, useState } from 'react';
 import { PLATFORM_NAVIGATION, PLATFORM_NAV_UTILITY } from '@/lib/platform-navigation';
@@ -38,9 +37,9 @@ export default function MarketingLayout({ children }: { children: React.ReactNod
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="flex items-center justify-between h-16 gap-6">
             <Link href="/" className="font-serif text-xl font-semibold tracking-[-.04em] text-[#f2eee8]">
-              BELENTANI<span className="ml-2 align-middle font-mono text-[.55em] font-medium tracking-[.13em] text-[#c6a789]">ARTIST UNIVERSE</span>
+              BELENTANI<span className="ml-2 align-middle font-mono text-[.55em] font-medium tracking-[.13em] text-[#c6a789]">THE EXPERIENCE</span>
             </Link>
-            <nav aria-label="Navegación principal" className="hidden xl:flex items-center gap-4 xl:gap-6">
+            <nav aria-label="Navegación principal" className="hidden md:flex items-center gap-4 xl:gap-6">
               {PLATFORM_NAVIGATION.map((item) => (
                 <Link
                   key={item.href}
@@ -57,7 +56,7 @@ export default function MarketingLayout({ children }: { children: React.ReactNod
             <button
               ref={mobileMenuButton}
               type="button"
-              className="inline-flex items-center gap-2 rounded-md border border-border px-3 py-2 font-mono text-xs uppercase tracking-widest text-white hover:border-red focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-red xl:hidden"
+              className="inline-flex items-center gap-2 rounded-md border border-border px-3 py-2 font-mono text-xs uppercase tracking-widest text-white hover:border-red focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-red md:hidden"
               aria-label={mobileMenuOpen ? 'Cerrar menú' : 'Abrir menú'}
               aria-expanded={mobileMenuOpen}
               aria-controls="belentani-mobile-nav"
@@ -67,7 +66,7 @@ export default function MarketingLayout({ children }: { children: React.ReactNod
               Menú
             </button>
           </div>
-          <nav aria-label="Satélites del universo" className="hidden xl:flex items-center justify-end gap-5 border-t border-border/60 py-2">
+          <nav aria-label="Satélites del universo" className="hidden lg:flex items-center justify-end gap-5 border-t border-border/60 py-2">
             {PLATFORM_NAV_UTILITY.map((item) => (
               <Link
                 key={item.href}
@@ -82,28 +81,26 @@ export default function MarketingLayout({ children }: { children: React.ReactNod
             id="belentani-mobile-nav"
             aria-label="Navegación móvil"
             hidden={!mobileMenuOpen}
-            className={`${mobileMenuOpen ? 'webgl-menu-surface webgl-menu-open webgl-menu-nodes' : 'hidden'} pb-4 pt-3 xl:hidden`}
+            className={`${mobileMenuOpen ? 'flex' : 'hidden'} flex-col gap-1 border-t border-border pb-4 pt-3 md:hidden`}
           >
-            {mobileMenuOpen && <WebGLMenuField tint="#ff315b" variant={4} />}
             {PLATFORM_NAVIGATION.map((item) => (
               <Link
-                data-webgl-node
                 key={item.href}
                 onClick={closeMobileMenu}
                 href={item.href}
-                className={`webgl-menu-node font-mono text-sm uppercase tracking-widest hover:bg-white/5 hover:text-white focus-visible:outline-red ${item.href === '/galaxia' ? 'text-red' : 'text-mute'}`}
+                className={`flex items-baseline gap-3 rounded-md px-3 py-3 font-mono text-sm uppercase tracking-widest hover:bg-white/5 hover:text-white focus-visible:outline-red ${item.href === '/galaxia' ? 'text-red' : 'text-mute'}`}
               >
                 <span aria-hidden="true" className="text-[.6rem] opacity-60">{item.index}</span>
                 {item.label}
               </Link>
             ))}
-            <p className="col-span-full mt-3 px-3 font-mono text-[.55rem] uppercase tracking-[.28em] text-mute/60">Satélites</p>
+            <p className="mt-3 px-3 font-mono text-[.55rem] uppercase tracking-[.28em] text-mute/60">Satélites</p>
             {PLATFORM_NAV_UTILITY.map((item) => (
               <Link
                 key={item.href}
                 onClick={closeMobileMenu}
                 href={item.href}
-                data-webgl-node className="webgl-menu-node font-mono text-[.7rem] uppercase tracking-[.2em] text-mute/80 hover:bg-white/5 hover:text-white focus-visible:outline-red"
+                className="rounded-md px-3 py-2 font-mono text-[.7rem] uppercase tracking-[.2em] text-mute/80 hover:bg-white/5 hover:text-white focus-visible:outline-red"
               >
                 {item.label}
               </Link>

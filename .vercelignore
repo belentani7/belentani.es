@@ -1,43 +1,57 @@
-# Salidas locales y configuraciones de otros entornos
-.git/
-.github/
-.claude/
-.aider*
-.genesis/
-.local-archive/
-.next/
-node_modules/
-coverage/
-.env*
-*.bak
+# Vercel ignore file - exclude reference/development directories
+.claude
+.github
+.kilo
+.vercel
+app-web-nextjs
+banco-recursos-galacticos
+Belentani
+Ciclona
+docs
+espacio-3d
+lore-canon
+masters
+node_modules
+tests
+unificado
+viaje-r3f
+_ARCHIVO
+_clones
+_universo_assets
 *.log
-package-lock.json
-# Datos del sitio y configuración de la compilación canónica
-*.json
+*.mp3
+*.wav
+*.db
+*.sqlite
+*.tsbuildinfo
+.git
+.gitignore
+*.md
+!README.md
+*.bat
+*.py
 *.mjs
+*.config.*
+*.json
 !package.json
 !vercel.json
-!tsconfig*.json
 !next.config.mjs
-!postcss.config.mjs
+!tsconfig.json
 !tailwind.config.mjs
 !eslint.config.mjs
+!playwright.config.mjs
+!vitest.config.mjs
+!lighthouse-budget.json
+!pnpm-lock.yaml
 !scripts/check-boundaries.mjs
+
+# The Next.js production build reads these existing files. Keep explicit
+# exceptions after blanket *.mjs / *.json ignores so Vercel receives them.
 !scripts/check-renderer-stack.mjs
-!scripts/shield-audit.mjs
-!src/**/*.json
+!postcss.config.mjs
+!public/assets/judas-canon/manifest.json
+# Mandatory runtime/build data: the blanket JSON/MJS ignores above must not
+# remove translations or the local catalogue from Vercel deployments.
 !src/locales/*.json
-!locales/*.json
 !data/*.json
 !data/*.mjs
-!lore-canon/*.json
-!brand/*.json
-!public/*.json
-!public/**/*.json
-!public/assets/judas-canon/manifest.json
-
-# Local development artifacts (not product files)
-/.cursor/
-/.cursorrules
-/AGENTS.md
-/RECOVERY_SOURCE.json
