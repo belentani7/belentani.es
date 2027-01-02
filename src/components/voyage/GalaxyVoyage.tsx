@@ -117,7 +117,7 @@ export default function GalaxyVoyage() {
       </header>
       <section className={styles.intro} aria-labelledby="voyage-title">
         <p className={styles.kicker}>01 / UNIVERSO NAVEGABLE · {String(VOYAGE_PLACES.length).padStart(2, '0')} SISTEMAS</p>
-        <h1 id="voyage-title">ATRAVIESA<br /><em>LA GALAXIA.</em></h1>
+        <h1 id="voyage-title">JUDAS<br /><em>EXPERIENCE.</em></h1>
         <p>Belentani: artista y compositor de São Paulo, establecido en Barcelona. Pop oscuro, R&amp;B, electrónica y JUDAS EXPERIENCE. Un universo de música, imagen y mundos creativos que puedes recorrer.</p>
         <div className={styles.actions}>
           <button type="button" onClick={toggleMap} aria-controls="galaxy-cosmos-map" aria-pressed={webgl}>
