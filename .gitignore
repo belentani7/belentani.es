@@ -113,3 +113,7 @@ labs/zion-java/out/
 /.cursor/
 /.cursorrules
 /.genesis/
+
+# Local development artifacts (not product files)
+/AGENTS.md
+/RECOVERY_SOURCE.json
