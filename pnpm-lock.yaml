@@ -41,7 +41,7 @@ importers:
         version: 1.69.0(@types/react@19.3.0)(react@19.3.1)
       next:
         specifier: 15.5.28
-        version: 15.5.28(@babel/core@7.29.7)(@playwright/test@1.64.1)(@types/node@20.17.6)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
+        version: 15.5.28(@babel/core@7.29.7)(@playwright/test@1.66.1)(@types/node@20.17.6)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
       openrouter-client:
         specifier: 1.9.0
         version: 1.9.0
@@ -820,8 +820,8 @@ packages:
   '@paulirish/trace_engine@0.0.53':
     resolution: {integrity: sha512-PUl/vlfo08Oj804VI5nDPeSk9vyslnBlVzDDwFt8SUVxY8+KdGMkra/vrXjEEHe8gb7+RqVTfOIlGw0nyrEelA==}
 
-  '@playwright/test@1.64.1':
-    resolution: {integrity: sha512-IaYGml/nSOiZWROfPtuIL7neuu9qDOZ3TNvNljUIrhDMxiGTgPjzj/g9p9RxpS2tSepPDRY+UwAaEeiKtUvIAg==}
+  '@playwright/test@1.66.1':
+    resolution: {integrity: sha512-JDVkFvGJAOGyod8pCw6ts/Xz/IWaL0zo9VFLMRwZhrHocq2jEohmLJo1urZBTISHj2OGodaJX9y+O5Jpi85TgA==}
     engines: {node: '>=20'}
     hasBin: true
 
@@ -4583,9 +4583,9 @@ snapshots:
       legacy-javascript: 0.0.4
       third-party-web: 0.30.0
 
-  '@playwright/test@1.64.1':
+  '@playwright/test@1.66.1':
     dependencies:
-      playwright: 1.64.1
+      playwright: 1.66.1
 
   '@polka/url@1.0.0-next.29': {}
 
@@ -6610,7 +6610,7 @@ snapshots:
 
   netmask@2.1.1: {}
 
-  next@15.5.28(@babel/core@7.29.7)(@playwright/test@1.64.1)(@types/node@20.17.6)(react-dom@19.3.1(react@19.3.1))(react@19.3.1):
+  next@15.5.28(@babel/core@7.29.7)(@playwright/test@1.66.1)(@types/node@20.17.6)(react-dom@19.3.1(react@19.3.1))(react@19.3.1):
     dependencies:
       '@next/env': 15.5.28
       '@swc/helpers': 0.5.15
@@ -6628,7 +6628,7 @@ snapshots:
       '@next/swc-linux-x64-musl': 15.5.28
       '@next/swc-win32-arm64-msvc': 15.5.28
       '@next/swc-win32-x64-msvc': 15.5.28
-      '@playwright/test': 1.64.1
+      '@playwright/test': 1.66.1
       sharp: 0.35.5(@types/node@20.17.6)
     transitivePeerDependencies:
       - '@babel/core'
