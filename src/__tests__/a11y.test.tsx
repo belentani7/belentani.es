@@ -100,11 +100,11 @@ vi.mock('d3-force', () => ({
 }));
 
 // Global test utilities
-global.ResizeObserver = vi.fn().mockImplementation(() => ({
-  observe: vi.fn(),
-  unobserve: vi.fn(),
-  disconnect: vi.fn(),
-}));
+global.ResizeObserver = class ResizeObserverMock {
+  observe = vi.fn();
+  unobserve = vi.fn();
+  disconnect = vi.fn();
+};
 
 global.matchMedia = vi.fn().mockImplementation((query: string) => ({
   matches: false,
