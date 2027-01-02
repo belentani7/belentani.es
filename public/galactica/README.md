@@ -80,3 +80,17 @@ El shell llama `dispose()` al desmontar la ruta (limpieza de VRAM y listeners).
 `check-boundaries.mjs` (sin referencias de audio privado — el literal de
 extensión se compone por partes a propósito), `check-renderer-stack.mjs`,
 typecheck, vitest, lint y build de producción con SHIELD audit.
+
+## v2 — calidad videojuego · unificación ZION
+
+- **Intro cinematográfica** (`world/intro.js`): puntito rojo → estrella →
+  planeta bioeléctrico ZION (432 Hz) → galaxia → warp al mapa. Wordmark
+  **BELENTANI milky-neon** (glow multicapa, bordes disueltos).
+- **Glass v2**: vidrio blur+saturate, borde-gradiente, esquinas HUD.
+- **Sonido 8D** (`audio/spatial8d.js`): bus HRTF orbital real.
+- **Afinación 432 Hz**: ratio global (`mathx.setTuningRatio`), toggle ♪432.
+- **Juego** (`game/gates.js`): «Órbita de la Inocencia», 30 anillos,
+  combo y récord en localStorage. Tecla **G**.
+- **Paneles** (`ui/panels.js`): ARCHIVO LORE (era Judas Experience sin
+  biblia), AI LAB (generadores locales) y ZION (unificación con `/zion`:
+  living universe, hypergl V5, escape room, studio, lab). Teclas **L/K**.
