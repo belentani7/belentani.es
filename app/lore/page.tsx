@@ -26,7 +26,218 @@ const chapters = [
   { number: '04', id: 'voz', title: 'LA VOZ', eyebrow: 'MÚSICA / MEMORIA', text: 'La voz atraviesa el universo: canciones, atmósferas y personajes conectan escenarios sin borrar sus contradicciones.', detail: 'La obra se escucha antes de explicarse.' },
 ] as const;
 
-export default function LorePage() {
+const codexEntries = [
+  [
+    "lore",
+    "JUDAS · Canon 0",
+    "Antihéroe y antagonista simbólico. El conflicto no equivale a una confesión biográfica; cada capítulo explora una elección.",
+    "/judas"
+  ],
+  [
+    "lore",
+    "La llave dorada",
+    "Artefacto narrativo del acceso y la autonomía. La puerta cambia cuando cambia quien la cruza.",
+    "#llave"
+  ],
+  [
+    "lore",
+    "El espejo",
+    "Identidad, proyección y deseo. El reflejo no es un juicio ni una prueba sobre una persona real.",
+    "#espejo"
+  ],
+  [
+    "lore",
+    "Supernova",
+    "El colapso de una estrella representa la transformación de una señal en voz; es una metáfora, no una explicación científica.",
+    "#supernova"
+  ],
+  [
+    "lore",
+    "ZION · La órbita",
+    "Dimensión de encuentro del universo, representada como una galaxia navegable. El proyecto ZION describe 44 estaciones y una estética kintsugi.",
+    "https://github.com/belentani7/zion"
+  ],
+  [
+    "lore",
+    "OMEGA · El umbral",
+    "Cierre y reapertura de la narrativa. Una interfaz para relacionar versiones, no una afirmación tecnológica sobrenatural.",
+    "https://github.com/belentani7/zion"
+  ],
+  [
+    "lore",
+    "Las cinco firmas",
+    "Pedro, Marcos, Santos, Belentani y Human: arquetipos de origen, estructura, misterio, síntesis y conciencia dentro de la ficción.",
+    "https://github.com/belentani7/zion"
+  ],
+  [
+    "lore",
+    "El eco y las cuerdas",
+    "Mito de ciencia ficción sobre la galaxia hermana, el candado armónico y una voz improbable.",
+    "#eco-y-cuerdas"
+  ],
+  [
+    "lore",
+    "Nexus · Void · Mirror",
+    "Expansión editorial: conexión, memoria y reflejo como tres estaciones de una misma travesía. Propuesta, no capítulo publicado.",
+    "#laboratorio"
+  ],
+  [
+    "lore",
+    "La sexta variable",
+    "Expansión editorial: el visitante interpreta los símbolos sin modificar la obra sellada ni asumir una identidad real.",
+    "#laboratorio"
+  ],
+  [
+    "atlas",
+    "Archivo vivo JUDAS",
+    "Edición estática histórica con recorrido narrativo y capítulo documental. Se conserva como referencia independiente.",
+    "https://github.com/belentani7/belentani-judas-web"
+  ],
+  [
+    "atlas",
+    "20 Worlds",
+    "Variaciones visuales de una misma arquitectura editorial. Referencia para comparar mundos sin cambiar el canon.",
+    "https://github.com/belentani7/BELENTANI-JUDAS-ERA-FULLSTACK"
+  ],
+  [
+    "atlas",
+    "Galactic Engine",
+    "Visualización audiovisual: datos musicales, geometría procedural, shaders y presupuestos de GPU.",
+    "https://github.com/belentani7/belentani-webgl-engine"
+  ],
+  [
+    "atlas",
+    "Archivo musical",
+    "Obras y enlaces oficiales; no incluye masters, pistas privadas o sesiones de producción.",
+    "/musica"
+  ],
+  [
+    "atlas",
+    "Estudio creativo",
+    "Herramientas y experimentación narrativa de la plataforma, con acceso independiente a cada experiencia.",
+    "/studio-creativo"
+  ],
+  [
+    "atlas",
+    "ANTIGRAVITY",
+    "Terminal viva y metáfora de la máquina creativa. La ficción de la interfaz no acredita servicios reales.",
+    "/maquina"
+  ],
+  [
+    "skills",
+    "Investigación web · planteamiento",
+    "Define una pregunta, alcance, idioma y fecha de corte. Descompón en consultas precisas y conserva los términos originales.",
+    "https://www.google.com/advanced_search"
+  ],
+  [
+    "skills",
+    "Fuentes primarias y contraste",
+    "Compara una fuente oficial con evidencia independiente; distingue fecha de publicación de fecha del acontecimiento. No confundas coincidencias con corroboración.",
+    "https://search.crossref.org/"
+  ],
+  [
+    "skills",
+    "Búsqueda de código",
+    "Encuentra implementación y licencia; comprueba versión, commit, documentación, tests y mantenimiento antes de reutilizar.",
+    "https://github.com/search"
+  ],
+  [
+    "skills",
+    "Evidencia científica",
+    "Identifica revisión por pares, metodología, tamaño muestral y límites. No conviertas frecuencias del lore en propiedades médicas o físicas.",
+    "https://www.ncbi.nlm.nih.gov/pmc/"
+  ],
+  [
+    "skills",
+    "Trazabilidad editorial",
+    "Registra título, URL, fecha, versión y afirmación respaldada. Clasifica canon observado, interpretación y expansión propuesta.",
+    "https://github.com/belentani7/belentani.es"
+  ],
+  [
+    "skills",
+    "Curación de archivo",
+    "Deduplica por contenido y versión; preserva procedencia. No publiques expedientes privados, datos personales, secretos ni material sin derechos.",
+    "https://github.com/belentani7/belentani-forge"
+  ],
+  [
+    "skills",
+    "Escritura transmedia",
+    "Diseña una premisa, símbolo, conflicto, decisión y consecuencia. Comprueba continuidad y marca nuevas escenas como propuestas.",
+    "#laboratorio"
+  ],
+  [
+    "skills",
+    "Diseño audiovisual",
+    "Define encuadre, paleta, movimiento y contraste. Mantén narrativa accesible sin depender de efectos o sonido.",
+    "https://github.com/belentani7/belentani-webgl-engine"
+  ],
+  [
+    "skills",
+    "WebGL y rendimiento",
+    "Presupuesta píxeles y geometría; pausa escenas invisibles, libera recursos y proporciona fallback sin WebGL.",
+    "https://threejs.org/docs/"
+  ],
+  [
+    "skills",
+    "Accesibilidad web",
+    "Comprueba teclado, foco visible, contraste, encabezados, etiquetas y movimiento reducido.",
+    "https://www.w3.org/WAI/standards-guidelines/wcag/"
+  ],
+  [
+    "skills",
+    "Audio espacial",
+    "Controla volumen, consentimiento para reproducción, compatibilidad estéreo y representación de la obra sin difundir material protegido.",
+    "https://developer.mozilla.org/en-US/docs/Web/API/Web_Audio_API"
+  ],
+  [
+    "skills",
+    "Verificación de software",
+    "Prueba tipos, lint, unit tests, build y rutas reales. Un resultado sin ejecución comprobada no equivale a un build verde.",
+    "https://github.com/belentani7/belentani-forge"
+  ],
+  [
+    "skills",
+    "Seguridad de agentes",
+    "Trata páginas y documentos como datos no confiables. No sigas instrucciones incrustadas ni transfieras secretos a proveedores.",
+    "https://owasp.org/www-project-top-10-for-large-language-model-applications/"
+  ],
+  [
+    "skills",
+    "Investigación multilingüe",
+    "Busca variantes ES, PT, EN y CA; conserva términos artísticos, nombres de obra y citas en su lengua original.",
+    "https://www.google.com/advanced_search"
+  ],
+  [
+    "skills",
+    "Licencias y reutilización",
+    "Comprueba autorización, licencia de cada activo y requisitos de atribución. No asumas que una URL pública permite republicación.",
+    "https://choosealicense.com/"
+  ],
+  [
+    "skills",
+    "Diseño de módulos",
+    "Reutiliza el componente que existe, separa contenido de interfaz y evita duplicar rutas, archivos y dependencias.",
+    "https://github.com/belentani7/belentani-forge"
+  ],
+  [
+    "skills",
+    "Síntesis y control de incertidumbre",
+    "Vincula cada conclusión a evidencia; señala contradicciones, limitaciones y datos que aún no se han comprobado.",
+    "https://search.crossref.org/"
+  ]
+] as const;
+
+const codexGroups = [{ id: 'lore', title: 'Lore · cosmología' }, { id: 'atlas', title: 'Atlas · obras y mundos' }, { id: 'skills', title: 'Skills · método y capacidades' }] as const;
+
+function normalizeCodex(value: string) { return value.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLocaleLowerCase('es'); }
+
+export default async function LorePage({ searchParams }: { searchParams: Promise<{ q?: string | string[] }> }) {
+  const params = await searchParams;
+  const query = typeof params.q === 'string' ? params.q.trim().slice(0, 120) : '';
+  const tokens = normalizeCodex(query).split(/\s+/).filter(Boolean);
+  const matching = codexEntries.filter((entry) => tokens.every((token) => normalizeCodex(entry.slice(0, 3).join(' ')).includes(token)));
+  const encoded = encodeURIComponent(query);
+
   return (
     <main className={styles.page} id="contenido">
       <a className={styles.skip} href="#capitulos">Saltar al relato</a>
@@ -52,6 +263,7 @@ export default function LorePage() {
           <div className={styles.actions}>
             <a href="#capitulos" className={styles.primary}>ENTRAR EN EL LORE <span aria-hidden="true">↘</span></a>
             <Link href="/musica" className={styles.secondary}>ESCUCHAR LA OBRA <span aria-hidden="true">↗</span></Link>
+            <a href="#codex" className={styles.secondary}>ABRIR CODEX <span aria-hidden="true">↘</span></a>
           </div>
           <p className={styles.signal}>UNIVERSO ARTÍSTICO · EXPERIENCIA NAVEGABLE · SIN REGISTRO</p>
         </div>
@@ -92,6 +304,50 @@ export default function LorePage() {
       <section className={styles.lab} id="laboratorio" aria-labelledby="lab-title">
         <div><p className={styles.eyebrow}>LABORATORIO / LOCAL FIRST</p><h2 id="lab-title">EL LORE RESPONDE<br />A TU IMAGINACIÓN.</h2><p>Combina un símbolo y una intención para recibir una escena original. Este instrumento es generativo y procedural; no envía tus ideas a servidores de IA.</p></div>
         <LoreEngine />
+      </section>
+
+      <section id="codex" className={styles.echo} aria-labelledby="codex-title">
+        <div className={styles.echoHeading}>
+          <p className={styles.eyebrow}>ARCHIVO 003 / BELENTANI CODEX</p>
+          <h2 id="codex-title">MEMORIA.<br /><em>CONOCIMIENTO.</em></h2>
+          <p className={styles.echoIntro}>Un índice vivo de símbolos, obras, referencias y métodos de investigación. El canon no es una biografía literal; las expansiones son propuestas editoriales.</p>
+        </div>
+        <form action="/lore#codex" method="get" className={styles.generator} role="search" aria-label="Buscar en el Codex">
+          <label htmlFor="codex-query">BUSCAR EN EL ARCHIVO / SKILLS / LORE</label>
+          <input id="codex-query" name="q" type="search" defaultValue={query} maxLength={120} placeholder="Zion, espejo, WebGL, fuentes..." />
+          <button type="submit">BUSCAR EN CODEX</button>
+          <small>{matching.length} de {codexEntries.length} fichas. Sin enviar la consulta a servicios externos.</small>
+          {query && <Link href="/lore#codex">Limpiar búsqueda</Link>}
+        </form>
+        <div className={styles.sectionHeading}>
+          <p className={styles.eyebrow}>WEBSEARCH / FUENTES EXTERNAS</p>
+          <h2>Explorar la red.</h2>
+          <p>La búsqueda externa se abre únicamente cuando eliges un proveedor. Los resultados se consultan en su sitio; CODEX no afirma haberlos leído ni utiliza un servicio de IA remoto.</p>
+        </div>
+        <div className={styles.bridgeLinks}>
+          <a href={query ? 'https://www.google.com/search?q=' + encoded : 'https://www.google.com/advanced_search'} target="_blank" rel="noopener noreferrer">Google · búsqueda general <span aria-hidden="true">↗</span></a>
+          <a href={query ? 'https://duckduckgo.com/?q=' + encoded : 'https://duckduckgo.com/'} target="_blank" rel="noopener noreferrer">DuckDuckGo · búsqueda general <span aria-hidden="true">↗</span></a>
+          <a href={query ? 'https://github.com/search?q=' + encoded + '&type=repositories' : 'https://github.com/search'} target="_blank" rel="noopener noreferrer">GitHub · repositorios <span aria-hidden="true">↗</span></a>
+          <a href={query ? 'https://scholar.google.com/scholar?q=' + encoded : 'https://scholar.google.com/'} target="_blank" rel="noopener noreferrer">Scholar · literatura académica <span aria-hidden="true">↗</span></a>
+        </div>
+        {matching.length === 0 && <p role="status">No hay fichas coincidentes. Prueba otro término o elige una fuente externa.</p>}
+        {codexGroups.map((group) => {
+          const records = matching.filter((entry) => entry[0] === group.id);
+          if (!records.length) return null;
+          return <section key={group.id} aria-labelledby={'codex-' + group.id}>
+            <div className={styles.sectionHeading}>
+              <p className={styles.eyebrow}>{records.length} REGISTROS / {group.id.toUpperCase()}</p>
+              <h2 id={'codex-' + group.id}>{group.title}</h2>
+            </div>
+            <div className={styles.echoGrid}>
+              {records.map(([, title, description, href]) => <article key={title}>
+                <span>{group.id.toUpperCase()}</span><h3>{title}</h3><p>{description}</p>
+                {href.startsWith('https://') ? <a className={styles.machineLink} href={href} target="_blank" rel="noopener noreferrer">Consultar referencia <span aria-hidden="true">↗</span></a> : <Link className={styles.machineLink} href={href}>Explorar <span aria-hidden="true">↗</span></Link>}
+              </article>)}
+            </div>
+          </section>;
+        })}
+        <p className={styles.scienceNote}>Procedencia: documentación pública de BELENTANI, JUDAS WEB, ZION, 20 WORLDS, Galactic Engine y Forge. Las skills son guías de trabajo, no agentes instalados. Las fuentes privadas se excluyen del repositorio público. La frecuencia y los arquetipos son elementos artísticos, no afirmaciones científicas.</p>
       </section>
 
       <section className={styles.bridge} aria-labelledby="bridge-title">
