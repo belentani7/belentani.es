@@ -1,5 +1,7 @@
+# Dependabot Configuration — Belentani Ecosystem
 version: 2
 updates:
+  # JavaScript/TypeScript (pnpm)
   - package-ecosystem: "npm"
     directory: "/"
     schedule:
